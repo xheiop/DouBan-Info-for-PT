@@ -4,6 +4,7 @@ import { parseReleaseTitle, formatListTitle } from '../../release';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
 import { getListTitleImdbId } from '../../list/generic';
+import { createBatchRunner, observeDomChanges } from '../../core/batch';
 
 // ---- 影片浏览页（torrents.php 不带 id）------------------------------------
 // 一部影片一行 tr.group，行内自带海报、原片名 [年份]、标签与评分栏。
@@ -172,42 +173,18 @@ const addDoubanInfoToAntListGroup = async (group) => {
     cover: group.posterNode?.getAttribute('data-cover') || group.titleLink.getAttribute('data-cover') || '',
   });
 };
-// 与 Top10 一致的控制并发：一页几十部影片，逐个排队请求，避开豆瓣限流。
-// 批次不重入：首屏批次要一部部过闸门，我们自己的插入又会触发 observer 补扫，
-// 重入会让同一部影片并行处理多遍——评分插两遍、条目详情多打几次接口。
-// 补扫在批次结束后自动再跑一轮，批次期间新出现的行（翻页、筛选）不会漏
-let antListBatchRunning = false;
-const processAntListGroups = async () => {
-  if (antListBatchRunning) {
-    return;
-  }
-  antListBatchRunning = true;
-  try {
-    let groups = collectAntListGroups();
-    while (groups.length) {
-      const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, groups.length) }, async () => {
-        while (groups.length) {
-          await addDoubanInfoToAntListGroup(groups.shift());
-        }
-      });
-      await Promise.all(workers);
-      groups = collectAntListGroups();
-    }
-  } finally {
-    antListBatchRunning = false;
-  }
-};
+const processAntListGroups = createBatchRunner({
+  collect: collectAntListGroups,
+  handle: addDoubanInfoToAntListGroup,
+  concurrency: LIST_SEARCH_CONCURRENCY,
+});
 // 列表可能由脚本异步渲染（筛选、翻页、无限滚动），监听 DOM 变化补插新增的行
 const observeAntList = () => {
   if (document.documentElement.dataset.doubanAntListObserver) {
     return;
   }
   document.documentElement.dataset.doubanAntListObserver = '1';
-  let timer = null;
-  new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(processAntListGroups, 300);
-  }).observe(document.body, { childList: true, subtree: true });
+  observeDomChanges(processAntListGroups);
 };
 const addDoubanTitlesToAntList = async () => {
   observeAntList();

@@ -1,6 +1,7 @@
 import { isChinese, hasChineseText } from '../../core/text';
 import { parseReleaseTitle, formatListTitle } from '../../release';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
+import { createBatchRunner, observeDomChanges } from '../../core/batch';
 
 // PTP 的影片列表页有两处，结构完全相同：Top 10 Movies（top10.php，Top 10 /
 // Top 100 / Top 250）与影片浏览页（torrents.php，带分页）。
@@ -378,38 +379,12 @@ const addToPtpTop10Movie = async (movie) => {
     renderTop10Movie(movie, data);
   }
 };
-// 与列表页一致的控制并发：一页最多 250 部影片，逐个排队请求，避开豆瓣限流。
-// 批次不重入：首屏批次要一部部过闸门，我们自己的插入又会触发 observer 补扫，
-// 重入会让同一部影片并行处理多遍——评分行插两遍、条目详情多打几次接口。
-// 补扫在批次结束后自动再跑一轮，批次期间新出现的资源（切换视图整块重绘）不会漏
-let top10BatchRunning = false;
-const processTop10Movies = async () => {
-  if (top10BatchRunning) {
-    return;
-  }
-  top10BatchRunning = true;
-  try {
-    let movies = collectTop10Movies();
-    while (movies.length) {
-      const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, movies.length) }, async () => {
-        while (movies.length) {
-          await addToPtpTop10Movie(movies.shift());
-        }
-      });
-      await Promise.all(workers);
-      movies = collectTop10Movies();
-    }
-  } finally {
-    top10BatchRunning = false;
-  }
-};
-const observeTop10Movies = () => {
-  let timer = null;
-  new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(processTop10Movies, 300);
-  }).observe(document.body, { childList: true, subtree: true });
-};
+const processTop10Movies = createBatchRunner({
+  collect: collectTop10Movies,
+  handle: addToPtpTop10Movie,
+  concurrency: LIST_SEARCH_CONCURRENCY,
+});
+const observeTop10Movies = () => observeDomChanges(processTop10Movies);
 const addDoubanTitlesToPtpTop10 = async () => {
   observeTop10Movies();
   observeTop10Tooltips();

@@ -5,6 +5,7 @@ import { isBracketListYear } from '../../list/config';
 import { bindListPopupWithDetail } from '../../list/popup';
 import { getTop10ImdbId } from '../ptp/top10';
 import { pickAntYear } from './list';
+import { createBatchRunner, observeDomChanges } from '../../core/batch';
 
 // ---- Top 10 / Top 100 / Top 250（top10.php）-------------------------------
 // 一部影片一格 td.top10main，格内是海报、原片名 [年份]、标签与评分栏。
@@ -200,38 +201,12 @@ const addToAntTop10Movie = async (movie) => {
     renderAntTop10Movie(movie, data);
   }
 };
-// 与 PTP 的 Top10 一致的控制并发：一页最多 250 部影片，逐个排队请求，避开豆瓣限流。
-// 批次不重入：首屏批次要一部部过闸门，我们自己的插入又会触发 observer 补扫，
-// 重入会让同一部影片并行处理多遍——评分插两遍、条目详情多打几次接口。
-// 补扫在批次结束后自动再跑一轮，批次期间新出现的资源（切换榜单）不会漏
-let antTop10BatchRunning = false;
-const processAntTop10Movies = async () => {
-  if (antTop10BatchRunning) {
-    return;
-  }
-  antTop10BatchRunning = true;
-  try {
-    let movies = collectAntTop10Movies();
-    while (movies.length) {
-      const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, movies.length) }, async () => {
-        while (movies.length) {
-          await addToAntTop10Movie(movies.shift());
-        }
-      });
-      await Promise.all(workers);
-      movies = collectAntTop10Movies();
-    }
-  } finally {
-    antTop10BatchRunning = false;
-  }
-};
-const observeAntTop10Movies = () => {
-  let timer = null;
-  new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(processAntTop10Movies, 300);
-  }).observe(document.body, { childList: true, subtree: true });
-};
+const processAntTop10Movies = createBatchRunner({
+  collect: collectAntTop10Movies,
+  handle: addToAntTop10Movie,
+  concurrency: LIST_SEARCH_CONCURRENCY,
+});
+const observeAntTop10Movies = () => observeDomChanges(processAntTop10Movies);
 const addDoubanTitlesToAntTop10 = async () => {
   observeAntTop10Movies();
   await processAntTop10Movies();
