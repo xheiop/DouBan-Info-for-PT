@@ -21,14 +21,8 @@
       "path": "node_modules/cz-conventional-changelog"
     }
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged",
-      "pre-push": "lint-staged"
-    }
-  },
   "lint-staged": {
-    "src/**/*.js": "eslint --max-warnings 0"
+    "*.js": "eslint --max-warnings 0"
   },
   "devDependencies": {
     "@commitlint/cli": "^12.1.1",
