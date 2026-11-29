@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // 详情页整段流程的快照测试：输入是接口的原始响应（network.js 按 URL 路由），
 // 走真实的缓存读写、豆瓣 API / 页面解析、TMDB 合并、换季与站点渲染，记录最终的 DOM
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadSiteConfigs } from '../../scripts/site-config';
 import { installNetwork } from './network.js';
 import { PAGES, DETAIL_PAGES, BHD_SERIES_PAGE } from './pages.js';
@@ -43,6 +43,10 @@ const run = async (site, imdbId, html = pageFor(site)) => {
 beforeEach(() => {
   installNetwork();
 });
+// PTP 的种子组名观察器带 300ms 防抖（sites/ptp/detail.ts 的 addPtpGroupNames），
+// 最后一个 PTP 用例之后的用例跑得快时，定时器会在测试环境销毁后才触发，报 document is not defined。
+// 收尾前等它走完
+afterAll(() => new Promise(resolve => setTimeout(resolve, 400)));
 
 describe('详情页流程（快照）', () => {
   describe('豆瓣 API 命中的电影', () => {
