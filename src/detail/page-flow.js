@@ -53,6 +53,5 @@ const renderDetailPage = async (imdbId, adapter) => {
 };
 
 export {
-  loadDoubanData,
   renderDetailPage,
 };

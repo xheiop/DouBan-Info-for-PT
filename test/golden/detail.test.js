@@ -15,9 +15,6 @@ vi.mock('../../src/const', async (importOriginal) => {
     get CURRENT_SITE_INFO () {
       return currentSite;
     },
-    get CURRENT_SITE_NAME () {
-      return currentSite?.siteName ?? '';
-    },
   };
 });
 const { renderDetailPage } = await import('../../src/detail/page-flow');

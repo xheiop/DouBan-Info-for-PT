@@ -16,9 +16,6 @@ vi.mock('../../src/const', async (importOriginal) => {
     get CURRENT_SITE_INFO () {
       return currentSite;
     },
-    get CURRENT_SITE_NAME () {
-      return currentSite?.siteName ?? '';
-    },
   };
 });
 const { renderGenericDetail } = await import('../../src/detail/native');

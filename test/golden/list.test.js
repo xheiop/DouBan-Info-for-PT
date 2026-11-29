@@ -15,9 +15,6 @@ vi.mock('../../src/const', async (importOriginal) => {
     get CURRENT_SITE_INFO () {
       return currentSite;
     },
-    get CURRENT_SITE_NAME () {
-      return currentSite?.siteName ?? '';
-    },
   };
 });
 // 只替换 v2 接口这一层，检索、匹配、缓存、合并都走真实代码

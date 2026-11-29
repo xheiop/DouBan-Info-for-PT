@@ -306,7 +306,6 @@ const getListRating = (info, doubanId, tmdbFallback = true) => {
 export {
   BATCH_CONCURRENCY,
   mergeListInfo,
-  searchDoubanSubjects,
   findSeasonSubject,
   getSubjectDetail,
   resolveListEntry,
