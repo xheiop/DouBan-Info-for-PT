@@ -1,5 +1,5 @@
 import { escapeHtml } from '../core/text';
-import { mergeListSubject, getSubjectDetail } from './data';
+import { mergeListInfo, getSubjectDetail } from './data';
 import { getTmdbPoster } from '../tmdb';
 import { getListPageConfig, isCardListPopup } from './config';
 import { parseHoverPoster, getNativeListPoster, loadListPoster } from './poster';
@@ -163,7 +163,7 @@ const showListPopup = async (link, doubanId, doubanUrl, imdbId = '', release = n
   // 豆瓣没有条目时面板直接用 TMDB 的数据（BTN 这类没有 IMDb 编号的站按片名检索）
   const detail = doubanId
     ? await getSubjectDetail(doubanId, imdbId, true, release)
-    : await mergeListSubject(null, imdbId, release);
+    : await mergeListInfo(null, imdbId, release);
   // 请求期间鼠标可能已经移开，也可能移到了另一个片名上
   if (!detail || listPopup.hoverLink !== link) {
     return;

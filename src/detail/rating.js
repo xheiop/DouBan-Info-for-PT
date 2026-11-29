@@ -1,11 +1,17 @@
+import { formatRating } from '../media/model';
+
 // 详情页评分：豆瓣有分用豆瓣；豆瓣没有分、TMDB 兜底到时标成 TMDB，链接指向 TMDB 条目页。
 // 两个都没有返回 null。站点自己就展示 TMDb 评分时（如 ANT）传 tmdbFallback: false，避免重复
 const getDetailRating = (info, doubanLink, { tmdbFallback = true } = {}) => {
-  if (parseFloat(info?.average) > 0) {
-    return { source: 'douban', label: '豆瓣', score: String(info.average), votes: info.votes, link: doubanLink };
+  if (!(info?.rating > 0)) {
+    return null;
   }
-  if (tmdbFallback && info?.ratingSource === 'tmdb' && parseFloat(info.rating) > 0 && info.tmdbUrl) {
-    return { source: 'tmdb', label: 'TMDB', score: Number(info.rating).toFixed(1), votes: info.votes, link: info.tmdbUrl };
+  const score = formatRating(info.rating);
+  if (info.ratingSource !== 'tmdb') {
+    return { source: 'douban', label: '豆瓣', score, votes: info.votes, link: doubanLink };
+  }
+  if (tmdbFallback && info.tmdbUrl) {
+    return { source: 'tmdb', label: 'TMDB', score, votes: info.votes, link: info.tmdbUrl };
   }
   return null;
 };

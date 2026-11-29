@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeTitle } from '../src/core/text';
 import { pickListSubject, isSameListSubject } from '../src/list/match';
-import { matchSeasonSubject } from '../src/detail/season';
 
 const subject = (fields) => ({ subtype: 'movie', year: '', originalTitle: '', ...fields });
 
@@ -104,28 +103,6 @@ describe('pickListSubject：剧集', () => {
   it('原名是拉丁文字却无关的剧集不要：Road Wars', () => {
     const subjects = [tv({ id: 'x', title: '战争之路', originalTitle: 'War Road', year: '1989' })];
     expect(pickListSubject(subjects, { name: 'Road Wars', season: 1 })).toBeNull();
-  });
-});
-
-describe('matchSeasonSubject', () => {
-  const subjects = [
-    { id: '1', title: '瑞克和莫蒂 第一季' },
-    { id: '2', title: '瑞克和莫蒂 第二季' },
-    { id: '9', title: '别的剧 第二季' },
-  ];
-
-  it('片名与季数都对上', () => {
-    expect(matchSeasonSubject(subjects, '瑞克和莫蒂', 2).id).toBe('2');
-  });
-
-  it('严格模式下季数对不上返回 undefined，宽松模式退回片名命中', () => {
-    expect(matchSeasonSubject(subjects, '瑞克和莫蒂', 5)).toBeUndefined();
-    expect(matchSeasonSubject(subjects, '瑞克和莫蒂', 5, false).id).toBe('1');
-  });
-
-  it('认 season N 英文标记', () => {
-    expect(matchSeasonSubject([{ id: 'e', title: 'Rick and Morty Season 4', original_title: '' }], 'Rick and Morty', 4).id)
-      .toBe('e');
   });
 });
 

@@ -10,6 +10,7 @@
 import { containsChinese, hasChineseText, normalizeTitle } from './core/text';
 import { createRequestGate, gmFetch } from './core/http';
 import { createStore } from './core/storage';
+import { createMediaInfo } from './media/model';
 import { logError } from './core/log';
 
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
@@ -300,37 +301,36 @@ const getTmdbPoster = async (imdbId, title = '', year = '', mediaType = '') => {
     (title ? await getTmdbInfoByTitle(title, year, mediaType) : null);
   return info?.poster || '';
 };
-// 逐字段合并。豆瓣三个字段都齐时直接返回，一个 TMDB 请求都不打；
-// 缺哪个补哪个，TMDB 也没有的字段留空，由站点展示自己的原始内容。
+// 逐字段合并（info 是统一结构，见 media/model.js）。豆瓣的片名、简介、海报、评分都齐时直接返回，
+// 一个 TMDB 请求都不打；缺哪个补哪个，TMDB 也没有的字段留空，由站点展示自己的原始内容。
 // 片名与简介：谁有中文就用谁的（豆瓣中文 → TMDB 中文 → 豆瓣原文）；
-// 海报：豆瓣 → TMDB → 站点原始，与另外两个字段的回退顺序不同
-const mergeTmdbInfo = async (doubanData, imdbId, release = null) => {
-  const needTitle = !containsChinese(doubanData?.chineseTitle);
-  const needSummary = !hasChineseText(doubanData?.summary);
-  const needPoster = !doubanData?.poster;
-  // 评分同样各自独立回退：豆瓣没有评分时用 TMDB 的。详情页的豆瓣数据评分在
-  // average 字段，列表页的在 rating 字段，两个都看，避免为一条评分多打请求
-  const needRating = !(parseFloat(doubanData?.rating) > 0 || parseFloat(doubanData?.average) > 0);
+// 海报、评分：豆瓣 → TMDB → 站点原始。info 为空（豆瓣没有条目）时整份数据取自 TMDB，
+// 两个数据源都没有时返回 null
+const mergeTmdbInfo = async (info, imdbId, release = null) => {
+  const needTitle = !containsChinese(info?.title);
+  const needSummary = !hasChineseText(info?.summary);
+  const needPoster = !info?.poster;
+  const needRating = !(info?.rating > 0);
   if (!needTitle && !needSummary && !needPoster && !needRating) {
-    return doubanData || null;
+    return info;
   }
   // 优先按 IMDb 编号精确匹配；站点行里没有 IMDb 编号时（如 BTN 的列表页），
   // 或按编号没找到时，退回按片名 + 年份检索。片名取资源发行名：
   // 豆瓣有条目时用它的原始片名（比发行名可靠），没有条目时只有发行名可用
-  const searchTitle = doubanData?.originalTitle || release?.queries?.[0] || release?.name || '';
-  const mediaType = release?.season ? 'tv' : (doubanData?.subtype || release?.subtype || '');
+  const searchTitle = info?.originalTitle || release?.queries?.[0] || release?.name || '';
+  const mediaType = release?.season ? 'tv' : (info?.subtype || release?.subtype || '');
   const tmdb = (imdbId && await getTmdbInfo(imdbId)) ||
-    (searchTitle ? await getTmdbInfoByTitle(searchTitle, doubanData?.year || release?.year || '', mediaType) : null);
+    (searchTitle ? await getTmdbInfoByTitle(searchTitle, info?.year || release?.year || '', mediaType) : null);
   if (!tmdb) {
-    return doubanData || null;
+    return info || null;
   }
-  const merged = { ...(doubanData || {}) };
+  const merged = info ? { ...info } : createMediaInfo();
   // 片名取自哪个数据源：豆瓣有条目时默认豆瓣，中文片名由 TMDB 补上时算 TMDB。
   // 调用方据此决定片名链接跳豆瓣还是跳 TMDB（豆瓣入口按钮始终跳豆瓣）
-  let titleSource = doubanData ? 'douban' : '';
+  merged.titleSource = info ? 'douban' : '';
   if (needTitle && tmdb.title) {
-    merged.chineseTitle = tmdb.title;
-    titleSource = 'tmdb';
+    merged.title = tmdb.title;
+    merged.titleSource = 'tmdb';
   }
   if (needSummary && tmdb.summary) {
     merged.summary = tmdb.summary;
@@ -341,11 +341,10 @@ const mergeTmdbInfo = async (doubanData, imdbId, release = null) => {
   if (needRating && tmdb.rating) {
     merged.rating = tmdb.rating;
     merged.votes = tmdb.votes || 0;
-    // 评分来自 TMDB：调用方据此把评分链接指向 TMDB 条目页
+    // 评分来自 TMDB：调用方据此把评分标成 TMDB、链接指向 TMDB 条目页
     merged.ratingSource = 'tmdb';
   }
   merged.tmdbUrl = tmdb.webUrl;
-  merged.titleSource = titleSource;
   // 编号与媒体类型留给列表页取该季总集数（整季资源显示「全N集」）
   merged.tmdbId = tmdb.tmdbId;
   merged.mediaType = tmdb.mediaType;

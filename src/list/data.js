@@ -2,7 +2,8 @@ import { getDoubanSubjectUrl } from '../const';
 import { containsChinese, numberToChinese, stripSeasonSuffix, titleKey } from '../core/text';
 import { createRequestGate } from '../core/http';
 import { createStore } from '../core/storage';
-import { fetchDoubanApi, getLargePoster } from '../douban/api';
+import { fetchDoubanApi, getLargePoster, fromDoubanSubject } from '../douban/api';
+import { normalizeMediaInfo } from '../media/model';
 import { pickListSubject, isSameListSubject } from './match';
 import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '../tmdb';
 import { logError } from '../core/log';
@@ -24,70 +25,19 @@ const waitListRequestSlot = createRequestGate(LIST_REQUEST_INTERVAL);
 // 两条闸门各 400ms，最坏情况下每秒 5 个豆瓣请求，仍比豆瓣的限流宽裕
 const LIST_DETAIL_INTERVAL = 400;
 const waitListDetailSlot = createRequestGate(LIST_DETAIL_INTERVAL);
-// 字段回退规则与详情页完全一致：片名、简介谁有中文就用谁的，
-// 海报 豆瓣 → TMDB → 站点原始。拿不到 TMDB 数据时原样返回
-// data 为空（豆瓣没有条目）时也要合并：整份数据都取自 TMDB，
-// 由合并函数返回 null 表示两个数据源都没有这个条目
-// imdbId 为空（如 BTN 的列表页不放外部编号）时带上发行名，
-// 由 TMDB 按片名 + 年份检索，豆瓣没有条目也能兜底
-const mergeListTmdb = async (data, imdbId, release = null) => {
+// 按字段合并 TMDB 兜底，规则与详情页完全一致（见 tmdb.js 的 mergeTmdbInfo）。
+// info 为空（豆瓣没有条目）时也要合并：整份数据都取自 TMDB，两个数据源都没有时返回 null。
+// imdbId 为空（如 BTN 的列表页不放外部编号）时带上发行名，由 TMDB 按片名 + 年份检索
+const mergeListInfo = async (info, imdbId, release = null) => {
   if (!imdbId && !release?.queries?.length && !release?.name) {
-    return data;
+    return info;
   }
   try {
-    return (await mergeTmdbInfo(data, imdbId, release)) || data;
+    return (await mergeTmdbInfo(info, imdbId, release)) || info;
   } catch (error) {
     logError(error);
-    return data;
+    return info;
   }
-};
-// 检索结果与条目详情的字段名略有差异，统一成详情的结构再合并，
-// 悬浮面板因此能直接用合并结果（含 TMDB 兜底的那份）
-const toListDetail = (subject) => ({
-  title: subject.title || '',
-  originalTitle: subject.originalTitle || '',
-  year: subject.year || '',
-  subtype: subject.subtype || '',
-  poster: subject.poster || '',
-  posterFallback: subject.posterFallback || subject.posterRaw || '',
-  summary: subject.summary || '',
-  genres: Array.isArray(subject.genres) ? subject.genres : [],
-  countries: Array.isArray(subject.countries) ? subject.countries : [],
-  rating: parseFloat(subject.rating) || 0,
-  votes: parseInt(subject.votes, 10) || 0,
-  ratingSource: subject.ratingSource || '',
-  episodesCount: parseInt(subject.episodesCount, 10) || 0,
-});
-// 合并 TMDB 兜底数据。subject 为空表示豆瓣没有条目，此时整份数据都来自 TMDB；
-// 两个数据源都没有这个条目时返回 null
-const mergeListSubject = async (subject, imdbId, release = null) => {
-  const base = subject
-    ? {
-        ...toListDetail(subject),
-        // 检索结果带条目编号，详情接口返回的不带：编号只在有时才写上，
-        // 塞空值会把调用方（如 getSubjectByImdb）手里的编号覆盖掉
-        ...(subject.id ? { id: subject.id } : {}),
-        chineseTitle: subject.title,
-      }
-    : null;
-  const merged = (await mergeListTmdb(base, imdbId, release)) || base;
-  if (!merged) {
-    return null;
-  }
-  const title = merged.chineseTitle || subject?.title || '';
-  // 统一整理成详情的结构：豆瓣没有条目时合并结果只有 TMDB 的字段，
-  // 缺的字段补空，悬浮面板与跳转链接因此都能直接用
-  return {
-    ...toListDetail({ ...merged, title }),
-    title,
-    id: merged.id || '',
-    chineseTitle: merged.chineseTitle || '',
-    tmdbUrl: merged.tmdbUrl || '',
-    titleSource: merged.titleSource || '',
-    // 豆瓣没有条目时整份数据来自 TMDB，编号与媒体类型留着取该季总集数
-    tmdbId: merged.tmdbId || '',
-    mediaType: merged.mediaType || '',
-  };
 };
 // 列表页统一走这个入口请求豆瓣，详情页的请求不受影响；
 // 失败时退避重试一次，避免整行种子因为一次抖动拿不到中文片名。
@@ -113,28 +63,17 @@ const listCache = createStore(LIST_SEARCH_CACHE_KEY, LIST_CACHE_EXPIRE_TIME);
 const searchDoubanSubjects = async (query) => {
   const cached = listCache.get(query);
   if (cached && Date.now() - cached.updateTime < LIST_CACHE_EXPIRE_TIME) {
-    return cached.subjects;
+    // 旧版本缓存的检索结果是另一种结构，读出来整理成统一结构
+    return (cached.subjects || []).map(normalizeMediaInfo).filter(item => item?.doubanId);
   }
   try {
     const data = await fetchDoubanListApi(`/search?q=${encodeURIComponent(query)}`);
-    const subjects = (data?.subjects ?? []).map((item) => {
-      // 检索结果里就带海报：条目接口对剧集不返回 images，悬浮面板的海报只能从这里拿
-      const posterUrl = item.images?.large || item.images?.medium || item.images?.small || '';
-      return {
-        id: item.id,
-        title: item.title || '',
-        originalTitle: item.original_title || '',
-        year: item.year || '',
-        subtype: item.subtype || '',
-        // 接口给的海报实际是小图，换成大图才清晰；原地址留作加载失败时的回退
-        poster: getLargePoster(posterUrl),
-        posterRaw: posterUrl,
-      };
-    }).filter(item => item.id);
+    // 检索结果里就带海报：条目接口对剧集不返回 images，悬浮面板的海报只能从这里拿
+    const subjects = (data?.subjects ?? []).map(fromDoubanSubject).filter(item => item.doubanId);
     // 海报按条目编号缓存，详情接口没有 images 时（如剧集）用它兜底
     subjects.forEach((item) => {
       if (item.poster) {
-        listCache.set(`poster:${item.id}`, { poster: item.poster, raw: item.posterRaw, updateTime: Date.now() });
+        listCache.set(`poster:${item.doubanId}`, { poster: item.poster, raw: item.posterFallback, updateTime: Date.now() });
       }
     });
     listCache.set(query, { subjects, updateTime: Date.now() });
@@ -156,9 +95,10 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
   // 每次读都合一次也不会有额外请求，还能避免「没带 IMDb 编号时合过的结果被缓存」
   // release 一并带下去：没有 IMDb 编号时（torrents.php 有少量影片不放 IMDb 链接），
   // TMDB 合并要靠片名 + 年份检索，豆瓣没评分才补得到 TMDB 评分
-  const applyTmdb = async (detail) => (detail ? mergeListSubject(detail, imdbId, release) : detail);
+  const applyTmdb = async (detail) => (detail ? mergeListInfo(detail, imdbId, release) : detail);
   if (cached && Date.now() - cached.updateTime < LIST_CACHE_EXPIRE_TIME) {
-    return applyTmdb(cached.detail);
+    // 旧版本缓存的详情不带编号，补上
+    return applyTmdb({ ...normalizeMediaInfo(cached.detail), doubanId: String(doubanId) });
   }
   try {
     const data = await fetchDoubanListApi(`/subject/${doubanId}`, true, detailGate);
@@ -167,25 +107,15 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
     if (!data || (!data.id && !data.title)) {
       return null;
     }
+    const detail = fromDoubanSubject(data);
+    detail.doubanId = String(doubanId);
     // 条目接口对剧集不返回 images，海报回落到检索结果里按条目缓存的地址
-    const images = data.images || {};
-    const cachedPoster = listCache.get(`poster:${doubanId}`) || {};
-    const posterUrl = images.large || images.medium || images.small || cachedPoster.raw || cachedPoster.poster || '';
-    const detail = {
-      title: data.title || '',
-      originalTitle: data.original_title || '',
-      year: data.year || '',
-      subtype: data.subtype || '',
-      // 接口返回的海报实际是小图，换成大图才清晰；原地址留作加载失败时的回退
-      poster: getLargePoster(posterUrl),
-      posterFallback: posterUrl,
-      summary: (data.summary || '').trim(),
-      genres: Array.isArray(data.genres) ? data.genres.filter(Boolean) : [],
-      countries: Array.isArray(data.countries) ? data.countries.filter(Boolean) : [],
-      rating: parseFloat(data.rating?.average) || 0,
-      votes: parseInt(data.ratings_count ?? data.rating?.numRaters, 10) || 0,
-      episodesCount: parseInt(data.episodes_count, 10) || 0,
-    };
+    if (!detail.poster) {
+      const cachedPoster = listCache.get(`poster:${doubanId}`) || {};
+      const posterUrl = cachedPoster.raw || cachedPoster.poster || '';
+      detail.poster = getLargePoster(posterUrl);
+      detail.posterFallback = posterUrl;
+    }
     listCache.set(cacheKey, { detail, updateTime: Date.now() });
     return applyTmdb(detail);
   } catch (error) {
@@ -199,7 +129,7 @@ const getSubjectByImdb = async (imdbId) => {
   const cacheKey = `imdb:${imdbId}`;
   const cached = listCache.get(cacheKey);
   if (cached && Date.now() - cached.updateTime < LIST_CACHE_EXPIRE_TIME) {
-    return cached.subject;
+    return normalizeMediaInfo(cached.subject);
   }
   try {
     const { id: idUrl } = await fetchDoubanListApi(`/imdb/${imdbId}`);
@@ -216,14 +146,34 @@ const getSubjectByImdb = async (imdbId) => {
       // 标记不入缓存：网络抖动同样会走到这里，缓存下来会把后面 30 天的匹配都判死
       return { missing: true };
     }
-    // 编号放展开之后：合并 TMDB 时可能带上详情里的字段，不能盖掉查到的编号
-    const subject = { ...detail, id: doubanId };
+    const subject = { ...detail, doubanId };
     listCache.set(cacheKey, { subject, updateTime: Date.now() });
     return subject;
   } catch (error) {
     logError(error);
     return null;
   }
+};
+// 定位剧集对应季的条目：条目带了其他季的标记（如要第二季却命中第一季）时，
+// 用中文片名 + 季数再查一次。详情页的剧集条目常不带季标记（标题就是剧名），
+// 传 searchUnmarked 也去查。精查结果必须还是同一部作品，否则沿用原条目
+const findSeasonSubject = async (subject, release, { searchUnmarked = false } = {}) => {
+  const season = release?.season || 0;
+  if (season <= 1 || !subject?.title) {
+    return subject;
+  }
+  const hitSeason = subject.title.match(/第(.+?)季/)?.[1] ?? '';
+  if (hitSeason === String(season) || hitSeason === numberToChinese(season) || (!hitSeason && !searchUnmarked)) {
+    return subject;
+  }
+  const seasonSubject = pickListSubject(
+    await searchDoubanSubjects(`${stripSeasonSuffix(subject.title)} 第${season}季`),
+    release,
+  );
+  // 豆瓣按「中文片名 第N季」检索时返回很松，会把别家剧集的同一季混进来
+  // （如《大战消费者》第9季搜回《乐高忍者》第九季），中文片名或原始片名对得上才认；
+  // 对不上就沿用原条目，季数显示仍取资源里的
+  return seasonSubject && isSameListSubject(seasonSubject, subject) ? seasonSubject : subject;
 };
 // 列表条目匹配豆瓣：按片名（含 AKA 别名）逐个走 v2 检索，
 // 再按 IMDb 编号精确匹配（与详情页一致）；
@@ -259,23 +209,7 @@ const resolveListSubject = async (release, imdbId = '') => {
   if (!subject) {
     return null;
   }
-  // 挑到的条目带了其他季的标记（如要第二季却命中第一季）时，
-  // 用中文片名 + 季数再查一次精确定位
-  const hitSeason = (subject.title || '').match(/第(.+?)季/)?.[1] ?? '';
-  if (release.season > 1 && hitSeason &&
-    hitSeason !== String(release.season) && hitSeason !== numberToChinese(release.season)) {
-    const seasonSubject = pickListSubject(
-      await searchDoubanSubjects(`${stripSeasonSuffix(subject.title)} 第${release.season}季`),
-      release,
-    );
-    // 精查结果必须还是同一部作品：豆瓣按「中文片名 第N季」检索时返回很松，
-    // 会把别家剧集的同一季混进来（如《大战消费者》第9季搜回《乐高忍者》第九季），
-    // 中文片名或原始片名对得上才认；对不上就沿用原条目，季数显示仍取资源里的
-    if (seasonSubject && isSameListSubject(seasonSubject, subject)) {
-      subject = seasonSubject;
-    }
-  }
-  return subject;
+  return findSeasonSubject(subject, release);
 };
 // TMDB 兜底路径的该季总集数：只有剧集、且整季资源才需要，
 // 编号或媒体类型对不上时返回 0，片名格式退回不带「全N集」
@@ -327,14 +261,14 @@ const resolveListEntry = async (release, imdbId) => {
     // 豆瓣缺中文片名（或压根没有条目）时按字段从 TMDB 兜底：谁有中文片名就用谁的，
     // 两个数据源都没有中文片名才保持原样。BTN 这类行内没有 IMDb 编号的站，
     // 带上发行名让 TMDB 按片名 + 年份检索，豆瓣没有条目也能兜底
-    const merged = await mergeListSubject(subject, imdbId, release);
+    const merged = await mergeListInfo(subject, imdbId, release);
     if (!merged || !containsChinese(stripSeasonSuffix(merged.title))) {
       return null;
     }
     // 剧集都要取该季总集数：整季用来显示「全N集」，单集用来校验匹配是否可靠。
     // 豆瓣没有条目（整份数据来自 TMDB）时改按 TMDB 剧集编号取这一季的集数
     const episodeCount = release.season
-      ? (merged.id ? await getSubjectEpisodeCount(merged.id) : await getTmdbSeasonCount(merged, release.season))
+      ? (merged.doubanId ? await getSubjectEpisodeCount(merged.doubanId) : await getTmdbSeasonCount(merged, release.season))
       : 0;
     // 单集条目的集数远超该季总集数，说明匹配错了条目（如动画版匹配到真人版），保持原样
     if (release.episode && episodeCount > 0 && release.episode > episodeCount * 2 + 5) {
@@ -371,7 +305,9 @@ const getListRating = (info, doubanId, tmdbFallback = true) => {
 };
 export {
   BATCH_CONCURRENCY,
-  mergeListSubject,
+  mergeListInfo,
+  searchDoubanSubjects,
+  findSeasonSubject,
   getSubjectDetail,
   resolveListEntry,
   getListRating,

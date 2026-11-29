@@ -3,12 +3,13 @@ import { getDetailRating, formatThousands } from '../src/detail/rating';
 import { renderPtpDetail, addPtpGroupNames } from '../src/sites/ptp/detail';
 import { renderAntDetail } from '../src/sites/ant/detail';
 import { renderTlDetail } from '../src/sites/tl/detail';
+import { createMediaInfo } from '../src/media/model';
 
 const DOUBAN = 'https://movie.douban.com/subject/1';
 const TMDB = 'https://www.themoviedb.org/movie/2';
-const doubanRated = { chineseTitle: '片名', average: '8.5', votes: 12345 };
+const doubanRated = createMediaInfo({ doubanId: '1', title: '片名', rating: 8.5, votes: 12345, ratingSource: 'douban' });
 // 豆瓣有条目但没有评分，评分由 TMDB 兜底（mergeTmdbInfo 的输出）
-const tmdbRated = { chineseTitle: '片名', average: '', rating: 7.25, votes: 999, ratingSource: 'tmdb', tmdbUrl: TMDB };
+const tmdbRated = createMediaInfo({ doubanId: '1', title: '片名', rating: 7.25, votes: 999, ratingSource: 'tmdb', tmdbUrl: TMDB });
 
 describe('getDetailRating', () => {
   it('豆瓣有分用豆瓣', () => {
@@ -25,8 +26,8 @@ describe('getDetailRating', () => {
 
   it('关掉 TMDB 兜底、或都没有评分时返回 null', () => {
     expect(getDetailRating(tmdbRated, DOUBAN, { tmdbFallback: false })).toBeNull();
-    expect(getDetailRating({ average: '0' }, DOUBAN)).toBeNull();
-    expect(getDetailRating({ average: '', rating: 7, ratingSource: '' }, DOUBAN)).toBeNull();
+    expect(getDetailRating(createMediaInfo({ rating: 0 }), DOUBAN)).toBeNull();
+    expect(getDetailRating(createMediaInfo({ rating: 7, ratingSource: 'tmdb' }), DOUBAN)).toBeNull();
     expect(getDetailRating(null, DOUBAN)).toBeNull();
   });
 });

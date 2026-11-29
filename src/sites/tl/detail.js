@@ -27,7 +27,7 @@ const TL_TMDB_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 //    删掉站点原有的星级图与 Your Rating 表单，Rating 标签沿用站点 description 样式
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
 const renderTlDetail = (data, { link, titleLink = link }) => {
-  const chineseTitle = data?.chineseTitle || '';
+  const chineseTitle = data?.title || '';
   // 片名：豆瓣与 TMDB 都没有中文片名时保留站点原片名
   if (chineseTitle) {
     const titleDom = document.querySelector('.torrent-info-details h3');

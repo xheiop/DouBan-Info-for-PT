@@ -1,14 +1,15 @@
 import { escapeHtml, hasChineseText } from '../../core/text';
 import { dedupePrependedTitle } from '../../detail/title';
 import { getDetailRating, formatThousands } from '../../detail/rating';
+import { joinList } from '../../media/model';
 import { PTP_DOUBAN_RATING_ICON, PTP_TMDB_ICON } from './icons';
 import $ from 'jquery';
 
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
 const renderPtpDetail = (data, { link, titleLink = link }) => {
-  $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
+  $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.title)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
-  dedupePrependedTitle('.page__title', data.chineseTitle);
+  dedupePrependedTitle('.page__title', data.title);
   // 中文简介直接替换站点原有 Synopsis：不另挂面板，也不给英文原文留悬停。
   // 豆瓣、TMDB 都没有中文简介时保留站点原英文，不动
   if (hasChineseText(data.summary)) {
@@ -18,12 +19,12 @@ const renderPtpDetail = (data, { link, titleLink = link }) => {
     <div class="panel">
     <div class="panel__heading"><span class="panel__heading__title">电影信息</span></div>
     <div class="panel__body">
-    <div><strong>导演:</strong> ${escapeHtml(data.director)}</div>
-    <div><strong>类型:</strong> ${escapeHtml(data.genre)}</div>
-    <div><strong>制片国家/地区:</strong> ${escapeHtml(data.region)}</div>
-    <div><strong>语言:</strong> ${escapeHtml(data.language)}</div>
+    <div><strong>导演:</strong> ${escapeHtml(joinList(data.directors))}</div>
+    <div><strong>类型:</strong> ${escapeHtml(joinList(data.genres))}</div>
+    <div><strong>制片国家/地区:</strong> ${escapeHtml(joinList(data.countries))}</div>
+    <div><strong>语言:</strong> ${escapeHtml(joinList(data.languages))}</div>
     <div><strong>时长:</strong> ${escapeHtml(data.runtime)}</div>
-    <div><strong>又名:</strong>  ${escapeHtml(data.aka)}</div>
+    <div><strong>又名:</strong>  ${escapeHtml(joinList(data.aka))}</div>
     </div>
     </div>`);
   const rating = getDetailRating(data, link);

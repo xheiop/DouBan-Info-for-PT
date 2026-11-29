@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { escapeHtml, fillPlaceholder } from '../src/core/text';
 import { renderPtpDetail } from '../src/sites/ptp/detail';
+import { createMediaInfo } from '../src/media/model';
 
 const EVIL = '<img src=x onerror="window.__xss=1">';
 
@@ -41,19 +42,20 @@ describe('renderPtpDetail', () => {
         <div id="synopsis-and-trailer"><div id="synopsis">English synopsis</div></div>
         <div id="movieinfo"></div>
       </div>`;
-    renderPtpDetail({
-      chineseTitle: '泰坦尼克号',
+    renderPtpDetail(createMediaInfo({
+      title: '泰坦尼克号',
       summary: '中文简介',
-      director: '詹姆斯·卡梅隆',
-      genre: '剧情 / 爱情',
-      region: '美国',
-      language: '英语',
+      directors: ['詹姆斯·卡梅隆'],
+      genres: ['剧情', '爱情'],
+      countries: ['美国'],
+      languages: ['英语'],
       runtime: '194分钟',
-      aka: '铁达尼号',
-      average: '9.5',
+      aka: ['铁达尼号'],
+      rating: 9.5,
       votes: 2000000,
+      ratingSource: 'douban',
       ...data,
-    }, { link: 'https://movie.douban.com/subject/1292722' });
+    }), { link: 'https://movie.douban.com/subject/1292722' });
   };
 
   it('电影信息面板结构完整：标题栏与正文都在 panel 里', () => {
@@ -68,7 +70,7 @@ describe('renderPtpDetail', () => {
   });
 
   it('外部数据里的标签按文本显示，不会生成元素', () => {
-    render({ chineseTitle: EVIL, director: EVIL, aka: EVIL, average: EVIL });
+    render({ title: EVIL, directors: [EVIL], aka: [EVIL] });
     expect(document.querySelectorAll('img[src="x"]')).toHaveLength(0);
     expect(document.querySelector('.page__title a').textContent).toBe(`[${EVIL}] `);
     expect(document.querySelector('.panel__body').textContent).toContain(EVIL);

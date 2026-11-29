@@ -222,7 +222,7 @@ const addDoubanTitleToList = async (item) => {
   }
   const { merged, episodeCount } = entry;
   // 片名取谁的数据就跳谁的详情页：豆瓣的中文片名跳豆瓣，TMDB 补的中文片名跳 TMDB
-  const doubanId = merged.id || '';
+  const doubanId = merged.doubanId || '';
   const titleLink = merged.titleSource === 'tmdb' && merged.tmdbUrl
     ? merged.tmdbUrl
     : getDoubanSubjectUrl(doubanId);

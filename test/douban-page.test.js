@@ -21,22 +21,26 @@ const respondWith = (html) => {
 
 describe('parseDoubanSubjectPage', () => {
   it('解析电影条目', async () => {
-    expect(await parseDoubanSubjectPage(subjectPage())).toMatchObject({
-      chineseTitle: '泰坦尼克号',
-      director: ['詹姆斯·卡梅隆'],
-      genre: '剧情 / 爱情',
-      region: '美国',
-      language: '英语',
+    expect(parseDoubanSubjectPage(subjectPage())).toMatchObject({
+      doubanId: '1292722',
+      title: '泰坦尼克号',
+      subtype: 'movie',
+      directors: ['詹姆斯·卡梅隆'],
+      genres: ['剧情', '爱情'],
+      countries: ['美国'],
+      languages: ['英语'],
       runtime: '194分钟',
-      aka: 'Titanic / 铁达尼号',
+      aka: ['Titanic', '铁达尼号'],
       summary: '第一行\n第二行',
-      average: '9.5',
-      episodes: '',
+      rating: 9.5,
+      votes: 2000000,
+      ratingSource: 'douban',
+      episodesCount: 0,
     });
   });
 
   it('剧集带集数', async () => {
-    expect((await parseDoubanSubjectPage(subjectPage({ episodes: '10' }))).episodes).toBe('10');
+    expect(parseDoubanSubjectPage(subjectPage({ episodes: '10' }))).toMatchObject({ episodesCount: 10, subtype: 'tv' });
   });
 });
 
@@ -44,13 +48,13 @@ describe('fetchDoubanInfoFromPage 的缓存', () => {
   it('给了 imdbId 的电影按它缓存', async () => {
     respondWith(subjectPage());
     await fetchDoubanInfoFromPage('1292722', 'tt0120338');
-    expect(doubanDetailCache.get('tt0120338')).toMatchObject({ doubanId: '1292722', chineseTitle: '泰坦尼克号' });
+    expect(doubanDetailCache.get('tt0120338')).toMatchObject({ doubanId: '1292722', title: '泰坦尼克号' });
   });
 
   it('剧集不缓存：每次都要按种子标题重新定位季', async () => {
     respondWith(subjectPage({ episodes: '10' }));
     const info = await fetchDoubanInfoFromPage('1', 'tt1');
-    expect(info.episodes).toBe('10');
+    expect(info.episodesCount).toBe(10);
     expect(doubanDetailCache.get('tt1')).toBeUndefined();
   });
 

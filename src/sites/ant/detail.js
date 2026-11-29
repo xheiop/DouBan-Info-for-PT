@@ -1,6 +1,7 @@
 import { escapeHtml, hasChineseText } from '../../core/text';
 import { dedupePrependedTitle } from '../../detail/title';
 import { getDetailRating, formatThousands } from '../../detail/rating';
+import { joinList } from '../../media/model';
 import $ from 'jquery';
 
 // ANT 详情页评分栏的豆瓣图标：站点自带的几个外站评分都是 SVG 位图
@@ -34,9 +35,9 @@ const ANT_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 //    内边距本来就是均匀的，插进来的豆瓣格与相邻格一致即可
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
 const renderAntDetail = (data, { link, titleLink = link }) => {
-  $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
+  $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.title)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
-  dedupePrependedTitle('.header h2', data.chineseTitle);
+  dedupePrependedTitle('.header h2', data.title);
   // 中文简介整个替换站点原有 Synopsis，原文不留悬坠（与 PTP 一致）。
   // 豆瓣、TMDB 都没有中文简介时保留站点原英文，不动
   if (hasChineseText(data.summary)) {
@@ -50,12 +51,12 @@ const renderAntDetail = (data, { link, titleLink = link }) => {
       <div class="head"><strong></strong>电影信息</div>
       <div class="pad">
         <ul class="stats nobullet">
-          <li><strong>导演:</strong> ${escapeHtml(data.director)}</li>
-          <li><strong>类型:</strong> ${escapeHtml(data.genre)}</li>
-          <li><strong>制片国家/地区:</strong> ${escapeHtml(data.region)}</li>
-          <li><strong>语言:</strong> ${escapeHtml(data.language)}</li>
+          <li><strong>导演:</strong> ${escapeHtml(joinList(data.directors))}</li>
+          <li><strong>类型:</strong> ${escapeHtml(joinList(data.genres))}</li>
+          <li><strong>制片国家/地区:</strong> ${escapeHtml(joinList(data.countries))}</li>
+          <li><strong>语言:</strong> ${escapeHtml(joinList(data.languages))}</li>
           <li><strong>时长:</strong> ${escapeHtml(data.runtime)}</li>
-          <li><strong>又名:</strong>  ${escapeHtml(data.aka)}</li>
+          <li><strong>又名:</strong>  ${escapeHtml(joinList(data.aka))}</li>
         </ul>
       </div>
     </div>`);

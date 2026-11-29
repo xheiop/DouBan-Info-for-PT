@@ -21,36 +21,58 @@ exports[`详情页流程（快照） > ptp：两个数据源都没有 1`] = `
 
 exports[`详情页流程（快照） > 剧集：按种子标题换到第四季（BHD） 1`] = `
 "<table class="dotborder"><tbody><tr><td>Name</td><td>The Boys 2019 S04 2160p AMZN WEB-DL</td></tr></tbody></table>
-<h1 class="bhd-title-h1"><a class="beta-link-blend">The Boys</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/30163509" target="_blank" rel="noreferrer" title="黑袍纠察队 第一季">黑袍纠察队 第一季</a></h1>
-<div class="movie-overview" title="English overview">超级英雄被大公司包装成明星。</div>
-<span class="badge-meta" title="IMDb Rating">8.7</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/30163509" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 8.9</a></span>
-<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/30163509" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+<h1 class="bhd-title-h1"><a class="beta-link-blend">The Boys</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="黑袍纠察队 第四季">黑袍纠察队 第四季</a></h1>
+<div class="movie-overview" title="English overview">超级英雄与纠察队的对决进入第四季。</div>
+<span class="badge-meta" title="IMDb Rating">8.7</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/35643765" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 8.1</a></span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/35643765" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
 `;
 
 exports[`详情页流程（快照） > 剧集：按种子标题换到第四季（TL） 1`] = `
 "<div id="torrentnameid">The Boys 2019 S04 1080p WEB-DL</div>
-<div class="torrent-info-details"><h3><a class="douban-title-link" href="https://movie.douban.com/subject/30163509" target="_blank" rel="noreferrer" title="黑袍纠察队 第一季" style="color:inherit;text-decoration:none">黑袍纠察队 第一季</a></h3></div>
-<div class="torrent-summary"><p title="English summary">超级英雄被大公司包装成明星。</p></div>
-<div class="imdb-info"><p style="margin:0"><span class="description">Rating: </span> <a href="https://www.imdb.com/title/tt0120338/"><img id="imdbImg"></a> <span id="tenBaseRating">7.9</span> (<span id="numVotes">1,234</span>) <a href="https://movie.douban.com/subject/30163509" target="_blank" rel="noreferrer" title="豆瓣评分 300,000人评价" style="text-decoration:none;margin-left:6px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2060%22%20width%3D%2240%22%20height%3D%2220%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23007722%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Douban" style="height:20px;vertical-align:middle"></a> <span style="font-weight:bold">8.9</span>/10 (300,000 Votes)</p></div>"
+<div class="torrent-info-details"><h3><a class="douban-title-link" href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="黑袍纠察队 第四季" style="color:inherit;text-decoration:none">黑袍纠察队 第四季</a></h3></div>
+<div class="torrent-summary"><p title="English summary">超级英雄与纠察队的对决进入第四季。</p></div>
+<div class="imdb-info"><p style="margin:0"><span class="description">Rating: </span> <a href="https://www.imdb.com/title/tt0120338/"><img id="imdbImg"></a> <span id="tenBaseRating">7.9</span> (<span id="numVotes">1,234</span>) <a href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="豆瓣评分 50,000人评价" style="text-decoration:none;margin-left:6px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2060%22%20width%3D%2240%22%20height%3D%2220%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23007722%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Douban" style="height:20px;vertical-align:middle"></a> <span style="font-weight:bold">8.1</span>/10 (50,000 Votes)</p></div>"
 `;
 
 exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ant > 缓存 1`] = `
 {
-  "aka": "泰坦尼克号 / 铁达尼号",
-  "average": "9.5",
-  "chineseTitle": "泰坦尼克号",
-  "director": "詹姆斯·卡梅隆 James Cameron",
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
   "doubanId": "1292722",
-  "episodes": "",
-  "genre": "剧情 / 爱情 / 灾难",
-  "id": "1292722",
-  "language": "英语 / 意大利语",
-  "link": "https://movie.douban.com/subject/1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
   "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
-  "region": "美国 / 墨西哥",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
   "runtime": "194分钟",
+  "subtype": "movie",
   "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
   "votes": 2000000,
+  "year": "",
 }
 `;
 
@@ -84,21 +106,43 @@ votes)
 
 exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > bhd > 缓存 1`] = `
 {
-  "aka": "泰坦尼克号 / 铁达尼号",
-  "average": "9.5",
-  "chineseTitle": "泰坦尼克号",
-  "director": "詹姆斯·卡梅隆 James Cameron",
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
   "doubanId": "1292722",
-  "episodes": "",
-  "genre": "剧情 / 爱情 / 灾难",
-  "id": "1292722",
-  "language": "英语 / 意大利语",
-  "link": "https://movie.douban.com/subject/1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
   "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
-  "region": "美国 / 墨西哥",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
   "runtime": "194分钟",
+  "subtype": "movie",
   "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
   "votes": 2000000,
+  "year": "",
 }
 `;
 
@@ -111,21 +155,43 @@ exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > bhd 1`] = `
 
 exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > kg > 缓存 1`] = `
 {
-  "aka": "泰坦尼克号 / 铁达尼号",
-  "average": "9.5",
-  "chineseTitle": "泰坦尼克号",
-  "director": "詹姆斯·卡梅隆 James Cameron",
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
   "doubanId": "1292722",
-  "episodes": "",
-  "genre": "剧情 / 爱情 / 灾难",
-  "id": "1292722",
-  "language": "英语 / 意大利语",
-  "link": "https://movie.douban.com/subject/1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
   "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
-  "region": "美国 / 墨西哥",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
   "runtime": "194分钟",
+  "subtype": "movie",
   "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
   "votes": 2000000,
+  "year": "",
 }
 `;
 
@@ -141,21 +207,43 @@ exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > kg 1`] = `
 
 exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ptp > 缓存 1`] = `
 {
-  "aka": "泰坦尼克号 / 铁达尼号",
-  "average": "9.5",
-  "chineseTitle": "泰坦尼克号",
-  "director": "詹姆斯·卡梅隆 James Cameron",
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
   "doubanId": "1292722",
-  "episodes": "",
-  "genre": "剧情 / 爱情 / 灾难",
-  "id": "1292722",
-  "language": "英语 / 意大利语",
-  "link": "https://movie.douban.com/subject/1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
   "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
-  "region": "美国 / 墨西哥",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
   "runtime": "194分钟",
+  "subtype": "movie",
   "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
   "votes": 2000000,
+  "year": "",
 }
 `;
 
@@ -184,21 +272,43 @@ exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ptp 1`] = `
 
 exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > tl > 缓存 1`] = `
 {
-  "aka": "泰坦尼克号 / 铁达尼号",
-  "average": "9.5",
-  "chineseTitle": "泰坦尼克号",
-  "director": "詹姆斯·卡梅隆 James Cameron",
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
   "doubanId": "1292722",
-  "episodes": "",
-  "genre": "剧情 / 爱情 / 灾难",
-  "id": "1292722",
-  "language": "英语 / 意大利语",
-  "link": "https://movie.douban.com/subject/1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
   "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
-  "region": "美国 / 墨西哥",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
   "runtime": "194分钟",
+  "subtype": "movie",
   "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
   "votes": 2000000,
+  "year": "",
 }
 `;
 

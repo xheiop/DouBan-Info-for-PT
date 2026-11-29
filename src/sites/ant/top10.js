@@ -168,7 +168,7 @@ const addToAntTop10Movie = async (movie) => {
           return null;
         }
         const { merged } = entry;
-        const doubanId = merged.id || '';
+        const doubanId = merged.doubanId || '';
         // 评分与简介在条目详情里，检索结果没有：走详情闸门，不被整页检索排队堵住。
         // 豆瓣没有条目时 merged 整份是 TMDB 数据，直接用它
         const detail = doubanId ? await getSubjectDetail(doubanId, movie.imdbId, true, release) : null;

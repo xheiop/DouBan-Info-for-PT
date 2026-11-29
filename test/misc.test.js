@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { containsChinese, hasChineseText } from '../src/core/text';
-import { getLargePoster, formatAverage } from '../src/douban/api';
+import { getLargePoster } from '../src/douban/api';
 import { parseTitleForCompare, isSameTitle, dedupeTitleHtml } from '../src/detail/title';
 import { getTrailerVideoId } from '../src/sites/ptp/trailer';
 import {
@@ -26,19 +26,13 @@ describe('containsChinese', () => {
   });
 });
 
-describe('getLargePoster / formatAverage', () => {
+describe('getLargePoster', () => {
   it('豆瓣海报换大图并统一到 img9', () => {
     expect(getLargePoster('https://img3.doubanio.com/view/photo/s_ratio_poster/public/p1.jpg'))
       .toBe('https://img9.doubanio.com/view/photo/l_ratio_poster/public/p1.jpg');
     expect(getLargePoster('https://img1.doubanio.com/view/photo/spic/public/p2.jpg'))
       .toBe('https://img9.doubanio.com/view/photo/lpic/public/p2.jpg');
     expect(getLargePoster()).toBe('');
-  });
-
-  it('未开分的条目评分置空', () => {
-    expect(formatAverage('0.0')).toBe('');
-    expect(formatAverage(0)).toBe('');
-    expect(formatAverage('8.5')).toBe('8.5');
   });
 });
 

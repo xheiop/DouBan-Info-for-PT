@@ -3,13 +3,14 @@ import { hasChineseText, fillPlaceholder } from '../core/text';
 import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
 import { renderDoubanCard } from './card';
 import { formatThousands } from './rating';
+import { formatRating } from '../media/model';
 import $ from 'jquery';
 
 // BTN 横幅下方新增中文片名行：中文片名点击跳转片名数据的来源（豆瓣或 TMDB），其后保留站点原英文片名与年份，
 // 如「翠鸟谋杀案 Marble Hall Murders (2026)」，横幅本身保持站点原样
 const addTitleLine = (doubanData, titleLink) => {
   const { addTitleLineAfter, addTitleLineHtml } = CURRENT_SITE_INFO;
-  const chineseTitle = doubanData.chineseTitle;
+  const chineseTitle = doubanData.title;
   if (!addTitleLineAfter || !addTitleLineHtml || !chineseTitle) {
     return false;
   }
@@ -387,10 +388,11 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   const results = [
     // 横幅下方新增中文片名行，横幅保持站点原样（如 BTN 顶部 TVDB 横幅）
     addTitleLine(doubanData, titleLink),
-    insertChineseTitle(doubanData.chineseTitle, titleLink),
+    insertChineseTitle(doubanData.title, titleLink),
     replaceOverviewText(summary),
     replaceOverviewAfterLabel(summary),
-    insertRating(doubanData.average, doubanData.votes ?? 0, doubanLink),
+    // 站点评分模板是豆瓣样式的，只插豆瓣评分；TMDB 兜底的评分不放进来，免得冒充豆瓣
+    insertRating(doubanData.ratingSource === 'douban' ? formatRating(doubanData.rating) : '', doubanData.votes, doubanLink),
     // Series Summary：以原生 tab 形式融入豆瓣简介（豆图标 + 中文简介）
     addDoubanSummaryTab(doubanData),
     addLinkButton(doubanLink),

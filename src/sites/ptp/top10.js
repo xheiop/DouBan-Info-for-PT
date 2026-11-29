@@ -317,12 +317,12 @@ const addToPtpTop10Movie = async (movie) => {
         const { merged } = entry;
         // 评分与简介在条目详情里，检索结果没有：走详情闸门，不被整页检索排队堵住。
         // 豆瓣没有条目时 merged 整份是 TMDB 数据，直接用它
-        const detail = merged.id ? await getSubjectDetail(merged.id, movie.imdbId, true, release) : null;
+        const detail = merged.doubanId ? await getSubjectDetail(merged.doubanId, movie.imdbId, true, release) : null;
         const info = detail || merged;
         const data = {
           title: merged.title,
           summary: hasChineseText(info.summary) ? info.summary : '',
-          rating: getListRating(info, merged.id),
+          rating: getListRating(info, merged.doubanId),
           votes: parseInt(info.votes, 10) || 0,
           titleText: formatListTitle(merged, release, 0),
         };
