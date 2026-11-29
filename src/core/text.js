@@ -1,6 +1,5 @@
-const isChinese = (title) => {
-  return /[\u4e00-\u9fa5]+/.test(title);
-};
+// 文本里是否含汉字（中文片名、中文简介的判断都靠它）
+const containsChinese = (text) => /[\u4e00-\u9fa5]/.test(text || '');
 // 豆瓣、TMDB 与页面文本都是外部数据，拼进 HTML 前一律转义：插入的是站点页面的 DOM，
 // 带标签的片名或简介会在站点源下执行，能读到站点的登录态与 passkey
 const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (char) => ({
@@ -43,9 +42,12 @@ const normalizeTitle = (title) => String(title || '')
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '');
-const hasChineseText = (text) => !!text && text !== '暂无相关剧情介绍' && isChinese(text);
+// 可以拿来展示的中文简介。旧版本解析豆瓣页面时，没有简介会写入「暂无相关剧情介绍」，
+// 这类数据还留在缓存里，按没有简介处理
+const LEGACY_EMPTY_SUMMARY = '暂无相关剧情介绍';
+const hasChineseText = (text) => !!text && text !== LEGACY_EMPTY_SUMMARY && containsChinese(text);
 export {
-  isChinese,
+  containsChinese,
   escapeHtml,
   fillPlaceholder,
   numberToChinese,

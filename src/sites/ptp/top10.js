@@ -1,4 +1,4 @@
-import { isChinese, hasChineseText } from '../../core/text';
+import { containsChinese, hasChineseText } from '../../core/text';
 import { parseReleaseTitle, formatListTitle } from '../../release';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
@@ -169,7 +169,7 @@ const applyTop10Tooltip = (titleLink) => {
     return;
   }
   titleLink.classList.add('douban-top10-tooltip-title');
-  if (isChinese(info.title)) {
+  if (containsChinese(info.title)) {
     titleLink.textContent = info.title;
   }
   const tooltip = titleLink.closest('.qtip');

@@ -7,7 +7,7 @@
 // 没配 API Key 时整个通道静默关闭，脚本行为与加 TMDB 之前完全一致
 // 鉴权支持两种：v4 的 Read Access Token（Authorization: Bearer 头，推荐）与
 // v3 的 api_key（URL 查询参数）。粘哪种都能用，按内容自动识别
-import { isChinese, normalizeTitle } from './core/text';
+import { containsChinese, hasChineseText, normalizeTitle } from './core/text';
 import { createRequestGate, gmFetch } from './core/http';
 import { createStore } from './core/storage';
 
@@ -42,10 +42,6 @@ const tmdbCache = createStore(TMDB_CACHE_KEY, TMDB_CACHE_EXPIRE_TIME);
 // 缓存（TMDB 的库每天都在长，30 天后值得再试），但本页再问一遍答案不会变，
 // 白打一次接口。记在这里，刷新页面后清空，30 天后的重试不受影响
 const tmdbMissKeys = new Set();
-// 豆瓣没有中文简介时保留站点原简介，与 replaceNativeInfo 里的判断保持一致
-const hasChineseSummary = (data) => !!data?.summary &&
-  data.summary !== '暂无相关剧情介绍' &&
-  isChinese(data.summary);
 // TMDB 出错时返回 HTTP 200 + {status_code, status_message}（如 7 无效 key、25 超限），
 // 正常响应没有 status_code 字段，靠它区分
 const isTmdbError = (data) => !data || typeof data !== 'object' || 'status_code' in data;
@@ -108,7 +104,7 @@ const chineseFrom = (translated, original) => {
   if (fromTranslation) {
     return fromTranslation;
   }
-  return isChinese(original) ? String(original).trim() : '';
+  return containsChinese(original) ? String(original).trim() : '';
 };
 const normalizeTmdbMovie = (data) => {
   const zh = pickChineseTranslation(data.translations?.translations);
@@ -308,8 +304,8 @@ const getTmdbPoster = async (imdbId, title = '', year = '', mediaType = '') => {
 // 片名与简介：谁有中文就用谁的（豆瓣中文 → TMDB 中文 → 豆瓣原文）；
 // 海报：豆瓣 → TMDB → 站点原始，与另外两个字段的回退顺序不同
 const mergeTmdbInfo = async (doubanData, imdbId, release = null) => {
-  const needTitle = !isChinese(doubanData?.chineseTitle);
-  const needSummary = !hasChineseSummary(doubanData);
+  const needTitle = !containsChinese(doubanData?.chineseTitle);
+  const needSummary = !hasChineseText(doubanData?.summary);
   const needPoster = !doubanData?.poster;
   // 评分同样各自独立回退：豆瓣没有评分时用 TMDB 的。详情页的豆瓣数据评分在
   // average 字段，列表页的在 rating 字段，两个都看，避免为一条评分多打请求

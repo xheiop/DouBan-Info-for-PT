@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isChinese } from '../src/core/text';
+import { containsChinese, hasChineseText } from '../src/core/text';
 import { getLargePoster, formatAverage } from '../src/douban/api';
 import { parseTitleForCompare, isSameTitle, dedupeTitleHtml } from '../src/detail/title';
 import { getTrailerVideoId } from '../src/sites/ptp/trailer';
@@ -7,12 +7,22 @@ import {
   pickChineseTranslation, pickTmdbSearchHit, normalizeTmdbMovie, normalizeTmdbTv, isRetryableTmdbError,
 } from '../src/tmdb';
 
-describe('isChinese', () => {
+describe('hasChineseText', () => {
+  it('只有含汉字的文本算中文简介，旧缓存里的占位串不算', () => {
+    expect(hasChineseText('一部电影')).toBe(true);
+    expect(hasChineseText('An English overview')).toBe(false);
+    expect(hasChineseText('暂无相关剧情介绍')).toBe(false);
+    expect(hasChineseText('')).toBe(false);
+    expect(hasChineseText(undefined)).toBe(false);
+  });
+});
+
+describe('containsChinese', () => {
   it('含汉字即为中文', () => {
-    expect(isChinese('寄生虫')).toBe(true);
-    expect(isChinese('Parasite 寄生虫')).toBe(true);
-    expect(isChinese('Parasite')).toBe(false);
-    expect(isChinese('')).toBe(false);
+    expect(containsChinese('寄生虫')).toBe(true);
+    expect(containsChinese('Parasite 寄生虫')).toBe(true);
+    expect(containsChinese('Parasite')).toBe(false);
+    expect(containsChinese('')).toBe(false);
   });
 });
 

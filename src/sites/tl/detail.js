@@ -1,4 +1,4 @@
-import { isChinese, escapeHtml } from '../../core/text';
+import { escapeHtml, hasChineseText } from '../../core/text';
 import { getDetailRating, formatThousands } from '../../detail/rating';
 
 // TL 评分栏的豆瓣小图标：站点自带的 IMDb 图标高 20px（.imdb-info #imdbImg），
@@ -39,7 +39,7 @@ const renderTlDetail = (data, { link, titleLink = link }) => {
   }
   // 简介：中文简介整个替换，原英文留作悬停
   const summary = data?.summary || '';
-  if (summary && summary !== '暂无相关剧情介绍' && isChinese(summary)) {
+  if (hasChineseText(summary)) {
     const summaryDom = document.querySelector('.torrent-summary p');
     if (summaryDom) {
       summaryDom.setAttribute('title', summaryDom.textContent.trim());

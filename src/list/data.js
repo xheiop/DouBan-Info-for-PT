@@ -1,5 +1,5 @@
 import { getDoubanSubjectUrl } from '../const';
-import { isChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
+import { containsChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
 import { createRequestGate } from '../core/http';
 import { createStore } from '../core/storage';
 import { fetchDoubanApi, getLargePoster } from '../douban/api';
@@ -243,7 +243,7 @@ const resolveListSubject = async (release, imdbId = '') => {
     String(subject.year) !== String(release.year);
   // 片名完全对不上、或检索到的条目没有中文片名时，
   // 按 IMDb 编号精确匹配再试一次（如外语片的豆瓣片名与资源片名毫无关系）
-  if (imdbId && (!subject || !isChinese(stripSeasonSuffix(subject.title)) || yearMismatch)) {
+  if (imdbId && (!subject || !containsChinese(stripSeasonSuffix(subject.title)) || yearMismatch)) {
     const imdbSubject = await getSubjectByImdb(imdbId);
     if (imdbSubject?.missing) {
       // 反查到条目却已下架：按片名命中的活条目是另一部片子，整个匹配作废
@@ -251,7 +251,7 @@ const resolveListSubject = async (release, imdbId = '') => {
       if (yearMismatch) {
         subject = null;
       }
-    } else if (imdbSubject && isChinese(stripSeasonSuffix(imdbSubject.title))) {
+    } else if (imdbSubject && containsChinese(stripSeasonSuffix(imdbSubject.title))) {
       subject = imdbSubject;
     }
   }
@@ -341,7 +341,7 @@ const resolveListEntry = async (release, imdbId) => {
     // 两个数据源都没有中文片名才保持原样。BTN 这类行内没有 IMDb 编号的站，
     // 带上发行名让 TMDB 按片名 + 年份检索，豆瓣没有条目也能兜底
     const merged = await mergeListSubject(subject, imdbId, release);
-    if (!merged || !isChinese(stripSeasonSuffix(merged.title))) {
+    if (!merged || !containsChinese(stripSeasonSuffix(merged.title))) {
       return null;
     }
     // 剧集都要取该季总集数：整季用来显示「全N集」，单集用来校验匹配是否可靠。

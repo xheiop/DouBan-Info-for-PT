@@ -1,5 +1,5 @@
 import { CURRENT_SITE_INFO } from '../const';
-import { isChinese, fillPlaceholder } from '../core/text';
+import { hasChineseText, fillPlaceholder } from '../core/text';
 import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
 import { renderDoubanCard } from './card';
 import $ from 'jquery';
@@ -54,9 +54,7 @@ const addTitleLine = (doubanData, titleLink) => {
 const addDoubanSummaryTab = (doubanData) => {
   const { addSummaryTab, addSummaryTabIcon } = CURRENT_SITE_INFO;
   // 豆瓣没有中文简介时不增加 tab
-  const summary = doubanData.summary && doubanData.summary !== '暂无相关剧情介绍' && isChinese(doubanData.summary)
-    ? doubanData.summary
-    : '';
+  const summary = hasChineseText(doubanData.summary) ? doubanData.summary : '';
   if (!addSummaryTab || !summary) {
     return false;
   }
@@ -138,9 +136,7 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   const votesComma = String(votes).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const chineseTitle = doubanData.chineseTitle;
   // 豆瓣没有中文简介时保留站点原简介
-  const summary = doubanData.summary && doubanData.summary !== '暂无相关剧情介绍' && isChinese(doubanData.summary)
-    ? doubanData.summary
-    : '';
+  const summary = hasChineseText(doubanData.summary) ? doubanData.summary : '';
   let replaced = false;
 
   // 横幅下方新增中文片名行，横幅保持站点原样（如 BTN 顶部 TVDB 横幅）

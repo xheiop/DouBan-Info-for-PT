@@ -1,5 +1,5 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from './const';
-import { isChinese } from './core/text';
+import { containsChinese } from './core/text';
 import {
   fetchDoubanInfoByImdb, fetchDoubanInfoBySearch, doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
 } from './douban/api';
@@ -16,7 +16,7 @@ import './style.css';
 const getCachedInfo = (imdbId) => {
   const cached = doubanDetailCache.get(imdbId);
   if (
-    cached && isChinese(cached.chineseTitle) &&
+    cached && containsChinese(cached.chineseTitle) &&
     !(cached.updateTime && Date.now() - cached.updateTime >= DOUBAN_DETAIL_CACHE_EXPIRE_TIME)
   ) {
     return cached;

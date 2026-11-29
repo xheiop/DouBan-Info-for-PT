@@ -1,5 +1,5 @@
 import { DOUBAN_API_URL, DOUBAN_SUGGEST_URL, DOUBAN_WEB_SEARCH_URL, getDoubanSubjectUrl } from '../const';
-import { isChinese, stripSeasonSuffix } from '../core/text';
+import { containsChinese, stripSeasonSuffix } from '../core/text';
 import { gmFetch } from '../core/http';
 import { createStore } from '../core/storage';
 import $ from 'jquery';
@@ -81,7 +81,7 @@ const fetchDoubanInfoFromPage = async (doubanId, imdbId = '') => {
 const fetchChineseTitleById = async (doubanId) => {
   try {
     const { title = '' } = await fetchDoubanApi(`/subject/${doubanId}`);
-    return isChinese(title) ? stripSeasonSuffix(title) : '';
+    return containsChinese(title) ? stripSeasonSuffix(title) : '';
   } catch (error) {
     console.log(error);
     return '';
@@ -98,7 +98,7 @@ const fetchDoubanInfoByImdb = async (imdbId) => {
     const subjectLink = mobileLink.replace('m.douban.com/movie', 'movie.douban.com').replace(/\/$/, '');
     const doubanId = subjectLink.match(/subject\/(\d+)/)?.[1] ?? '';
     let chineseTitle = title;
-    if (!isChinese(title) && !title.match(/^\d+$/)) {
+    if (!containsChinese(title) && !title.match(/^\d+$/)) {
       // 部分条目（如 Rick and Morty）alt_title 为空，再从条目接口取中文名
       chineseTitle = altTitle
         ? altTitle.split('/')[0].trim()
