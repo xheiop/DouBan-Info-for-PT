@@ -1,7 +1,7 @@
-import { DOUBAN_SUGGEST_API_URL } from '../const';
+import { DOUBAN_SUGGEST_URL } from '../const';
 import { numberToChinese } from '../core/text';
 import { gmFetch } from '../core/http';
-import { fetchDoubanApi, getDoubanInfo, getDoubanInfoBySubject } from '../douban/api';
+import { fetchDoubanApi, fetchDoubanInfoFromPage, fetchDoubanInfoById } from '../douban/api';
 import { getTorrentTitle } from './page';
 import { parseSeasonNumber } from '../release';
 
@@ -49,7 +49,7 @@ const getTvSeasonData = async (data) => {
       let subject = matchSeasonSubject(subjects, chineseTitle, seasonNumber);
       if (!subject) {
         try {
-          const suggestData = await gmFetch(`${DOUBAN_SUGGEST_API_URL}?q=${encodeURIComponent(query)}`, {
+          const suggestData = await gmFetch(`${DOUBAN_SUGGEST_URL}?q=${encodeURIComponent(query)}`, {
             responseType: 'json',
           });
           if (Array.isArray(suggestData) && suggestData.length > 0) {
@@ -70,20 +70,21 @@ const getTvSeasonData = async (data) => {
   }
 };
 // 剧集按种子标题匹配对应季的条目。其他季没有对应的 IMDB 条目，改用豆瓣 ID 获取详情，
-// 失败时退回解析该季的豆瓣页面，都取不到时沿用第一季的数据
+// 失败时退回解析该季的豆瓣页面，都取不到时沿用第一季的数据。
+// switched 表示换到了其他季，调用方要把豆瓣链接换成那一季的条目页
 const resolveSeason = async (doubanData) => {
   // 缓存数据的条目 ID 存在 doubanId 字段
   const doubanId = doubanData.doubanId || doubanData.id;
   if (doubanData.episodes) {
     const seasonId = (await getTvSeasonData(doubanData))?.id;
     if (seasonId && seasonId !== doubanId) {
-      const seasonData = await getDoubanInfoBySubject(seasonId) || await getDoubanInfo(seasonId);
+      const seasonData = await fetchDoubanInfoById(seasonId) || await fetchDoubanInfoFromPage(seasonId);
       if (seasonData) {
-        return { doubanId: seasonId, doubanData: seasonData };
+        return { doubanId: seasonId, doubanData: seasonData, switched: true };
       }
     }
   }
-  return { doubanId, doubanData };
+  return { doubanId, doubanData, switched: false };
 };
 export {
   matchSeasonSubject,

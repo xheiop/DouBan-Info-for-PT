@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { escapeHtml, fillPlaceholder } from '../src/core/text';
-import { addToPtpPage } from '../src/sites/ptp/detail';
+import { renderPtpDetail } from '../src/sites/ptp/detail';
 
 const EVIL = '<img src=x onerror="window.__xss=1">';
 
@@ -32,7 +32,7 @@ describe('fillPlaceholder', () => {
   });
 });
 
-describe('addToPtpPage', () => {
+describe('renderPtpDetail', () => {
   const render = (data) => {
     document.body.innerHTML = `
       <h2 class="page__title">Titanic (1997)</h2>
@@ -41,7 +41,7 @@ describe('addToPtpPage', () => {
         <div id="synopsis-and-trailer"><div id="synopsis">English synopsis</div></div>
         <div id="movieinfo"></div>
       </div>`;
-    addToPtpPage({
+    renderPtpDetail({
       chineseTitle: '泰坦尼克号',
       summary: '中文简介',
       director: '詹姆斯·卡梅隆',

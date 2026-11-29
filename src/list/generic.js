@@ -1,4 +1,4 @@
-import { CURRENT_SITE_INFO, DOUBAN_SUBJECT_URL } from '../const';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../const';
 import { parseReleaseTitle, formatListTitle } from '../release';
 import { LIST_SEARCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
@@ -228,7 +228,7 @@ const addDoubanTitleToList = async (item) => {
   const doubanId = merged.id || '';
   const titleLink = merged.titleSource === 'tmdb' && merged.tmdbUrl
     ? merged.tmdbUrl
-    : DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
+    : getDoubanSubjectUrl(doubanId);
   insertListTitle(item.link, formatListTitle(merged, release, episodeCount), titleLink, doubanId, item.imdbId, release);
 };
 // 首屏与 DOM 变化后的补扫共用一个批处理：批次不重入，跑完再扫一轮。

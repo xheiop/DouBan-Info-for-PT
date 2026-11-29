@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDoubanInfo, getDoubanInfo, doubanDetailCache } from '../src/douban/api';
+import { parseDoubanSubjectPage, fetchDoubanInfoFromPage, doubanDetailCache } from '../src/douban/api';
 
 // 豆瓣条目页面的最小结构：ld+json 与 #info 栏
 const subjectPage = ({ title = '泰坦尼克号 (豆瓣)', episodes = '' } = {}) => `<html><head><title>${title}</title>
@@ -19,9 +19,9 @@ const respondWith = (html) => {
   GM_xmlhttpRequest.mockImplementation((options) => options.onload({ status: 200, response: html }));
 };
 
-describe('formatDoubanInfo', () => {
+describe('parseDoubanSubjectPage', () => {
   it('解析电影条目', async () => {
-    expect(await formatDoubanInfo(subjectPage())).toMatchObject({
+    expect(await parseDoubanSubjectPage(subjectPage())).toMatchObject({
       chineseTitle: '泰坦尼克号',
       director: ['詹姆斯·卡梅隆'],
       genre: '剧情 / 爱情',
@@ -36,27 +36,27 @@ describe('formatDoubanInfo', () => {
   });
 
   it('剧集带集数', async () => {
-    expect((await formatDoubanInfo(subjectPage({ episodes: '10' }))).episodes).toBe('10');
+    expect((await parseDoubanSubjectPage(subjectPage({ episodes: '10' }))).episodes).toBe('10');
   });
 });
 
-describe('getDoubanInfo 的缓存', () => {
+describe('fetchDoubanInfoFromPage 的缓存', () => {
   it('给了 imdbId 的电影按它缓存', async () => {
     respondWith(subjectPage());
-    await getDoubanInfo('1292722', 'tt0120338');
+    await fetchDoubanInfoFromPage('1292722', 'tt0120338');
     expect(doubanDetailCache.get('tt0120338')).toMatchObject({ doubanId: '1292722', chineseTitle: '泰坦尼克号' });
   });
 
   it('剧集不缓存：每次都要按种子标题重新定位季', async () => {
     respondWith(subjectPage({ episodes: '10' }));
-    const info = await getDoubanInfo('1', 'tt1');
+    const info = await fetchDoubanInfoFromPage('1', 'tt1');
     expect(info.episodes).toBe('10');
     expect(doubanDetailCache.get('tt1')).toBeUndefined();
   });
 
   it('没给 imdbId（剧集其他季）不写缓存', async () => {
     respondWith(subjectPage());
-    await getDoubanInfo('2');
+    await fetchDoubanInfoFromPage('2');
     expect(GM_listValues().filter(key => key.startsWith('ids_v2/'))).toEqual([]);
   });
 });

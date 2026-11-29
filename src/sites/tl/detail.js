@@ -26,7 +26,7 @@ const TL_TMDB_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 // 3. 评分栏重建为「Rating: [IMDb 图标] 分数/票数 [豆瓣图标] 分数/票数」（豆瓣没有分时换成 TMDB）：
 //    删掉站点原有的星级图与 Your Rating 表单，Rating 标签沿用站点 description 样式
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
-const addToTlPage = (data, { link, titleLink = link }) => {
+const renderTlDetail = (data, { link, titleLink = link }) => {
   const chineseTitle = data?.chineseTitle || '';
   // 片名：豆瓣与 TMDB 都没有中文片名时保留站点原片名
   if (chineseTitle) {
@@ -83,5 +83,5 @@ const addToTlPage = (data, { link, titleLink = link }) => {
   imdbInfo.innerHTML = `<p style="margin:0">${groups.join(' ')}</p>`;
 };
 export {
-  addToTlPage,
+  renderTlDetail,
 };

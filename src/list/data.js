@@ -1,4 +1,4 @@
-import { DOUBAN_SUBJECT_URL } from '../const';
+import { getDoubanSubjectUrl } from '../const';
 import { isChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
 import { createRequestGate } from '../core/http';
 import { createStore } from '../core/storage';
@@ -380,7 +380,7 @@ const getListRating = (info, doubanId, tmdbFallback = true) => {
     }
     return info.tmdbUrl ? { label: 'TMDB', value, link: info.tmdbUrl } : null;
   }
-  return { label: '豆瓣', value, link: DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId) };
+  return { label: '豆瓣', value, link: getDoubanSubjectUrl(doubanId) };
 };
 export {
   LIST_SEARCH_CONCURRENCY,

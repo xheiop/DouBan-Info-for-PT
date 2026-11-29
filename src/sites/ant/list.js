@@ -1,4 +1,4 @@
-import { CURRENT_SITE_INFO, DOUBAN_SUBJECT_URL } from '../../const';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
 import { hasChineseText } from '../../core/text';
 import { parseReleaseTitle, formatListTitle } from '../../release';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
@@ -153,7 +153,7 @@ const addDoubanInfoToAntListGroup = async (group) => {
   }
   const { merged } = entry;
   const doubanId = merged.id || '';
-  const doubanUrl = DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
+  const doubanUrl = getDoubanSubjectUrl(doubanId);
   // 评分与简介在条目详情里，检索结果没有：走详情闸门，不被整页检索排队堵住。
   // 豆瓣没有条目时 merged 整份是 TMDB 数据，直接用它
   const detail = doubanId ? await getSubjectDetail(doubanId, group.imdbId, true, release) : null;

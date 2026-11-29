@@ -1,8 +1,7 @@
 import { CURRENT_SITE_INFO } from '../const';
 import { isChinese, fillPlaceholder } from '../core/text';
-import { getDoubanInfo } from '../douban/api';
 import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
-import { createDoubanDom } from './card';
+import { renderDoubanCard } from './card';
 import $ from 'jquery';
 
 // BTN 横幅下方新增中文片名行：中文片名点击跳转片名数据的来源（豆瓣或 TMDB），其后保留站点原英文片名与年份，
@@ -114,6 +113,14 @@ const addDoubanSummaryTab = (doubanData) => {
   });
   return true;
 };
+// 配置了其中任一字段的站点走就地融合，否则插入豆瓣卡片
+const NATIVE_FUSION_FIELDS = [
+  'addTitleAfter', 'addTitleBefore', 'addTitleInside', 'addTitleLineAfter',
+  'addSummaryTab', 'replaceOverview', 'replaceOverviewLabel',
+];
+const usesNativeFusion = () => NATIVE_FUSION_FIELDS.some(field => CURRENT_SITE_INFO[field]);
+// 就地融合：保留站点原片名/原简介，把中文片名挂到原片名旁边，中文简介替换原简介，
+// 并在站点评分和外链按钮处加入豆瓣入口。同一页面只做一次
 const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   const {
     addTitleAfter, addTitleBefore, addTitleInside, addTitleHtml, addTitleYearFrom,
@@ -122,14 +129,9 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
     starFullHtml, starEmptyHtml, ratingSourceLabel,
     ratingRewriteHtml, removeRatingVotes, groupRating,
     addLinkButtonAfter, addLinkButtonHtml,
-    addTitleLineAfter,
-    addSummaryTab,
   } = CURRENT_SITE_INFO;
-  if (!doubanData || !(addTitleAfter || addTitleBefore || addTitleInside || addTitleLineAfter || addSummaryTab || replaceOverview || replaceOverviewLabel)) {
-    return false;
-  }
-  if (document.documentElement.dataset.doubanInserted) {
-    return true;
+  if (!doubanData || document.documentElement.dataset.doubanInserted) {
+    return;
   }
   const score = doubanData.average;
   const votes = doubanData.votes ?? 0;
@@ -390,7 +392,6 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   if (replaced) {
     document.documentElement.dataset.doubanInserted = '1';
   }
-  return replaced;
 };
 // 影片没有豆瓣条目时，在站点外链按钮处插入暗色占位按钮，
 // 与站点自身的「无数据」按钮（暗色、不可点击）保持一致
@@ -404,28 +405,16 @@ const addDarkLinkButton = () => {
     $button.after(addDarkLinkButtonHtml);
   }
 };
-// 已做就地融合的站点只替换站内原生内容，不生成豆瓣卡片；
-// 其余站点保持原有的豆瓣信息卡片
-// link 由调用方给出：豆瓣有条目时是豆瓣详情页，只有 TMDB 兜底到时是 TMDB 条目页
-const renderDoubanInfo = async (doubanInfo, doubanId, imdbId, link, titleLink) => {
-  const nativeReplaceFields = [
-    'addTitleAfter', 'addTitleBefore', 'addTitleInside', 'addTitleLineAfter',
-    'addSummaryTab', 'replaceOverview', 'replaceOverviewLabel',
-  ];
-  if (nativeReplaceFields.some(field => CURRENT_SITE_INFO[field])) {
-    const doubanData = doubanInfo || await getDoubanInfo(doubanId, imdbId);
-    if (doubanData) {
-      replaceNativeInfo(
-        doubanData,
-        link || `https://movie.douban.com/subject/${doubanId}`,
-        titleLink,
-      );
-    }
+// 通用详情页：配置了就地融合字段的站点替换站内原生内容，其余站点插入豆瓣卡片。
+// link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
+const renderGenericDetail = async (info, { link, titleLink = link }) => {
+  if (usesNativeFusion()) {
+    replaceNativeInfo(info, link, titleLink);
   } else {
-    await createDoubanDom(doubanId, imdbId, doubanInfo, link);
+    await renderDoubanCard(info, link);
   }
 };
 export {
   addDarkLinkButton,
-  renderDoubanInfo,
+  renderGenericDetail,
 };

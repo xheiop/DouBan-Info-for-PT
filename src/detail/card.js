@@ -5,9 +5,8 @@ import $ from 'jquery';
 
 // 豆瓣卡片：取豆瓣的 output_card 页面，样式与结构嵌进站点页面，补上简介与海报。
 // 先请求、解析成功再插入容器：页面结构不对（如触发了豆瓣安全验证）时不在站点上留下空框
-const createDoubanDom = async (doubanId, imdbId, doubanInfo, link) => {
+const renderDoubanCard = async (doubanInfo, doubanLink) => {
   const { doubanContainerDom, insertDomSelector, poster } = CURRENT_SITE_INFO;
-  const doubanLink = link || `https://movie.douban.com/subject/${doubanId}`;
   let htmlData = '';
   try {
     htmlData = await gmFetch(`${doubanLink}/output_card`, {
@@ -51,5 +50,5 @@ const createDoubanDom = async (doubanId, imdbId, doubanInfo, link) => {
   });
 };
 export {
-  createDoubanDom,
+  renderDoubanCard,
 };

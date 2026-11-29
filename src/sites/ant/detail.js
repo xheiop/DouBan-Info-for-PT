@@ -33,7 +33,7 @@ const ANT_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 //    「(8,820 votes)」被折成三行，整个评分栏就变高了。间距靠单元格自带的 5px
 //    内边距本来就是均匀的，插进来的豆瓣格与相邻格一致即可
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
-const addToANTPage = (data, { link, titleLink = link }) => {
+const renderAntDetail = (data, { link, titleLink = link }) => {
   $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.header h2', data.chineseTitle);
@@ -79,5 +79,5 @@ const addToANTPage = (data, { link, titleLink = link }) => {
   $('.main_column').prepend($('.box.torrent_ratings'));
 };
 export {
-  addToANTPage,
+  renderAntDetail,
 };

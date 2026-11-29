@@ -1,5 +1,5 @@
-import { DOUBAN_API_URL, DOUBAN_SEARCH_API, DOUBAN_SUGGEST_API, DOUBAN_SUBJECT_URL } from '../const';
-import { isChinese } from '../core/text';
+import { DOUBAN_API_URL, DOUBAN_SUGGEST_URL, DOUBAN_WEB_SEARCH_URL, getDoubanSubjectUrl } from '../const';
+import { isChinese, stripSeasonSuffix } from '../core/text';
 import { gmFetch } from '../core/http';
 import { createStore } from '../core/storage';
 import $ from 'jquery';
@@ -7,68 +7,32 @@ import $ from 'jquery';
 // 详情页的豆瓣数据按 IMDb 编号缓存 30 天（读取与过期判断在 index.js 的 getCachedInfo）
 const DOUBAN_DETAIL_CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
 const doubanDetailCache = createStore('ids_v2', DOUBAN_DETAIL_CACHE_EXPIRE_TIME);
-const getDoubanId = async (imdbId) => {
+// 按 IMDb 编号查豆瓣条目编号：先用联想接口（JSON），查不到再用网页版搜索（HTML）
+const findDoubanIdBySuggest = async (imdbId) => {
   try {
-    const url = DOUBAN_SEARCH_API.replace('{query}', imdbId);
-    const res = await gmFetch(url, {
+    const results = await gmFetch(`${DOUBAN_SUGGEST_URL}?q=${encodeURIComponent(imdbId)}`, {
       responseType: 'json',
     });
-    if (res && res.length > 0 && res[0].id) {
-      const { id, title, episode } = res[0];
-      return {
-        id,
-        season: episode,
-        title,
-      };
-    }
+    return (Array.isArray(results) && results[0]?.id) || '';
   } catch (error) {
     console.log(error);
+    return '';
   }
 };
-const getDoubanIdByIMDB = async (imdbId) => {
+const findDoubanIdByWebSearch = async (imdbId) => {
   try {
-    const url = DOUBAN_SUGGEST_API.replace('{query}', imdbId);
-    const options = {
-      cookie: '',
-      anonymous: false,
-      responseType: undefined,
-    };
-    const data = await gmFetch(url, options);
-    const doc = new DOMParser().parseFromString(data, 'text/html');
-    const linkDom = doc.querySelector('.result-list .result h3 a');
-    if (!linkDom) {
-      throw new Error('豆瓣ID获取失败');
-    } else {
-      const { href, textContent } = linkDom;
-      const season = textContent?.match(/第(.+?)季/)?.[1] ?? '';
-      const doubanId = decodeURIComponent(href).match(/subject\/(\d+)/)?.[1] ?? '';
-      return ({
-        id: doubanId,
-        season,
-        title: textContent || '',
-      });
-    }
+    const html = await gmFetch(`${DOUBAN_WEB_SEARCH_URL}&q=${encodeURIComponent(imdbId)}`, {
+      responseType: 'text',
+    });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    // 搜索结果的链接是跳转地址，条目地址编码在查询参数里
+    const href = doc.querySelector('.result-list .result h3 a')?.href || '';
+    return decodeURIComponent(href).match(/subject\/(\d+)/)?.[1] || '';
   } catch (error) {
-    throw new Error(error.message);
+    console.log(error);
+    return '';
   }
 };
-// const getTvSeasonData = (data) => {
-//   const torrentTitle = getTorrentTitle();
-//   return new Promise((resolve, reject) => {
-//     const { season = '', title } = data;
-//     if (season) {
-//       const seasonNumber = torrentTitle.match(/S(?!eason)\s*?0?(\d+)\.?(EP?\d+)?/i)?.[1] ?? 1;
-//       if (parseInt(seasonNumber) === 1) {
-//         resolve(data);
-//       } else {
-//         const query = title.replace(/第.+?季/, `第${seasonNumber}季`);
-//         getDoubanId(query).then(data => {
-//           resolve(data);
-//         });
-//       }
-//     }
-//   });
-// };
 // 豆瓣 v2 API 统一用 POST 携带 apikey
 const fetchDoubanApi = (path) => {
   return gmFetch(`${DOUBAN_API_URL}${path}`, {
@@ -90,14 +54,13 @@ const formatAverage = (average) => {
 // 解析豆瓣条目页面。给了 imdbId 才按它缓存：剧集其他季的条目没有对应的 IMDb 编号，
 // 按第一季的编号缓存会让之后打开这部剧的任何一季都显示成这一季。
 // 剧集同样不缓存（与 API 路径一致），每次都要按种子标题重新定位季
-const getDoubanInfo = async (doubanId, imdbId = '') => {
+const fetchDoubanInfoFromPage = async (doubanId, imdbId = '') => {
   try {
-    const url = DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
-    const data = await gmFetch(url, {
+    const data = await gmFetch(getDoubanSubjectUrl(doubanId), {
       responseType: 'text',
     });
     if (data) {
-      const doubanInfo = await formatDoubanInfo(data);
+      const doubanInfo = parseDoubanSubjectPage(data);
       if (imdbId && !doubanInfo.episodes) {
         doubanDetailCache.set(imdbId, {
           doubanId,
@@ -114,17 +77,18 @@ const getDoubanInfo = async (doubanId, imdbId = '') => {
   }
 };
 // 从条目接口取中文名，去掉季数后缀（如「瑞克和莫蒂 第一季」），
-// getTvSeasonData 会在中文名后拼接季数搜索其他季
-const getSubjectTitle = async (doubanId) => {
+// 换季时会在中文名后拼接季数搜索其他季
+const fetchChineseTitleById = async (doubanId) => {
   try {
     const { title = '' } = await fetchDoubanApi(`/subject/${doubanId}`);
-    return isChinese(title) ? title.replace(/\s*第.+?季$/, '') : '';
+    return isChinese(title) ? stripSeasonSuffix(title) : '';
   } catch (error) {
     console.log(error);
     return '';
   }
 };
-const getDoubanInfoByIMDB = async (imdbId) => {
+// 豆瓣 API 按 IMDb 编号取详情
+const fetchDoubanInfoByImdb = async (imdbId) => {
   try {
     const doubanData = await fetchDoubanApi(`/imdb/${imdbId}`);
     const { title = '', attrs = {}, image = '', summary = '', rating = {}, alt_title: altTitle, mobile_link: mobileLink } = doubanData;
@@ -138,7 +102,7 @@ const getDoubanInfoByIMDB = async (imdbId) => {
       // 部分条目（如 Rick and Morty）alt_title 为空，再从条目接口取中文名
       chineseTitle = altTitle
         ? altTitle.split('/')[0].trim()
-        : await getSubjectTitle(doubanId) || title;
+        : await fetchChineseTitleById(doubanId) || title;
     }
     const doubanInfo = {
       director: attrs.director?.join(' / '),
@@ -156,7 +120,7 @@ const getDoubanInfoByIMDB = async (imdbId) => {
       id: doubanId,
       episodes: attrs.episodes?.join(' / ') ?? '',
     };
-    // no need to save series info
+    // 剧集不缓存：每次都要按种子标题重新定位季
     if (!attrs.episodes) {
       doubanDetailCache.set(imdbId, {
         doubanId,
@@ -171,7 +135,7 @@ const getDoubanInfoByIMDB = async (imdbId) => {
 };
 // 按豆瓣 ID 通过 API 获取详情，用于剧集的其他季（没有对应的 IMDB 条目）。
 // 该接口不返回语言和片长，只有 PTP、ANT 用到这两项，它们只有电影不会走到这里
-const getDoubanInfoBySubject = async (doubanId) => {
+const fetchDoubanInfoById = async (doubanId) => {
   try {
     const doubanData = await fetchDoubanApi(`/subject/${doubanId}`);
     if (!doubanData?.id) {
@@ -188,7 +152,7 @@ const getDoubanInfoBySubject = async (doubanId) => {
       genre: genres.join(' / '),
       aka: aka.join(' / '),
       region: countries.join(' / '),
-      link: `https://movie.douban.com/subject/${doubanData.id}`,
+      link: getDoubanSubjectUrl(doubanData.id),
       poster: getLargePoster(images.large),
       summary,
       chineseTitle: title,
@@ -200,35 +164,17 @@ const getDoubanInfoBySubject = async (doubanId) => {
     console.log(error);
   }
 };
-// 豆瓣API未命中时的备用方案：先通过豆瓣搜索拿到ID，再解析条目页面获取详情
-const getDoubanInfoFallback = async (imdbId) => {
-  let subject = await getDoubanId(imdbId);
-  if (!subject?.id) {
-    subject = await getDoubanIdByIMDB(imdbId).catch(error => console.log(error));
-  }
-  if (!subject?.id) {
+// 豆瓣 API 未命中时的备用方案：先通过豆瓣搜索拿到条目编号，再解析条目页面获取详情
+const fetchDoubanInfoBySearch = async (imdbId) => {
+  const doubanId = await findDoubanIdBySuggest(imdbId) || await findDoubanIdByWebSearch(imdbId);
+  if (!doubanId) {
     return;
   }
-  const doubanInfo = await getDoubanInfo(subject.id, imdbId);
-  return doubanInfo && { ...doubanInfo, id: subject.id };
+  const doubanInfo = await fetchDoubanInfoFromPage(doubanId, imdbId);
+  return doubanInfo && { ...doubanInfo, id: doubanId };
 };
-/* const getAwardInfo = async (doubanLink) => {
-  const awardsPage = await gmFetch(`${doubanLink}/awards/`, {
-    responseType: 'text',
-  });
-  const awardsDoc = new DOMParser().parseFromString(awardsPage, 'text/html');
-  const awards = $('#content > div > div.article', awardsDoc).html()
-    ?.replace(/[ \n]/g, '')
-    ?.replace(/<\/li><li>/g, '</li> <li>')
-    ?.replace(/<\/a><span/g, '</a> <span')
-    ?.replace(/<(div|ul)[^>]*>/g, '\n')
-    ?.replace(/<[^>]+>/g, '')
-    ?.replace(/&nbsp;/g, ' ')
-    ?.replace(/ +\n/g, '\n')
-    ?.trim();
-  return awards?.replace(/\n/g, '<br>') ?? '';
-}; */
-const formatDoubanInfo = async (domString) => {
+// 解析豆瓣条目页面（movie.douban.com/subject/{id}）
+const parseDoubanSubjectPage = (domString) => {
   const dom = new DOMParser().parseFromString(domString, 'text/html');
   const chineseTitle = $('title', dom).text().replace('(豆瓣)', '').trim();
   const ldJson = $('head > script[type="application/ld+json"]', dom).html();
@@ -250,9 +196,8 @@ const formatDoubanInfo = async (domString) => {
   const poster = getLargePoster(jsonData.image);
   const link = `https://movie.douban.com${jsonData.url}`;
   const introductionDom = $('#link-report > span.all.hidden,#link-report-intra > [property="v:summary"], #link-report > [property="v:summary"]', dom);
-  const summary = (
-    introductionDom.length > 0 ? introductionDom.text() : '暂无相关剧情介绍'
-  ).split('\n').map(a => a.trim()).filter(a => a.length > 0).join('\n'); // 处理简介缩进
+  // 去掉简介每行的缩进；没有简介时为空串，由展示的地方决定写什么
+  const summary = introductionDom.text().split('\n').map(line => line.trim()).filter(Boolean).join('\n');
   const genre = $('#info span[property="v:genre"]', dom).map(function () { // 类别
     return $(this).text().trim();
   }).toArray(); // 类别
@@ -287,9 +232,9 @@ export {
   fetchDoubanApi,
   getLargePoster,
   formatAverage,
-  formatDoubanInfo,
-  getDoubanInfo,
-  getDoubanInfoByIMDB,
-  getDoubanInfoBySubject,
-  getDoubanInfoFallback,
+  parseDoubanSubjectPage,
+  fetchDoubanInfoFromPage,
+  fetchDoubanInfoByImdb,
+  fetchDoubanInfoById,
+  fetchDoubanInfoBySearch,
 };

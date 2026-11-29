@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getDetailRating, formatThousands } from '../src/detail/rating';
-import { addToPtpPage, addPtpGroupNames } from '../src/sites/ptp/detail';
-import { addToANTPage } from '../src/sites/ant/detail';
-import { addToTlPage } from '../src/sites/tl/detail';
+import { renderPtpDetail, addPtpGroupNames } from '../src/sites/ptp/detail';
+import { renderAntDetail } from '../src/sites/ant/detail';
+import { renderTlDetail } from '../src/sites/tl/detail';
 
 const DOUBAN = 'https://movie.douban.com/subject/1';
 const TMDB = 'https://www.themoviedb.org/movie/2';
@@ -42,7 +42,7 @@ describe('PTP 详情页', () => {
     document.body.innerHTML = `<h2 class="page__title">Title (2020)</h2>
       <div class="main-column"><div><table id="movie-ratings-table"><tr><td>IMDb</td></tr></table></div>
       <div id="movieinfo"></div></div>`;
-    addToPtpPage(data, links);
+    renderPtpDetail(data, links);
   };
 
   it('豆瓣评分带豆瓣图标与链接', () => {
@@ -81,7 +81,7 @@ describe('ANT 详情页', () => {
     document.body.innerHTML = `<div class="header"><h2>Title</h2></div><div class="main_column">
       <div class="box box_details"></div>
       <div class="box torrent_ratings"><div class="body"><table><tr><td>TMDb</td></tr></table></div></div></div>`;
-    addToANTPage(data, { link: DOUBAN });
+    renderAntDetail(data, { link: DOUBAN });
   };
 
   it('豆瓣评分', () => {
@@ -100,7 +100,7 @@ describe('TL 详情页', () => {
   const render = (data) => {
     document.body.innerHTML = `<div class="torrent-info-details"><h3>Title</h3></div>
       <div class="imdb-info"><a href="https://www.imdb.com/title/tt1/"><img></a><span id="tenBaseRating">6.0</span></div>`;
-    addToTlPage(data, { link: DOUBAN });
+    renderTlDetail(data, { link: DOUBAN });
   };
 
   it('豆瓣评分', () => {

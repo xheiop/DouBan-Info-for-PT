@@ -1,7 +1,7 @@
-import { CURRENT_SITE_INFO } from './const';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from './const';
 import { isChinese } from './core/text';
 import {
-  getDoubanInfoByIMDB, getDoubanInfoFallback, doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
+  fetchDoubanInfoByImdb, fetchDoubanInfoBySearch, doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
 } from './douban/api';
 import { getImdbId } from './detail/page';
 import { addDarkLinkButton } from './detail/native';
@@ -28,8 +28,8 @@ const getCachedInfo = (imdbId) => {
 // 哪怕条目的中文片名是英文、没有剧情
 const loadDoubanData = async (imdbId) => {
   const doubanData = getCachedInfo(imdbId) ||
-    await getDoubanInfoByIMDB(imdbId) ||
-    await getDoubanInfoFallback(imdbId);
+    await fetchDoubanInfoByImdb(imdbId) ||
+    await fetchDoubanInfoBySearch(imdbId);
   // 缓存里的编号存在 doubanId 字段，接口返回的存在 id 字段
   const doubanId = doubanData ? (doubanData.doubanId || doubanData.id || '') : '';
   return { doubanId, doubanData };
@@ -123,7 +123,7 @@ const isListPage = () => {
     // 豆瓣入口按钮、豆瓣评分、豆瓣卡片始终跳豆瓣；只有 TMDB 兜底到时才跳 TMDB，
     // 两个都没有则不跳
     const link = doubanId
-      ? `https://movie.douban.com/subject/${doubanId}`
+      ? getDoubanSubjectUrl(doubanId)
       : (info.tmdbUrl || '');
     // 片名取谁的数据就跳谁的详情页：豆瓣片名（含豆瓣只有英文片名时）跳豆瓣，
     // 中文片名由 TMDB 补上时跳 TMDB

@@ -5,7 +5,7 @@ import { PTP_DOUBAN_RATING_ICON, PTP_TMDB_ICON } from './icons';
 import $ from 'jquery';
 
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
-const addToPtpPage = (data, { link, titleLink = link }) => {
+const renderPtpDetail = (data, { link, titleLink = link }) => {
   $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.page__title', data.chineseTitle);
@@ -43,7 +43,7 @@ const addToPtpPage = (data, { link, titleLink = link }) => {
 // 宽度各不相同（75/67/89、116/61/61），豆瓣格再按自己的宽度插进去，并排时间距
 // 忽宽忽窄。取这四组里的最大值，把图标格、数值格各自归一化；最后两格是 PTP 自己的
 // 星星格（宽 245px），不参与。站点脚本会把每个 td 的宽度冻结成实测值，归一化跑在
-// addToPtpPage 里（站点脚本早已执行完），设上去的宽度不会被覆盖回去
+// renderPtpDetail 里（站点脚本早已执行完），设上去的宽度不会被覆盖回去
 const normalizePtpRatingsTable = () => {
   const $row = $('#movie-ratings-table tr:first');
   if (!$row.length) {
@@ -129,6 +129,6 @@ const groupFromTorrentId = (torrentId) => {
   return (fileName.match(GROUP_FROM_FILENAME) || [])[1] || '';
 };
 export {
-  addToPtpPage,
+  renderPtpDetail,
   addPtpGroupNames,
 };

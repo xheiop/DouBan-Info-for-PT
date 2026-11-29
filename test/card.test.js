@@ -10,7 +10,7 @@ vi.mock('../src/const', async (importOriginal) => ({
     poster: '#site-poster',
   },
 }));
-const { createDoubanDom } = await import('../src/detail/card');
+const { renderDoubanCard } = await import('../src/detail/card');
 
 const CARD = `<html><head><style>html,body,.wrapper{color:red}</style>
 <script>
@@ -22,11 +22,11 @@ const respond = (response, status = 200) => {
   GM_xmlhttpRequest.mockImplementation((options) => options.onload({ status, response }));
 };
 
-describe('createDoubanDom', () => {
+describe('renderDoubanCard', () => {
   it('插入卡片、简介与海报，去掉脚本', async () => {
     document.body.innerHTML = '<div id="anchor"></div>';
     respond(CARD);
-    await createDoubanDom('1', 'tt1', { summary: '<b>简介</b>', poster: 'p.jpg' }, 'https://movie.douban.com/subject/1');
+    await renderDoubanCard({ summary: '<b>简介</b>', poster: 'p.jpg' }, 'https://movie.douban.com/subject/1');
     const card = document.querySelector('.douban-dom');
     expect(card.nextElementSibling.id).toBe('anchor');
     expect(card.innerHTML).not.toContain('__cardScript');
@@ -38,14 +38,14 @@ describe('createDoubanDom', () => {
   it('页面结构不对时不留空框', async () => {
     document.body.innerHTML = '<div id="anchor"></div>';
     respond('<html>载入中</html>');
-    await createDoubanDom('1', 'tt1', { summary: '' }, '');
+    await renderDoubanCard({ summary: '' }, 'https://movie.douban.com/subject/1');
     expect(document.querySelector('.douban-dom')).toBeNull();
   });
 
   it('请求失败时不留空框', async () => {
     document.body.innerHTML = '<div id="anchor"></div>';
     respond('', 403);
-    await createDoubanDom('1', 'tt1', { summary: '' }, '');
+    await renderDoubanCard({ summary: '' }, 'https://movie.douban.com/subject/1');
     expect(document.querySelector('.douban-dom')).toBeNull();
   });
 });

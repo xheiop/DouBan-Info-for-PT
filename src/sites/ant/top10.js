@@ -1,4 +1,4 @@
-import { CURRENT_SITE_INFO, DOUBAN_SUBJECT_URL } from '../../const';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
 import { parseReleaseTitle, formatListTitle } from '../../release';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
@@ -179,7 +179,7 @@ const addToAntTop10Movie = async (movie) => {
         const info = detail || merged;
         const data = {
           doubanId,
-          doubanUrl: DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId),
+          doubanUrl: getDoubanSubjectUrl(doubanId),
           release,
           titleText: formatListTitle(merged, release, 0, isBracketListYear()),
           // 评分不兜底：原站每一格自己就带着 TMDb 评分
