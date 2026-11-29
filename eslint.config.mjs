@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   ...neostandard({
-    ignores: ['dist/**'],
+    ignores: ['dist/**', 'build/**'],
   }),
   {
     languageOptions: {

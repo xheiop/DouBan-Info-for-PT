@@ -3,6 +3,7 @@ import monkey, { cdn } from 'vite-plugin-monkey';
 import siteConfig from './scripts/site-config.js';
 
 const { siteConfigPlugin, loadSiteConfigs, collectMatches } = siteConfig;
+const RELEASE_DOWNLOAD_URL = 'https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download';
 
 export default defineConfig({
   plugins: [
@@ -21,10 +22,10 @@ export default defineConfig({
         namespace: 'https://github.com/techmovie/DouBan-Info-for-PT',
         // 各站 YAML 里的 matches 汇总而来；新增站点只需要加一份 YAML
         match: collectMatches(loadSiteConfigs()),
-        downloadURL:
-          'https://github.com/techmovie/DouBan-Info-for-PT/raw/main/dist/douban-info-for-pt.user.js',
-        updateURL:
-          'https://github.com/techmovie/DouBan-Info-for-PT/raw/main/dist/douban-info-for-pt.user.js',
+        // 从 GitHub Release 分发：latest/download 固定跳转到最新正式版的附件。
+        // 检查更新只拉只含头部的 .meta.js，有新版本才下载完整脚本
+        downloadURL: `${RELEASE_DOWNLOAD_URL}/douban-info-for-pt.user.js`,
+        updateURL: `${RELEASE_DOWNLOAD_URL}/douban-info-for-pt.meta.js`,
         license: 'MIT',
         connect: [
           'movie.douban.com',
@@ -37,6 +38,7 @@ export default defineConfig({
         ],
       },
       build: {
+        metaFileName: true,
         externalGlobals: {
           jquery: cdn.jsdelivr('jQuery', 'dist/jquery.min.js'),
         },
@@ -48,6 +50,8 @@ export default defineConfig({
   ],
   build: {
     target: 'chrome58',
-    outDir: './dist',
+    // 产物不进仓库，由发版 workflow 上传到 GitHub Release。
+    // dist/ 只留着给老版本用户过渡（见 dist/README.md），构建不再写那里
+    outDir: './build',
   },
 });

@@ -17,6 +17,8 @@
 | `refactor` | PTP Top10 / ANT 列表 / ANT Top10 共用 `createBatchRunner` | batch 单测 |
 | `refactor(sites)` | 站点专属逻辑按 YAML `adapter` 字段分派 | sites 单测 |
 | `chore(eslint)` | ESLint 9 + neostandard | 零报错 |
+| `build` | yarn → pnpm 12 | 两份产物在模拟 PTP/BHD 页面上输出的 DOM 与存储逐字节相同 |
+| `ci(release)` | 改为 GitHub Release 分发，tag 触发发版 workflow | 发版脚本的过渡判断、发版说明提取有单测/离线验证；workflow 没在 GitHub 上跑过 |
 
 ## 卡点
 
@@ -27,8 +29,16 @@
 - **没有在真实站点上运行过**：全部验证都是离线的（单测、构建产物比对）。缓存迁移、转义改动需要在装了脚本的浏览器里过一遍。
 - avistaz.to、www.torrentleech.org 可达性探测时本地代理 TLS 握手失败，没法判断，保留。
 
+## 发版流程（新）
+
+1. main 上执行 `pnpm release`：本地 lint + 测试 → 选版本号 → 生成 changelog → 提交 → 打 tag 并推送。
+2. tag 触发 `.github/workflows/release.yml`：检查 tag 与版本号一致 → lint/测试/构建 → `gh release create` 上传 `.user.js` 和 `.meta.js`。
+3. 用户脚本的 `@updateURL` 指向 `releases/latest/download/douban-info-for-pt.meta.js`。
+4. 第一次按新流程发版时，`release.js` 会把新版本写进 `dist/douban-info-for-pt.user.js` 一次，给还在用旧更新地址的用户过渡；之后不再改动。
+
 ## 待办
 
 1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 详情页 / Top10、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常。
 2. 拿到存档页后：做阶段 3 fixture，再做上面三项。
-3. 可选：TypeScript（先开 `checkJs`），等阶段 5 时再用类型收敛数据模型。
+3. 第一次按新流程发版后：在 Greasy Fork 后台把同步地址改成 `https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js`；确认 Release 附件与 `dist/` 过渡文件都已更新。
+4. 可选：TypeScript（先开 `checkJs`），等阶段 5 时再用类型收敛数据模型。

@@ -22,7 +22,7 @@
     }
   },
   "lint-staged": {
-    "*.{js,mjs}": "eslint --max-warnings 0"
+    "*.{js,mjs}": "eslint --max-warnings 0 --no-warn-ignored"
   },
   "devDependencies": {
     "@commitlint/cli": "^12.1.1",

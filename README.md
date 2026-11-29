@@ -21,6 +21,8 @@
 
 [Greasy Fork 安装地址](https://greasyfork.org/zh-CN/scripts/410851-douban-info-for-pt)
 
+也可以从 [GitHub Release](https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js) 直接安装最新版本。
+
 ## 站点 × 功能适配
 
 > 中文片名与中文简介：所有站点的详情页与种子列表页均支持。
