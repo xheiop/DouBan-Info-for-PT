@@ -23,8 +23,8 @@ const defaultAdapter = {
 const SITE_ADAPTERS = {
   // PTP 只有电影，直接插入站点页面
   ptp: {
-    renderDetail: (info) => {
-      addToPtpPage(info);
+    renderDetail: (info, { link, titleLink }) => {
+      addToPtpPage(info, { link, titleLink });
       // 预告片处理不依赖豆瓣数据：撤掉 Synopsis 栏的播放器，菜单栏加 [Trailer] 链接
       replacePtpTrailer();
     },
@@ -37,14 +37,14 @@ const SITE_ADAPTERS = {
   // ANT 只有电影；影片浏览页是站点专属布局：中文片名、豆瓣评分与悬浮窗数据三处就地融合
   ant: {
     renderList: addDoubanTitlesToAntList,
-    renderDetail: (info) => addToANTPage(info),
+    renderDetail: (info, { link, titleLink }) => addToANTPage(info, { link, titleLink }),
   },
   // TL 详情页是站点专属布局：原片名替换 + 评分栏重建，见 addToTlPage。
   // 剧集同样先按种子标题定位对应季的条目
   tl: {
-    renderDetail: async (info, { imdbId, link, titleLink }) => {
+    renderDetail: async (info, { link, titleLink }) => {
       const season = await resolveSeason(info);
-      addToTlPage(season.doubanData, link, titleLink);
+      addToTlPage(season.doubanData, { link, titleLink });
     },
   },
 };

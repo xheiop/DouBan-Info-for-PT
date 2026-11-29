@@ -42,7 +42,6 @@ describe('addToPtpPage', () => {
         <div id="movieinfo"></div>
       </div>`;
     addToPtpPage({
-      link: 'https://movie.douban.com/subject/1292722',
       chineseTitle: '泰坦尼克号',
       summary: '中文简介',
       director: '詹姆斯·卡梅隆',
@@ -54,7 +53,7 @@ describe('addToPtpPage', () => {
       average: '9.5',
       votes: 2000000,
       ...data,
-    });
+    }, { link: 'https://movie.douban.com/subject/1292722' });
   };
 
   it('电影信息面板结构完整：标题栏与正文都在 panel 里', () => {

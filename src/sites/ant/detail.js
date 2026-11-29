@@ -1,5 +1,6 @@
 import { escapeHtml, hasChineseText } from '../../core/text';
 import { dedupePrependedTitle } from '../../detail/title';
+import { getDetailRating, formatThousands } from '../../detail/rating';
 import $ from 'jquery';
 
 // ANT 详情页评分栏的豆瓣图标：站点自带的几个外站评分都是 SVG 位图
@@ -31,8 +32,9 @@ const ANT_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 //    排布；硬把各列拉成齐平会把表格总宽顶到表宽之外，浏览器再按比例压缩数值格，
 //    「(8,820 votes)」被折成三行，整个评分栏就变高了。间距靠单元格自带的 5px
 //    内边距本来就是均匀的，插进来的豆瓣格与相邻格一致即可
-const addToANTPage = (data) => {
-  $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(data.link)}">[${escapeHtml(data.chineseTitle)}] </a>`);
+// link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
+const addToANTPage = (data, { link, titleLink = link }) => {
+  $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.header h2', data.chineseTitle);
   // 中文简介整个替换站点原有 Synopsis，原文不留悬坠（与 PTP 一致）。
@@ -57,22 +59,20 @@ const addToANTPage = (data) => {
         </ul>
       </div>
     </div>`);
-  // 评分取豆瓣的，豆瓣没有评分时用 TMDB 兜上来的（两个都没有就不插豆瓣格）
-  const score = parseFloat(data.average) || parseFloat(data.rating) || 0;
-  if (score) {
-    // 票数千分位与站点其它评分一致（IMDb 写的是 8,820）
-    const votes = data.votes ? Number(data.votes).toLocaleString('en-US') : '';
+  // 只补豆瓣评分：站点评分栏自己就有 TMDb 一格，豆瓣没有分时不拿 TMDB 的来填
+  const rating = getDetailRating(data, link, { tmdbFallback: false });
+  if (rating) {
     // 两格的结构与站点原生的 TMDb、IMDb 两格逐字对应：图标一个 td、
     // 数值一个 td，数值格里的 id 与 display:inline 的小 div 也照站点写法
     $('.box.torrent_ratings .body tr').prepend(
     `<td colspan="1">
-      <a target="_blank" href="${escapeHtml(data.link)}" rel="noreferrer">
+      <a target="_blank" href="${escapeHtml(rating.link)}" rel="noreferrer">
         <img src="${ANT_DOUBAN_RATING_ICON}" style="width:50px;" title="Douban" />
       </a>
     </td>
     <td>
-      <div id="doubanrating" style="display:inline">${score}</div> / 10 <br />
-      (<div id="doubanratingvotecount" style="display:inline">${escapeHtml(votes)}</div>
+      <div id="doubanrating" style="display:inline">${escapeHtml(rating.score)}</div> / 10 <br />
+      (<div id="doubanratingvotecount" style="display:inline">${escapeHtml(formatThousands(rating.votes))}</div>
       votes)
     </td>`);
   }

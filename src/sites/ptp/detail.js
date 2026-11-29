@@ -1,25 +1,12 @@
 import { escapeHtml, hasChineseText } from '../../core/text';
 import { dedupePrependedTitle } from '../../detail/title';
+import { getDetailRating, formatThousands } from '../../detail/rating';
+import { PTP_DOUBAN_RATING_ICON, PTP_TMDB_ICON } from './icons';
 import $ from 'jquery';
 
-// PTP 的评分表格把各站图标并排放在同一行，统一是 64×64 的位图（IMDb 票根、
-// Metacritic 圆标、烂番茄、爆米花），外面套 <a class="rating"> 再套 <center>。
-// 豆瓣按同一套规范做：绿色票根叠一张浅色的、刻出票根缺口，中间放「豆瓣」字样。
-// 用内联 SVG 数据地址，不请求外网，随脚本一起分发
-const PTP_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
-  '<g transform="translate(32 32) scale(0.74) translate(-32 -32)">' +
-  '<g transform="translate(5 -5) rotate(13 32 32)">' +
-  '<rect x="10" y="17" width="44" height="30" rx="4" fill="#009845"/></g>' +
-  '<path fill="#007722" d="M12 20h40a4 4 0 0 1 4 4v6a3.6 3.6 0 0 0 0 7.2v6a4 4 0 0 1-4 4H12' +
-  'a4 4 0 0 1-4-4v-6a3.6 3.6 0 0 0 0-7.2v-6a4 4 0 0 1 4-4z"/>' +
-  '<text x="32" y="41.2" text-anchor="middle" font-family="PingFang SC,Hiragino Sans GB,' +
-  'Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="700" ' +
-  'fill="#ffffff" letter-spacing="1">豆瓣</text>' +
-  '</g></svg>',
-)}`;
-const addToPtpPage = (data) => {
-  $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(data.link)}">[${escapeHtml(data.chineseTitle)}] </a>`);
+// link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
+const addToPtpPage = (data, { link, titleLink = link }) => {
+  $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(titleLink)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.page__title', data.chineseTitle);
   // 中文简介直接替换站点原有 Synopsis：不另挂面板，也不给英文原文留悬停。
@@ -39,11 +26,13 @@ const addToPtpPage = (data) => {
     <div><strong>又名:</strong>  ${escapeHtml(data.aka)}</div>
     </div>
     </div>`);
-  if (data.average) {
-    const votesText = data.votes ? Number(data.votes).toLocaleString('en-US') : '';
+  const rating = getDetailRating(data, link);
+  if (rating) {
+    const icon = rating.source === 'douban' ? PTP_DOUBAN_RATING_ICON : PTP_TMDB_ICON;
+    const iconTitle = rating.source === 'douban' ? 'Douban' : 'TMDB';
     $('#movie-ratings-table tr').prepend(
-    `<td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="${escapeHtml(data.link)}" rel="noreferrer"><img src="${PTP_DOUBAN_RATING_ICON}" style="height:64px !important;width:64px !important;padding:0 !important;background:url('${PTP_DOUBAN_RATING_ICON}') center / contain no-repeat;" title="Douban"></a></center></td>
-    <td style="width: 90px;"><span class="rating">${escapeHtml(data.average)}</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(${escapeHtml(votesText)} votes)</td>`);
+    `<td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="${escapeHtml(rating.link)}" rel="noreferrer"><img src="${icon}" style="height:64px !important;width:64px !important;padding:0 !important;background:url('${icon}') center / contain no-repeat;" title="${iconTitle}"></a></center></td>
+    <td style="width: 90px;"><span class="rating">${escapeHtml(rating.score)}</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(${escapeHtml(formatThousands(rating.votes))} votes)</td>`);
   }
   $('.main-column').prepend($('#movie-ratings-table').parent());
   // 评分栏布局归一化，种子表追加上传组名
@@ -117,7 +106,9 @@ const addPtpGroupNames = () => {
       groupname = 'TBB';
     }
     if (groupname) {
-      $link.attr('data-group-name', groupname).append(' / ').append(`<span style="font-weight:bold">${groupname}</span>`);
+      // 组名取自上传者填写的数据，按文本插入
+      const groupNode = $('<span style="font-weight:bold"></span>').text(groupname);
+      $link.attr('data-group-name', groupname).append(' / ').append(groupNode);
     }
   });
 };

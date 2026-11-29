@@ -1,0 +1,25 @@
+// 详情页评分：豆瓣有分用豆瓣；豆瓣没有分、TMDB 兜底到时标成 TMDB，链接指向 TMDB 条目页。
+// 两个都没有返回 null。站点自己就展示 TMDb 评分时（如 ANT）传 tmdbFallback: false，避免重复
+const getDetailRating = (info, doubanLink, { tmdbFallback = true } = {}) => {
+  if (parseFloat(info?.average) > 0) {
+    return { source: 'douban', label: '豆瓣', score: String(info.average), votes: info.votes, link: doubanLink };
+  }
+  if (tmdbFallback && info?.ratingSource === 'tmdb' && parseFloat(info.rating) > 0 && info.tmdbUrl) {
+    return { source: 'tmdb', label: 'TMDB', score: Number(info.rating).toFixed(1), votes: info.votes, link: info.tmdbUrl };
+  }
+  return null;
+};
+// 票数千分位，与站点其它评分一致（IMDb 写的是 8,820）；空值返回空串
+const formatThousands = (value) => {
+  const text = String(value ?? '').replace(/,/g, '').trim();
+  if (!text) {
+    return '';
+  }
+  const number = Number(text);
+  return Number.isFinite(number) ? number.toLocaleString('en-US') : text;
+};
+
+export {
+  getDetailRating,
+  formatThousands,
+};
