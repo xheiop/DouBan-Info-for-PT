@@ -71,13 +71,13 @@ const getTvSeasonData = async (data) => {
 };
 // 剧集按种子标题匹配对应季的条目。其他季没有对应的 IMDB 条目，改用豆瓣 ID 获取详情，
 // 失败时退回解析该季的豆瓣页面，都取不到时沿用第一季的数据
-const resolveSeason = async (doubanData, imdbId) => {
+const resolveSeason = async (doubanData) => {
   // 缓存数据的条目 ID 存在 doubanId 字段
   const doubanId = doubanData.doubanId || doubanData.id;
   if (doubanData.episodes) {
     const seasonId = (await getTvSeasonData(doubanData))?.id;
     if (seasonId && seasonId !== doubanId) {
-      const seasonData = await getDoubanInfoBySubject(seasonId) || await getDoubanInfo(seasonId, imdbId);
+      const seasonData = await getDoubanInfoBySubject(seasonId) || await getDoubanInfo(seasonId);
       if (seasonData) {
         return { doubanId: seasonId, doubanData: seasonData };
       }

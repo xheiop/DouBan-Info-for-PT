@@ -87,7 +87,10 @@ const getLargePoster = (url = '') => {
 const formatAverage = (average) => {
   return parseFloat(average) ? average : '';
 };
-const getDoubanInfo = async (doubanId, imdbId) => {
+// 解析豆瓣条目页面。给了 imdbId 才按它缓存：剧集其他季的条目没有对应的 IMDb 编号，
+// 按第一季的编号缓存会让之后打开这部剧的任何一季都显示成这一季。
+// 剧集同样不缓存（与 API 路径一致），每次都要按种子标题重新定位季
+const getDoubanInfo = async (doubanId, imdbId = '') => {
   try {
     const url = DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
     const data = await gmFetch(url, {
@@ -95,11 +98,13 @@ const getDoubanInfo = async (doubanId, imdbId) => {
     });
     if (data) {
       const doubanInfo = await formatDoubanInfo(data);
-      doubanDetailCache.set(imdbId, {
-        doubanId,
-        updateTime: Date.now(),
-        ...doubanInfo,
-      });
+      if (imdbId && !doubanInfo.episodes) {
+        doubanDetailCache.set(imdbId, {
+          doubanId,
+          updateTime: Date.now(),
+          ...doubanInfo,
+        });
+      }
       return doubanInfo;
     } else {
       console.log('豆瓣数据获取失败');
@@ -232,8 +237,12 @@ const formatDoubanInfo = async (domString) => {
     throw new Error('豆瓣条目页面解析失败，可能触发了豆瓣安全验证');
   }
   const jsonData = JSON.parse(ldJson.replace(/(\r\n|\n|\r|\t)/gm, ''));
-  const fetchAnchor = function (anchor) {
-    return anchor?.[0]?.nextSibling?.nodeValue?.trim() ?? '';
+  // #info 栏是「<span class="pl">语言:</span> 英语<br>」这种标签加裸文本的结构，
+  // 取文本里含 label 的标签之后紧跟的那段文本
+  const textAfterLabel = (label) => {
+    const labelNode = Array.from(dom.querySelectorAll('#info span.pl'))
+      .find(node => node.textContent.includes(label));
+    return labelNode?.nextSibling?.nodeValue?.trim() ?? '';
   };
   const rating = jsonData.aggregateRating ? jsonData.aggregateRating.ratingValue : 0;
   const votes = jsonData.aggregateRating ? jsonData.aggregateRating.ratingCount : 0;
@@ -247,24 +256,21 @@ const formatDoubanInfo = async (domString) => {
   const genre = $('#info span[property="v:genre"]', dom).map(function () { // 类别
     return $(this).text().trim();
   }).toArray(); // 类别
-  const language = fetchAnchor($('#info span.pl:contains("语言")', dom));
-  const region = fetchAnchor($('#info span.pl:contains("制片国家/地区")', dom)); // 产地
-  const runtimeAnchor = $('#info span.pl:contains("单集片长")', dom);
-  const runtime = runtimeAnchor[0] ? fetchAnchor(runtimeAnchor) : $('#info span[property="v:runtime"]', dom).text().trim();
-  const akaAnchor = $('#info span.pl:contains("又名")', dom);
-  let aka = [];
-  if (akaAnchor.length > 0) {
-    aka = fetchAnchor(akaAnchor).split(' / ').sort(function (a, b) { // 首字(母)排序
-      return a.localeCompare(b);
-    }).join('/');
-    aka = aka.split('/');
-  }
+  const language = textAfterLabel('语言');
+  const region = textAfterLabel('制片国家/地区');
+  // 剧集取单集片长，电影取片长
+  const runtime = textAfterLabel('单集片长') || $('#info span[property="v:runtime"]', dom).text().trim();
+  // 剧集才有「集数」一栏，与 API 路径的 episodes 字段含义一致，用来判断要不要按种子标题换季
+  const episodes = textAfterLabel('集数');
+  // 又名按首字（母）排序
+  const aka = textAfterLabel('又名').split(' / ').map(item => item.trim()).filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
   return {
     director: director.map(item => item.name),
     runtime,
     language,
-    genre: genre?.join(' / ') ?? '',
-    aka: aka?.join(' / ') ?? '',
+    genre: genre.join(' / '),
+    aka: aka.join(' / '),
     region,
     link,
     poster,
@@ -272,6 +278,7 @@ const formatDoubanInfo = async (domString) => {
     chineseTitle,
     votes,
     average: rating,
+    episodes,
   };
 };
 export {
@@ -280,6 +287,7 @@ export {
   fetchDoubanApi,
   getLargePoster,
   formatAverage,
+  formatDoubanInfo,
   getDoubanInfo,
   getDoubanInfoByIMDB,
   getDoubanInfoBySubject,

@@ -14,7 +14,7 @@ const defaultAdapter = {
   // 剧集先按种子标题定位对应季的条目，再按配置就地融合或插入豆瓣卡片。
   // renderDoubanInfo 不等待：它的异常不走「没有影片条目」的兜底
   renderDetail: async (info, { imdbId, link, titleLink }) => {
-    const season = await resolveSeason(info, imdbId);
+    const season = await resolveSeason(info);
     renderDoubanInfo(season.doubanData, season.doubanId, imdbId, link, titleLink);
   },
   onDetailMissing: () => {},
@@ -43,7 +43,7 @@ const SITE_ADAPTERS = {
   // 剧集同样先按种子标题定位对应季的条目
   tl: {
     renderDetail: async (info, { imdbId, link, titleLink }) => {
-      const season = await resolveSeason(info, imdbId);
+      const season = await resolveSeason(info);
       addToTlPage(season.doubanData, link, titleLink);
     },
   },
