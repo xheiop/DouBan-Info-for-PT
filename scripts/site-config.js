@@ -18,6 +18,7 @@ const SCHEMA = {
   host: STRING,
   siteName: STRING,
   siteType: STRING,
+  adapter: 'enum:ptp|ant|tl',
   matches: 'string[]',
   imdb: {
     $or: STRING,
@@ -101,14 +102,18 @@ const checkType = (value, type, where, errors) => {
       return true;
     }
   };
-  const ok = {
+  const checkers = {
     string: () => typeof value === 'string',
     boolean: () => typeof value === 'boolean',
     number: () => typeof value === 'number',
     'string[]': () => Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'string'),
     regex: () => isRegex(value),
     'regex|regex[]': () => (Array.isArray(value) ? value.length > 0 && value.every(isRegex) : isRegex(value)),
-  }[type]();
+  };
+  // enum:a|b 表示只能取列出的几个值
+  const ok = type.startsWith('enum:')
+    ? type.slice('enum:'.length).split('|').includes(value)
+    : checkers[type]();
   if (!ok) {
     errors.push(`${where}: 应为 ${type}，实际是 ${JSON.stringify(value)}`);
   }

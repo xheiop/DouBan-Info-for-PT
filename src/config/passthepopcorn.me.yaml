@@ -1,6 +1,8 @@
 url: 'https://passthepopcorn.me'
 host: passthepopcorn.me
 siteName: PTP
+# 站点专属实现（src/sites/index.js），整页结构与通用配置驱动的实现不一样
+adapter: ptp
 # 脚本生效的页面，构建时汇总成 userscript 头部的 @match
 matches:
   - '*://passthepopcorn.me/torrents.php*'

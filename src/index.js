@@ -1,23 +1,14 @@
-import {
-  CURRENT_SITE_INFO, CURRENT_SITE_NAME,
-} from './const';
+import { CURRENT_SITE_INFO } from './const';
 import { isChinese } from './core/text';
 import {
-  getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
-  doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
+  getDoubanInfoByIMDB, getDoubanInfoFallback, doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
 } from './douban/api';
 import { getImdbId } from './detail/page';
-import { getTvSeasonData } from './detail/season';
-import { renderDoubanInfo, addDarkLinkButton } from './detail/native';
-import { addDoubanTitlesToList } from './list/generic';
-import { addToPtpPage, addPtpGroupNames } from './sites/ptp/detail';
+import { addDarkLinkButton } from './detail/native';
 import { addDoubanTitlesToPtpTop10 } from './sites/ptp/top10';
-import { addToANTPage } from './sites/ant/detail';
-import { addDoubanTitlesToAntList } from './sites/ant/list';
 import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
-import { addToTlPage } from './sites/tl/detail';
+import { getSiteAdapter } from './sites';
 import { mergeTmdbInfo, registerTmdbMenu } from './tmdb';
-import { replacePtpTrailer } from './sites/ptp/trailer';
 import './style.css';
 
 // 读取本地缓存的豆瓣数据，过期视为未命中。
@@ -41,23 +32,6 @@ const loadDoubanData = async (imdbId) => {
     await getDoubanInfoFallback(imdbId);
   // 缓存里的编号存在 doubanId 字段，接口返回的存在 id 字段
   const doubanId = doubanData ? (doubanData.doubanId || doubanData.id || '') : '';
-  return { doubanId, doubanData };
-};
-
-// 剧集按种子标题匹配对应季的条目。其他季没有对应的 IMDB 条目，改用豆瓣 ID 获取详情，
-// 失败时退回解析该季的豆瓣页面，都取不到时沿用第一季的数据
-const resolveSeason = async (doubanData, imdbId) => {
-  // 缓存数据的条目 ID 存在 doubanId 字段
-  const doubanId = doubanData.doubanId || doubanData.id;
-  if (doubanData.episodes) {
-    const seasonId = (await getTvSeasonData(doubanData))?.id;
-    if (seasonId && seasonId !== doubanId) {
-      const seasonData = await getDoubanInfoBySubject(seasonId) || await getDoubanInfo(seasonId, imdbId);
-      if (seasonData) {
-        return { doubanId: seasonId, doubanData: seasonData };
-      }
-    }
-  }
   return { doubanId, doubanData };
 };
 
@@ -128,14 +102,10 @@ const isListPage = () => {
     addDoubanTitlesToPtpTop10();
     return;
   }
+  // 站点专属逻辑由配置里的 adapter 字段选择，没有配置的站点走通用实现
+  const adapter = getSiteAdapter(CURRENT_SITE_INFO);
   if (isListPage()) {
-    // ANT 的影片浏览页是站点专属布局：中文片名、豆瓣评分与悬浮窗数据三处
-    // 就地融合，其余站点走通用的列表页逻辑
-    if (CURRENT_SITE_NAME.match(/ANT/)) {
-      addDoubanTitlesToAntList();
-    } else {
-      addDoubanTitlesToList();
-    }
+    adapter.renderList();
     return;
   }
   const imdbId = await waitForImdbId();
@@ -158,29 +128,11 @@ const isListPage = () => {
     // 片名取谁的数据就跳谁的详情页：豆瓣片名（含豆瓣只有英文片名时）跳豆瓣，
     // 中文片名由 TMDB 补上时跳 TMDB
     const titleLink = info.titleSource === 'tmdb' && info.tmdbUrl ? info.tmdbUrl : link;
-    // PTP、ANT 只有电影，直接插入站点页面
-    if (CURRENT_SITE_NAME.match(/PTP/)) {
-      addToPtpPage(info);
-      // 预告片处理不依赖豆瓣数据：撤掉 Synopsis 栏的播放器，菜单栏加 [Trailer] 链接
-      replacePtpTrailer();
-    } else if (CURRENT_SITE_NAME.match(/ANT/)) {
-      addToANTPage(info);
-    } else if (CURRENT_SITE_NAME === 'TL') {
-      // TL 详情页是站点专属布局：原片名替换 + 评分栏重建，见 addToTlPage。
-      // 剧集同样先按种子标题定位对应季的条目
-      const season = await resolveSeason(info, imdbId);
-      addToTlPage(season.doubanData, link, titleLink);
-    } else {
-      const season = await resolveSeason(info, imdbId);
-      renderDoubanInfo(season.doubanData, season.doubanId, imdbId, link, titleLink);
-    }
+    await adapter.renderDetail(info, { imdbId, link, titleLink });
   } catch (error) {
     console.log(error);
-    // 没有影片条目时，PTP 的种子组名、预告片入口这些不依赖豆瓣数据的优化照常做
-    if (CURRENT_SITE_NAME.match(/PTP/)) {
-      addPtpGroupNames();
-      replacePtpTrailer();
-    }
+    // 没有影片条目时，站点专属的、不依赖豆瓣数据的优化照常做（如 PTP 的种子组名、预告片入口）
+    adapter.onDetailMissing();
     // 没有影片条目时补上暗色的豆瓣入口按钮，保持外链栏完整
     addDarkLinkButton();
   }

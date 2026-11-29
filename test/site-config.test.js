@@ -58,3 +58,12 @@ describe('站点配置校验', () => {
       .toThrow('siteName 重复：EX');
   });
 });
+
+describe('adapter 字段', () => {
+  it('只能取已实现的适配器', () => {
+    expect(loadSiteConfigs(writeSites({ 'example.org.yaml': `${BASE}\nadapter: ptp\n` }))['example.org'].adapter)
+      .toBe('ptp');
+    expect(() => loadSiteConfigs(writeSites({ 'example.org.yaml': `${BASE}\nadapter: foo\n` })))
+      .toThrow('adapter: 应为 enum:ptp|ant|tl');
+  });
+});
