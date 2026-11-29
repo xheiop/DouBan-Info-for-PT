@@ -5,9 +5,9 @@ import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
 import { createDoubanDom } from './card';
 import $ from 'jquery';
 
-// BTN 横幅下方新增中文片名行：中文片名点击跳转豆瓣，其后保留站点原英文片名与年份，
+// BTN 横幅下方新增中文片名行：中文片名点击跳转片名数据的来源（豆瓣或 TMDB），其后保留站点原英文片名与年份，
 // 如「翠鸟谋杀案 Marble Hall Murders (2026)」，横幅本身保持站点原样
-const addTitleLine = (doubanData, doubanLink) => {
+const addTitleLine = (doubanData, titleLink) => {
   const { addTitleLineAfter, addTitleLineHtml } = CURRENT_SITE_INFO;
   const chineseTitle = doubanData.chineseTitle;
   if (!addTitleLineAfter || !addTitleLineHtml || !chineseTitle) {
@@ -40,7 +40,7 @@ const addTitleLine = (doubanData, doubanLink) => {
   const titleText = titleDuplicated && year && !matchTrailingYear(chineseTitle)
     ? `${chineseTitle} (${year})`
     : chineseTitle;
-  let titleHtml = fillPlaceholder(addTitleLineHtml, 'link', doubanLink);
+  let titleHtml = fillPlaceholder(addTitleLineHtml, 'link', titleLink);
   titleHtml = fillPlaceholder(titleHtml, 'title', titleText);
   titleHtml = fillPlaceholder(titleHtml, 'nativeTitle', titleDuplicated ? '' : (year ? `${nativeTitle} (${year})` : nativeTitle))
     // 没有原英文片名时去掉模板里多余的空格
@@ -142,7 +142,7 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   let replaced = false;
 
   // 横幅下方新增中文片名行，横幅保持站点原样（如 BTN 顶部 TVDB 横幅）
-  if (addTitleLine(doubanData, doubanLink)) {
+  if (addTitleLine(doubanData, titleLink)) {
     replaced = true;
   }
 
