@@ -3,7 +3,7 @@ import { numberToChinese } from '../core/text';
 import { gmFetch } from '../core/http';
 import { fetchDoubanApi, fetchDoubanInfoFromPage, fetchDoubanInfoById } from '../douban/api';
 import { getTorrentTitle } from './page';
-import { parseSeasonNumber } from '../release';
+import { parseSeasonNumber } from '../release-name';
 
 const matchSeasonSubject = (subjects, chineseTitle, seasonNumber, strict = true) => {
   const cnSeason = numberToChinese(seasonNumber);

@@ -155,3 +155,12 @@ describe('isRetryableTmdbError', () => {
     expect(isRetryableTmdbError(error)).toBe(expected);
   });
 });
+
+describe('findImdbIdIn', () => {
+  it('取范围内第一个 IMDb 编号', async () => {
+    const { findImdbIdIn } = await import('../src/list/dom');
+    document.body.innerHTML = '<div id="a"><a href="/x">x</a><a href="https://www.imdb.com/title/tt0120338/">i</a></div>';
+    expect(findImdbIdIn(document.querySelector('#a'))).toBe('tt0120338');
+    expect(findImdbIdIn(null)).toBe('');
+  });
+});

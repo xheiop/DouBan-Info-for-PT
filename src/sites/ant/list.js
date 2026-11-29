@@ -1,10 +1,11 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
 import { hasChineseText } from '../../core/text';
-import { parseReleaseTitle, formatListTitle } from '../../release';
+import { parseReleaseTitle, formatListTitle } from '../../release-name';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
 import { getListTitleImdbId } from '../../list/generic';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
+import { copyTextStyle } from '../../list/dom';
 
 // ---- 影片浏览页（torrents.php 不带 id）------------------------------------
 // 一部影片一行 tr.group，行内自带海报、原片名 [年份]、标签与评分栏。
@@ -77,10 +78,7 @@ const insertAntListTitle = (titleLink, text, url) => {
   anchor.textContent = text;
   anchor.setAttribute('onmouseover', 'getCover(event);');
   anchor.setAttribute('onmouseleave', 'ungetCover()');
-  const titleStyle = getComputedStyle(titleLink);
-  ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecoration'].forEach(property => {
-    anchor.style[property] = titleStyle[property];
-  });
+  copyTextStyle(titleLink, anchor);
   const wrapper = document.createElement('div');
   wrapper.className = 'douban-ant-title';
   wrapper.style.setProperty('display', 'block', 'important');

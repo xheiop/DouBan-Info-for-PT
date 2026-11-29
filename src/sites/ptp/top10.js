@@ -1,16 +1,13 @@
 import { containsChinese, hasChineseText } from '../../core/text';
-import { parseReleaseTitle, formatListTitle } from '../../release';
+import { parseReleaseTitle, formatListTitle } from '../../release-name';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
 import { PTP_TOP10_DOUBAN_ICON, PTP_TMDB_ICON } from './icons';
+import { copyTextStyle, findImdbIdIn } from '../../list/dom';
 // 每部影片的中文信息按组编号存放：四种视图与悬浮窗都按 torrents.php?id= 对应同一部片
 const ptpTop10Infos = new Map();
 // 标题链接与悬浮窗片名链接都是 torrents.php?id={GroupId}
 const getTop10GroupId = (link) => (link?.getAttribute('href')?.match(/torrents\.php\?id=(\d+)/) || [])[1] || '';
-const getTop10ImdbId = (scope) => {
-  const href = scope.querySelector('a[href*="imdb.com/title/"]')?.getAttribute('href') || '';
-  return (href.match(/imdb\.com\/title\/(tt\d+)/) || [])[1] || '';
-};
 // 年份在单独的元素里：Cover 与 List 是 [2026]，Huge 是 (2026)
 const getTop10Year = (text) => (String(text || '').match(/((?:19|20)\d{2})/) || [])[1] || '';
 // 中文片名挂在原标题下方：块级、左对齐，字体样式逐个拷贝原标题的计算样式，
@@ -23,10 +20,7 @@ const insertTop10Title = (titleLink, text, parent, ref) => {
   anchor.rel = 'noreferrer';
   anchor.title = text;
   anchor.textContent = text;
-  const titleStyle = getComputedStyle(titleLink);
-  ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecoration'].forEach(property => {
-    anchor.style[property] = titleStyle[property];
-  });
+  copyTextStyle(titleLink, anchor);
   const wrapper = document.createElement('div');
   wrapper.className = 'douban-top10-title';
   wrapper.style.setProperty('display', 'block', 'important');
@@ -230,7 +224,7 @@ const collectTop10Movies = () => {
       groupId,
       title: (titleLink.textContent || '').trim(),
       year: getTop10Year(node.querySelector('.cover-movie-list__movie__year')?.textContent),
-      imdbId: getTop10ImdbId(node),
+      imdbId: findImdbIdIn(node),
       titleParent: titleLink.parentNode,
       titleRef: null,
     });
@@ -248,7 +242,7 @@ const collectTop10Movies = () => {
       groupId,
       title: (titleLink.textContent || '').trim(),
       year: getTop10Year(node.querySelector('.huge-movie-list__movie__year')?.textContent),
-      imdbId: getTop10ImdbId(node),
+      imdbId: findImdbIdIn(node),
       titleParent: node.querySelector('.huge-movie-list__movie__details'),
       titleRef: node.querySelector('.huge-movie-list__movie__tag-list'),
     });
@@ -268,7 +262,7 @@ const collectTop10Movies = () => {
       groupId,
       title: (titleLink.textContent || '').trim(),
       year: getTop10Year(node.querySelector('.basic-movie-list__movie__year')?.textContent),
-      imdbId: getTop10ImdbId(node),
+      imdbId: findImdbIdIn(node),
       titleParent: titleLink.closest('td'),
       titleRef: node.querySelector('.basic-movie-list__movie__ratings-and-tags'),
     });
@@ -364,6 +358,5 @@ const addDoubanTitlesToPtpTop10 = async () => {
 // 评分（getListRating）与悬浮面板（listPopup）都复用上面那几份
 // ============================================================================
 export {
-  getTop10ImdbId,
   addDoubanTitlesToPtpTop10,
 };

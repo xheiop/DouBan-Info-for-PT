@@ -1,9 +1,9 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
-import { parseReleaseTitle, formatListTitle } from '../../release';
+import { parseReleaseTitle, formatListTitle } from '../../release-name';
 import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
 import { bindListPopupWithDetail } from '../../list/popup';
-import { getTop10ImdbId } from '../ptp/top10';
+import { copyTextStyle, findImdbIdIn } from '../../list/dom';
 import { pickAntYear } from './list';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
 
@@ -41,7 +41,7 @@ const collectAntTop10Movies = () => {
       title: (titleLink.textContent || '').trim(),
       // 年份与原片名同行，写在方括号里：「Sense and Sensibility [2026]」
       year: pickAntYear(node.querySelector('.top10title strong')?.textContent),
-      imdbId: getTop10ImdbId(node),
+      imdbId: findImdbIdIn(node),
       posterLink: node.querySelector(top10.posterLink || '.top10posterwrapper > a'),
     });
   });
@@ -66,12 +66,7 @@ const insertAntTop10Title = (titleLink, text) => {
   anchor.rel = 'noreferrer';
   anchor.title = text;
   anchor.textContent = titleText;
-  const titleStyle = getComputedStyle(titleLink);
-  const copyTitleStyle = (node) => {
-    ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecoration'].forEach(property => {
-      node.style[property] = titleStyle[property];
-    });
-  };
+  const copyTitleStyle = (node) => copyTextStyle(titleLink, node);
   copyTitleStyle(anchor);
   const wrapper = document.createElement('div');
   wrapper.className = 'douban-ant-top10-title';

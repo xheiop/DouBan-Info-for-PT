@@ -1,8 +1,9 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../const';
-import { parseReleaseTitle, formatListTitle } from '../release';
+import { parseReleaseTitle, formatListTitle } from '../release-name';
 import { LIST_SEARCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
 import { createBatchRunner, observeDomChanges } from '../core/batch';
+import { copyTextStyle } from './dom';
 
 // 中文片名挂在原标题下方：块级元素、左对齐，字体样式逐个拷贝原标题的计算样式，
 // 保证大小、颜色、粗细与原标题一致
@@ -24,13 +25,8 @@ const insertListTitle = (titleLink, titleText, doubanLink, doubanId, imdbId = ''
   anchor.rel = 'noreferrer';
   anchor.title = titleText;
   anchor.textContent = titleText;
-  // 字体样式逐个拷贝原标题的计算样式，直接设在链接元素上：
-  // 站点样式表往往单独规定 a 的颜色与下划线，设在父容器上会被它盖掉，
-  // 中文片名就会变成默认的链接蓝色，与原标题不一致
-  const titleStyle = getComputedStyle(titleLink);
-  ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecoration'].forEach(property => {
-    anchor.style[property] = titleStyle[property];
-  });
+  // 字体样式拷贝原标题的，否则中文片名会变成默认的链接蓝色
+  copyTextStyle(titleLink, anchor);
   wrapper.appendChild(anchor);
   const parent = titleLink.parentNode;
   // 原标题在弹性/网格容器里时包一层纵向容器，否则中文片名会排到原标题右边
@@ -50,6 +46,7 @@ const insertListTitle = (titleLink, titleText, doubanLink, doubanId, imdbId = ''
     // 原标题是网格项时（如 Blutopia 用命名网格区域排标题行），把它的网格定位
     // 整个挪到盒子上，片名才会排在原标题正下方；否则盒子被自动排到网格后面的行里，
     // 跑到上传者、图标那一行下面去了
+    const titleStyle = getComputedStyle(titleLink);
     ['gridArea', 'gridRow', 'gridColumn'].forEach(property => {
       if (titleStyle[property] && titleStyle[property] !== 'auto') {
         box.style[property] = titleStyle[property];
