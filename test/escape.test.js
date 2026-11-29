@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, fillPlaceholder, addToPtpPage } from '../src/common';
+import { escapeHtml, fillPlaceholder } from '../src/core/text';
+import { addToPtpPage } from '../src/sites/ptp/detail';
 
 const EVIL = '<img src=x onerror="window.__xss=1">';
 

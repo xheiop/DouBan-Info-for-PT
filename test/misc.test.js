@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isChinese, getLargePoster, formatAverage, parseTitleForCompare, isSameTitle, dedupeTitleHtml,
-} from '../src/common';
-import { getTrailerVideoId } from '../src/trailer';
+import { isChinese } from '../src/core/text';
+import { getLargePoster, formatAverage } from '../src/douban/api';
+import { parseTitleForCompare, isSameTitle, dedupeTitleHtml } from '../src/detail/title';
+import { getTrailerVideoId } from '../src/sites/ptp/trailer';
 import {
   pickChineseTranslation, pickTmdbSearchHit, normalizeTmdbMovie, normalizeTmdbTv,
 } from '../src/tmdb';

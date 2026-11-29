@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  parseReleaseTitle, formatListTitle, numberToChinese, stripSeasonSuffix, isSpecialSubject,
-} from '../src/common';
+import { numberToChinese, stripSeasonSuffix } from '../src/core/text';
+import { parseReleaseTitle, formatListTitle } from '../src/release';
+import { isSpecialSubject } from '../src/list/match';
 
 describe('numberToChinese', () => {
   it.each([

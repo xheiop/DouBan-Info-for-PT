@@ -1,14 +1,23 @@
 import {
   CURRENT_SITE_INFO, CURRENT_SITE_NAME,
 } from './const';
+import { isChinese } from './core/text';
 import {
-  getImdbId, getTvSeasonData, isChinese,
-  addToPtpPage, getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
-  addToANTPage, addToTlPage, renderDoubanInfo, addDarkLinkButton, addDoubanTitlesToList, addDoubanTitlesToPtpTop10,
-  addDoubanTitlesToAntList, addDoubanTitlesToAntTop10, addPtpGroupNames, setListTmdb,
-} from './common';
+  getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
+} from './douban/api';
+import { getImdbId } from './detail/page';
+import { getTvSeasonData } from './detail/season';
+import { renderDoubanInfo, addDarkLinkButton } from './detail/native';
+import { setListTmdb } from './list/data';
+import { addDoubanTitlesToList } from './list/generic';
+import { addToPtpPage, addPtpGroupNames } from './sites/ptp/detail';
+import { addDoubanTitlesToPtpTop10 } from './sites/ptp/top10';
+import { addToANTPage } from './sites/ant/detail';
+import { addDoubanTitlesToAntList } from './sites/ant/list';
+import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
+import { addToTlPage } from './sites/tl/detail';
 import { mergeTmdbInfo, getTmdbPoster, getTmdbSeasonEpisodeCount, registerTmdbMenu } from './tmdb';
-import { replacePtpTrailer } from './trailer';
+import { replacePtpTrailer } from './sites/ptp/trailer';
 import './style.css';
 
 const CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;

@@ -7,7 +7,8 @@
 // 没配 API Key 时整个通道静默关闭，脚本行为与加 TMDB 之前完全一致
 // 鉴权支持两种：v4 的 Read Access Token（Authorization: Bearer 头，推荐）与
 // v3 的 api_key（URL 查询参数）。粘哪种都能用，按内容自动识别
-import { isChinese, createRequestGate, gmFetch, normalizeTitle } from './common';
+import { isChinese, normalizeTitle } from './core/text';
+import { createRequestGate, gmFetch } from './core/http';
 
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p';

@@ -1,0 +1,55 @@
+const isChinese = (title) => {
+  return /[\u4e00-\u9fa5]+/.test(title);
+};
+// 豆瓣、TMDB 与页面文本都是外部数据，拼进 HTML 前一律转义：插入的是站点页面的 DOM，
+// 带标签的片名或简介会在站点源下执行，能读到站点的登录态与 passkey
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[char]));
+// 配置模板的占位符替换：值先转义，再用函数形式替换，避免值里的 $& 之类被当成替换模式
+const fillPlaceholder = (template, name, value) => template.replace(
+  new RegExp(`\\{${name}\\}`, 'g'),
+  () => escapeHtml(value),
+);
+const numberToChinese = (num) => {
+  const digits = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const value = parseInt(num, 10);
+  if (!value || value < 1) {
+    return '';
+  }
+  // 百位以上的集数（如 101）没有对应汉字读法，直接用数字
+  if (value >= 100) {
+    return String(value);
+  }
+  if (value < 10) {
+    return digits[value];
+  }
+  if (value === 10) {
+    return '十';
+  }
+  if (value < 20) {
+    return `十${digits[value - 10]}`;
+  }
+  const tens = digits[Math.floor(value / 10)];
+  const ones = value % 10 ? digits[value % 10] : '';
+  return `${tens}十${ones}`;
+};
+// 去掉豆瓣片名的季数后缀，如「中央情报局 第一季」→「中央情报局」；
+// 番剧的季名常带副标题（如「银魂 第四季 烙阳决战篇」），从季数标记起整段去掉
+const stripSeasonSuffix = (title) => (title || '').replace(/\s*第[一二三四五六七八九十百\d]+季.*$/, '').trim();
+// 片名归一化：小写、去掉变音符号与非字母数字，用于中英文片名比对
+const normalizeTitle = (title) => String(title || '')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '');
+const hasChineseText = (text) => !!text && text !== '暂无相关剧情介绍' && isChinese(text);
+export {
+  isChinese,
+  escapeHtml,
+  fillPlaceholder,
+  numberToChinese,
+  stripSeasonSuffix,
+  normalizeTitle,
+  hasChineseText,
+};

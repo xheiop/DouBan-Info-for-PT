@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  pickListSubject, matchSeasonSubject, isSameListSubject, normalizeTitle,
-} from '../src/common';
+import { normalizeTitle } from '../src/core/text';
+import { pickListSubject, isSameListSubject } from '../src/list/match';
+import { matchSeasonSubject } from '../src/detail/season';
 
 const subject = (fields) => ({ subtype: 'movie', year: '', originalTitle: '', ...fields });
 
