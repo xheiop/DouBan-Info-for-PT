@@ -55,7 +55,7 @@ const addToANTPage = (data) => {
           <li><strong>时长:</strong> ${escapeHtml(data.runtime)}</li>
           <li><strong>又名:</strong>  ${escapeHtml(data.aka)}</li>
         </ul>
-      </div>    
+      </div>
     </div>`);
   // 评分取豆瓣的，豆瓣没有评分时用 TMDB 兜上来的（两个都没有就不插豆瓣格）
   const score = parseFloat(data.average) || parseFloat(data.rating) || 0;
