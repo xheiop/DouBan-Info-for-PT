@@ -8,6 +8,16 @@ import $ from 'jquery';
 const isChinese = (title) => {
   return /[\u4e00-\u9fa5]+/.test(title);
 };
+// 豆瓣、TMDB 与页面文本都是外部数据，拼进 HTML 前一律转义：插入的是站点页面的 DOM，
+// 带标签的片名或简介会在站点源下执行，能读到站点的登录态与 passkey
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[char]));
+// 配置模板的占位符替换：值先转义，再用函数形式替换，避免值里的 $& 之类被当成替换模式
+const fillPlaceholder = (template, name, value) => template.replace(
+  new RegExp(`\\{${name}\\}`, 'g'),
+  () => escapeHtml(value),
+);
 // PTP 的评分表格把各站图标并排放在同一行，统一是 64×64 的位图（IMDb 票根、
 // Metacritic 圆标、烂番茄、爆米花），外面套 <a class="rating"> 再套 <center>。
 // 豆瓣按同一套规范做：绿色票根叠一张浅色的、刻出票根缺口，中间放「豆瓣」字样。
@@ -25,8 +35,7 @@ const PTP_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
   '</g></svg>',
 )}`;
 const addToPtpPage = (data) => {
-  console.log(data);
-  $('.page__title').prepend(`<a target='_blank' href="${data.link}">[${data.chineseTitle}] </a>`);
+  $('.page__title').prepend(`<a target='_blank' href="${escapeHtml(data.link)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.page__title', data.chineseTitle);
   // 中文简介直接替换站点原有 Synopsis：不另挂面板，也不给英文原文留悬停。
@@ -38,18 +47,19 @@ const addToPtpPage = (data) => {
     <div class="panel">
     <div class="panel__heading"><span class="panel__heading__title">电影信息</span></div>
     <div class="panel__body">
-    <div><strong>导演:</strong> ${data.director}</div>
-    <div><strong>类型:</strong> ${data.genre}</div>
-    <div><strong>制片国家/地区:</strong> ${data.region}</div>
-    <div><strong>语言:</strong> ${data.language}</div>
-    <div><strong>时长:</strong> ${data.runtime}</div>
-    <div><strong>又名:</strong>  ${data.aka}</div
+    <div><strong>导演:</strong> ${escapeHtml(data.director)}</div>
+    <div><strong>类型:</strong> ${escapeHtml(data.genre)}</div>
+    <div><strong>制片国家/地区:</strong> ${escapeHtml(data.region)}</div>
+    <div><strong>语言:</strong> ${escapeHtml(data.language)}</div>
+    <div><strong>时长:</strong> ${escapeHtml(data.runtime)}</div>
+    <div><strong>又名:</strong>  ${escapeHtml(data.aka)}</div>
+    </div>
     </div>`);
   if (data.average) {
     const votesText = data.votes ? Number(data.votes).toLocaleString('en-US') : '';
     $('#movie-ratings-table tr').prepend(
-    `<td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="${data.link}" rel="noreferrer"><img src="${PTP_DOUBAN_RATING_ICON}" style="height:64px !important;width:64px !important;padding:0 !important;background:url('${PTP_DOUBAN_RATING_ICON}') center / contain no-repeat;" title="Douban"></a></center></td>
-    <td style="width: 90px;"><span class="rating">${data.average}</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(${votesText} votes)</td>`);
+    `<td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="${escapeHtml(data.link)}" rel="noreferrer"><img src="${PTP_DOUBAN_RATING_ICON}" style="height:64px !important;width:64px !important;padding:0 !important;background:url('${PTP_DOUBAN_RATING_ICON}') center / contain no-repeat;" title="Douban"></a></center></td>
+    <td style="width: 90px;"><span class="rating">${escapeHtml(data.average)}</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(${escapeHtml(votesText)} votes)</td>`);
   }
   $('.main-column').prepend($('#movie-ratings-table').parent());
   // 评分栏布局归一化，种子表追加上传组名
@@ -173,8 +183,7 @@ const ANT_DOUBAN_RATING_ICON = `data:image/svg+xml,${encodeURIComponent(
 //    「(8,820 votes)」被折成三行，整个评分栏就变高了。间距靠单元格自带的 5px
 //    内边距本来就是均匀的，插进来的豆瓣格与相邻格一致即可
 const addToANTPage = (data) => {
-  console.log(data);
-  $('.header h2').prepend(`<a target='_blank' href="${data.link}">[${data.chineseTitle}] </a>`);
+  $('.header h2').prepend(`<a target='_blank' href="${escapeHtml(data.link)}">[${escapeHtml(data.chineseTitle)}] </a>`);
   // 豆瓣片名与站点原片名相同时删掉站点原片名，只保留豆瓣片名
   dedupePrependedTitle('.header h2', data.chineseTitle);
   // 中文简介整个替换站点原有 Synopsis，原文不留悬坠（与 PTP 一致）。
@@ -190,12 +199,12 @@ const addToANTPage = (data) => {
       <div class="head"><strong></strong>电影信息</div>
       <div class="pad">
         <ul class="stats nobullet">
-          <li><strong>导演:</strong> ${data.director}</li>
-          <li><strong>类型:</strong> ${data.genre}</li>
-          <li><strong>制片国家/地区:</strong> ${data.region}</li>
-          <li><strong>语言:</strong> ${data.language}</li>
-          <li><strong>时长:</strong> ${data.runtime}</li>
-          <li><strong>又名:</strong>  ${data.aka}</li>
+          <li><strong>导演:</strong> ${escapeHtml(data.director)}</li>
+          <li><strong>类型:</strong> ${escapeHtml(data.genre)}</li>
+          <li><strong>制片国家/地区:</strong> ${escapeHtml(data.region)}</li>
+          <li><strong>语言:</strong> ${escapeHtml(data.language)}</li>
+          <li><strong>时长:</strong> ${escapeHtml(data.runtime)}</li>
+          <li><strong>又名:</strong>  ${escapeHtml(data.aka)}</li>
         </ul>
       </div>    
     </div>`);
@@ -208,13 +217,13 @@ const addToANTPage = (data) => {
     // 数值一个 td，数值格里的 id 与 display:inline 的小 div 也照站点写法
     $('.box.torrent_ratings .body tr').prepend(
     `<td colspan="1">
-      <a target="_blank" href="${data.link}" rel="noreferrer">
+      <a target="_blank" href="${escapeHtml(data.link)}" rel="noreferrer">
         <img src="${ANT_DOUBAN_RATING_ICON}" style="width:50px;" title="Douban" />
       </a>
     </td>
     <td>
       <div id="doubanrating" style="display:inline">${score}</div> / 10 <br />
-      (<div id="doubanratingvotecount" style="display:inline">${votes}</div>
+      (<div id="doubanratingvotecount" style="display:inline">${escapeHtml(votes)}</div>
       votes)
     </td>`);
   }
@@ -244,7 +253,7 @@ const addToTlPage = (data, doubanLink, titleLink = doubanLink) => {
     if (titleDom) {
       titleDom.textContent = '';
       titleDom.insertAdjacentHTML('beforeend',
-        `<a class="douban-title-link" href="${titleLink}" target="_blank" rel="noreferrer" title="${chineseTitle}" style="color:inherit;text-decoration:none">${chineseTitle}</a>`);
+        `<a class="douban-title-link" href="${escapeHtml(titleLink)}" target="_blank" rel="noreferrer" title="${escapeHtml(chineseTitle)}" style="color:inherit;text-decoration:none">${escapeHtml(chineseTitle)}</a>`);
     }
   }
   // 简介：中文简介整个替换，原英文留作悬停
@@ -286,9 +295,9 @@ const addToTlPage = (data, doubanLink, titleLink = doubanLink) => {
   }
   if (score) {
     groups.push(
-      `<a href="${doubanLink}" target="_blank" rel="noreferrer" title="豆瓣评分 ${votes}人评价" style="text-decoration:none;margin-left:6px">` +
+      `<a href="${escapeHtml(doubanLink)}" target="_blank" rel="noreferrer" title="豆瓣评分 ${escapeHtml(votes)}人评价" style="text-decoration:none;margin-left:6px">` +
       `<img src="${TL_DOUBAN_RATING_ICON}" alt="Douban" style="height:20px;vertical-align:middle"></a> ` +
-      `<span style="font-weight:bold">${score}</span>/10 (${votesComma} Votes)`);
+      `<span style="font-weight:bold">${escapeHtml(score)}</span>/10 (${escapeHtml(votesComma)} Votes)`);
   }
   imdbInfo.innerHTML = `<p style="margin:0">${groups.join(' ')}</p>`;
 };
@@ -723,7 +732,7 @@ const createDoubanDom = async (doubanId, imdbId, doubanInfo, link) => {
   </div>
   <div class="fix-col grid-col5"></div>`);
   const doubanData = doubanInfo || await getDoubanInfo(doubanId, imdbId);
-  $('.douban-dom .grid-col5').html(`<div class="summary">${doubanData?.summary || '暂无简介'}</div>`);
+  $('.douban-dom .grid-col5').html(`<div class="summary">${escapeHtml(doubanData?.summary || '暂无简介')}</div>`);
   let posterStyle = $('.picture-douban-wrapper').attr('style');
   // 海报按 豆瓣 → TMDB → 站点原始 取：doubanData.poster 在调用方已经做过字段合并，
   // 豆瓣没有时这里装的是 TMDB 海报，两个都没有才退回站点自己的图
@@ -769,10 +778,9 @@ const addTitleLine = (doubanData, doubanLink) => {
   const titleText = titleDuplicated && year && !matchTrailingYear(chineseTitle)
     ? `${chineseTitle} (${year})`
     : chineseTitle;
-  const titleHtml = addTitleLineHtml
-    .replace(/\{link\}/g, doubanLink)
-    .replace(/\{title\}/g, titleText)
-    .replace(/\{nativeTitle\}/g, titleDuplicated ? '' : (year ? `${nativeTitle} (${year})` : nativeTitle))
+  let titleHtml = fillPlaceholder(addTitleLineHtml, 'link', doubanLink);
+  titleHtml = fillPlaceholder(titleHtml, 'title', titleText);
+  titleHtml = fillPlaceholder(titleHtml, 'nativeTitle', titleDuplicated ? '' : (year ? `${nativeTitle} (${year})` : nativeTitle))
     // 没有原英文片名时去掉模板里多余的空格
     .replace(/\s+<\/a>/, '</a>');
   const wrapper = document.createElement('div');
@@ -947,10 +955,9 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
     // 便于拼出「追风筝的人 (2007)」这类片名
     const yearSource = addTitleYearFrom ? $(addTitleYearFrom).first().text() : '';
     const yearMatched = yearSource.match(/\b(?:19|20)\d{2}\b/);
-    const titleHtml = addTitleHtml
-      .replace(/\{link\}/g, titleLink)
-      .replace(/\{title\}/g, chineseTitle)
-      .replace(/\{year\}/g, yearMatched ? ` (${yearMatched[0]})` : '');
+    let titleHtml = fillPlaceholder(addTitleHtml, 'link', titleLink);
+    titleHtml = fillPlaceholder(titleHtml, 'title', chineseTitle);
+    titleHtml = fillPlaceholder(titleHtml, 'year', yearMatched ? ` (${yearMatched[0]})` : '');
     // 站点原片名与豆瓣/TMDB 片名相同时（条目没有中文片名时豆瓣会返回英文原名），
     // 删掉站点原片名只保留豆瓣片名，避免同一个片名并排出现两遍
     const siteTitleText = $(addTitleInside || addTitleAfter || addTitleBefore).first().text();
@@ -1092,10 +1099,10 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
           }
         }
         const siteVotesComma = siteVotes ? Number(siteVotes).toLocaleString('en-US') : '';
-        const $rewritten = $(ratingRewriteHtml
-          .replace(/\{siteScore\}/g, siteScore)
-          .replace(/\{siteVotes\}/g, siteVotes)
-          .replace(/\{siteVotesComma\}/g, siteVotesComma));
+        let rewrittenHtml = fillPlaceholder(ratingRewriteHtml, 'siteScore', siteScore);
+        rewrittenHtml = fillPlaceholder(rewrittenHtml, 'siteVotes', siteVotes);
+        rewrittenHtml = fillPlaceholder(rewrittenHtml, 'siteVotesComma', siteVotesComma);
+        const $rewritten = $(rewrittenHtml);
         $rewritten.insertBefore($rating);
         $rating.remove();
         // 原评分元素后面紧跟的评分文本（如「&nbsp;&nbsp;6.5/10」）一并移除
@@ -1135,12 +1142,11 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
       const scoreWidth = /^\d+(?:\.\d+)?$/.test(String(score))
         ? `${Math.round(parseFloat(score) * 20)}px`
         : '0px';
-      let ratingHtml = replaceRatingHtml
-        .replace(/\{link\}/g, doubanLink)
-        .replace(/\{score\}/g, score)
-        .replace(/\{scorePercent\}/g, scorePercent)
-        .replace(/\{scoreWidth\}/g, scoreWidth)
-        .replace(/\{votesComma\}/g, votesComma);
+      let ratingHtml = fillPlaceholder(replaceRatingHtml, 'link', doubanLink);
+      ratingHtml = fillPlaceholder(ratingHtml, 'score', score);
+      ratingHtml = fillPlaceholder(ratingHtml, 'scorePercent', scorePercent);
+      ratingHtml = fillPlaceholder(ratingHtml, 'scoreWidth', scoreWidth);
+      ratingHtml = fillPlaceholder(ratingHtml, 'votesComma', votesComma);
       // 星星图标沿用站点自身的满星/空星片段（如 HDS 的盒式星级），按豆瓣分折算满星数
       if (starFullHtml && starEmptyHtml) {
         const fullStars = Math.max(0, Math.min(10, Math.round(parseFloat(score))));
@@ -1150,7 +1156,7 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
         }
         ratingHtml = ratingHtml.replace(/\{stars\}/g, stars);
       }
-      ratingHtml = ratingHtml.replace(/\{votes\}/g, votes);
+      ratingHtml = fillPlaceholder(ratingHtml, 'votes', votes);
       // 评分重写后原评分元素可能被换成多个节点，统一取首/末节点作为插入锚点，
       // 否则豆瓣评分会被重复插到每个节点后面
       const $ratingFirst = $rating.first();
@@ -1179,7 +1185,7 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
   if (addLinkButtonAfter && addLinkButtonHtml) {
     const $button = $(addLinkButtonAfter).first();
     if ($button.length) {
-      $button.after(addLinkButtonHtml.replace(/\{link\}/g, doubanLink));
+      $button.after(fillPlaceholder(addLinkButtonHtml, 'link', doubanLink));
       replaced = true;
     }
   }
@@ -1769,9 +1775,6 @@ const isBracketListYear = () => getListPageConfig().titleYear === 'bracket';
 // 没有原站悬浮简介面板可复刻的站点（Blutopia，以及 BTN、FL、HDS、HDT、iTS、ANT 的
 // Top10），面板按一套自包含的暗色卡片另做，不依赖站点自身的样式类
 const isCardListPopup = () => getListPageConfig().popupTheme === 'card';
-const escapeListHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[char]));
 const hideListPopup = () => {
   clearTimeout(listPopup.showTimer);
   if (listPopup.node) {
@@ -1826,23 +1829,23 @@ const getListPopup = () => {
 // 卡片式面板内容：顶部一条评分栏，下面左边海报、右边片名年份简介，
 // 配色和圆角走站点变量（取不到时用内置的暗色值），字段缺失时去掉对应的小节
 const buildCardPopupHtml = (detail, doubanUrl) => {
-  const url = escapeListHtml(doubanUrl);
+  const url = escapeHtml(doubanUrl);
   const ratingBar = detail.rating
     ? `<div class="douban-card-head"><span class="douban-card-rating" title="豆瓣评分"><span class="douban-card-star">&#9733;</span> ${detail.rating.toFixed(1)}</span></div>`
     : '<div class="douban-card-head"></div>';
   const posterCell = detail.poster
-    ? `<div class="douban-list-poster-cell douban-card-poster-cell"><a href="${url}" target="_blank" rel="noreferrer"><img class="douban-list-poster" src="${escapeListHtml(detail.poster)}" referrerpolicy="unsafe-url" style="width: 110px !important; height: 164px !important; object-fit: cover; border-radius: 5px;"></a></div>`
+    ? `<div class="douban-list-poster-cell douban-card-poster-cell"><a href="${url}" target="_blank" rel="noreferrer"><img class="douban-list-poster" src="${escapeHtml(detail.poster)}" referrerpolicy="unsafe-url" style="width: 110px !important; height: 164px !important; object-fit: cover; border-radius: 5px;"></a></div>`
     : '';
-  const year = detail.year ? `<span class="douban-card-year">(${escapeListHtml(detail.year)})</span>` : '';
+  const year = detail.year ? `<span class="douban-card-year">(${escapeHtml(detail.year)})</span>` : '';
   const summary = detail.summary
-    ? `<div class="douban-card-summary">${escapeListHtml(detail.summary)}</div>`
+    ? `<div class="douban-card-summary">${escapeHtml(detail.summary)}</div>`
     : '';
   const countries = detail.countries.length
-    ? `<div class="douban-card-countries">${detail.countries.map(country => escapeListHtml(country)).join('<span class="douban-card-sep">|</span>')}</div>`
+    ? `<div class="douban-card-countries">${detail.countries.map(country => escapeHtml(country)).join('<span class="douban-card-sep">|</span>')}</div>`
     : '';
-  const genres = detail.genres.map(genre => `<span class="douban-card-genre">${escapeListHtml(genre)}</span>`).join('');
+  const genres = detail.genres.map(genre => `<span class="douban-card-genre">${escapeHtml(genre)}</span>`).join('');
   return `${ratingBar}<div class="douban-card-body">${posterCell}<div class="douban-card-info">
-<div class="douban-card-title-line"><a class="douban-card-title" href="${url}" target="_blank" rel="noreferrer">${escapeListHtml(detail.title)}</a>${year}</div>
+<div class="douban-card-title-line"><a class="douban-card-title" href="${url}" target="_blank" rel="noreferrer">${escapeHtml(detail.title)}</a>${year}</div>
 <div class="douban-card-rule"></div>
 ${summary}${countries}<div class="douban-card-genres">${genres}</div></div></div>`;
 };
@@ -1851,28 +1854,28 @@ const buildListPopupHtml = (detail, doubanUrl) => {
   if (isCardListPopup()) {
     return buildCardPopupHtml(detail, doubanUrl);
   }
-  const url = escapeListHtml(doubanUrl);
+  const url = escapeHtml(doubanUrl);
   const ratingRow = detail.rating
     ? `<div class="hd-table"><div class="bhd-td bhd-w100"><div class="rule-line" style="padding-bottom: 6px; margin-bottom: 12px;"><div class="button-holder"><div class="beta-td beta-w40 text-left"></div><div class="beta-td beta-w60 text-right"><h3 class="description_title class-standard" style="padding: 0; margin: 0; text-transform: uppercase; font-size: 12px;"><span class="badge-meta" title="豆瓣评分"><span class="movie-rating-stars"><i class="fal fa-star"></i></span> ${detail.rating.toFixed(1)}</span></h3></div></div></div></div></div>`
     : '';
   // 海报按原站的 110x164 裁切填充，面板高度因此与原站一致
   const posterCell = detail.poster
-    ? `<div class="beta-td text-left douban-list-poster-cell" style="width: 120px;"><a href="${url}" target="_blank" rel="noreferrer"><img class="douban-list-poster" src="${escapeListHtml(detail.poster)}" referrerpolicy="unsafe-url" style="width: 110px !important; height: 164px !important; object-fit: cover;"></a></div>`
+    ? `<div class="beta-td text-left douban-list-poster-cell" style="width: 120px;"><a href="${url}" target="_blank" rel="noreferrer"><img class="douban-list-poster" src="${escapeHtml(detail.poster)}" referrerpolicy="unsafe-url" style="width: 110px !important; height: 164px !important; object-fit: cover;"></a></div>`
     : '';
   const yearCell = detail.year
-    ? `<div class="beta-td text-right"><h3 class="beta-fix-desc-h3" style="margin: 0; padding: 0;"><a class="beta-link-blend" href="${url}" target="_blank" rel="noreferrer" style="text-decoration: none !important; border-bottom: none; font-size: 16px;"><span class="text-bold">${escapeListHtml(detail.year)}</span></a></h3></div>`
+    ? `<div class="beta-td text-right"><h3 class="beta-fix-desc-h3" style="margin: 0; padding: 0;"><a class="beta-link-blend" href="${url}" target="_blank" rel="noreferrer" style="text-decoration: none !important; border-bottom: none; font-size: 16px;"><span class="text-bold">${escapeHtml(detail.year)}</span></a></h3></div>`
     : '';
   // 简介超长时在面板内部滚动，面板高度保持原站的 300px
   const summary = detail.summary
-    ? `<a href="${url}" target="_blank" rel="noreferrer" class="beta-link-blend" style="display: block; max-height: 120px; overflow-y: auto;">${escapeListHtml(detail.summary)}</a><div style="margin-top: 12px;"></div>`
+    ? `<a href="${url}" target="_blank" rel="noreferrer" class="beta-link-blend" style="display: block; max-height: 120px; overflow-y: auto;">${escapeHtml(detail.summary)}</a><div style="margin-top: 12px;"></div>`
     : '';
   const countries = detail.countries.length
-    ? `<div class="font-stat">${detail.countries.map(country => escapeListHtml(country)).join('<span style="margin: auto 6px;">|</span>')}</div>`
+    ? `<div class="font-stat">${detail.countries.map(country => escapeHtml(country)).join('<span style="margin: auto 6px;">|</span>')}</div>`
     : '';
-  const genres = detail.genres.map(genre => `<span class="badge-meta beta-link-blend">${escapeListHtml(genre)}</span>`).join('');
+  const genres = detail.genres.map(genre => `<span class="badge-meta beta-link-blend">${escapeHtml(genre)}</span>`).join('');
   return `${ratingRow}<div class="hd-table">${posterCell}<div class="beta-td text-right" style="vertical-align: top; text-align: right;">
 <div class="rule-line" style="text-align: right; width: 95%; margin: auto; padding-bottom: 6px;"><div class="bhd-table" style="width: 100%;">
-<div class="beta-td text-left" style="width: 80%;"><h3 class="beta-fix-desc-h3" style="margin: 0; padding: 0; font-size: 16px;"><a href="${url}" target="_blank" rel="noreferrer" style="color: #ffffff; font-weight: bold !important;"><span class="beta-link-big">${escapeListHtml(detail.title)}</span></a></h3></div>${yearCell}
+<div class="beta-td text-left" style="width: 80%;"><h3 class="beta-fix-desc-h3" style="margin: 0; padding: 0; font-size: 16px;"><a href="${url}" target="_blank" rel="noreferrer" style="color: #ffffff; font-weight: bold !important;"><span class="beta-link-big">${escapeHtml(detail.title)}</span></a></h3></div>${yearCell}
 </div></div>
 <div style="margin-right: 0; margin-top: 6px; padding-top: 6px;"></div>
 <div style="font-size: 13px; color: #999999; text-align: left; width: 95%; margin: auto;">${summary}${countries}</div></div></div>
@@ -3537,7 +3540,9 @@ export {
   addDoubanTitlesToAntList,
   addDoubanTitlesToAntTop10,
   setListTmdb,
+  escapeHtml,
   // 以下纯函数导出供单测使用
+  fillPlaceholder,
   numberToChinese,
   matchSeasonSubject,
   getLargePoster,
