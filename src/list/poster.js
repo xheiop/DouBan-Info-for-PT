@@ -143,134 +143,96 @@ const getNativeListPoster = (link, row) => {
 const listPosterCache = new Map();
 // 同一个海报只拉一次：多条资源对应同一条豆瓣条目时共用一次请求
 const listPosterFetching = new Map();
-// 海报加载链。站点普遍不发 Referer（BHD 是 no-referrer、BTN 是 same-origin），
-// 豆瓣图床对无 Referer 的请求一律返回 418，页面里直连必失败；TMDB 图床不校验
-// Referer，是直连失败后的主力兜底。
-// 顺序：豆瓣大图 → 豆瓣原图 → TMDB → 原站海报；同时由脚本带上 Referer 拉豆瓣图，
-// 拉到就换成豆瓣的（数据源优先级 豆瓣 > TMDB > 原站）。全部来源都失败才收起海报格
+// 海报加载。站点普遍不发 Referer（BHD 是 no-referrer、BTN 是 same-origin），
+// 豆瓣图床对无 Referer 的请求一律返回 418，页面里直连常失败；TMDB 图床不校验 Referer。
+// 来源与优先级：豆瓣（直连大图、直连原图、脚本带 Referer 拉到的图） > TMDB > 原站海报。
+// 先只试直连，Referer 正常发出的站点一个额外请求都不打；直连都失败才启动兜底：
+// 原站海报立刻顶上，脚本拉豆瓣图与取 TMDB 海报并行，谁到了按优先级换上去。
+// 始终显示「还没失败的来源里优先级最高的那个」；没有可用来源、也没有在途请求时收起海报格
+const POSTER_RANK = { douban: 3, tmdb: 2, native: 1 };
 const loadListPoster = (img, urls, getTmdbPoster) => {
+  const [doubanLarge, doubanRaw, nativePoster] = urls;
+  const candidates = [];
+  const failed = new Set();
+  let current = '';
+  let inFlight = 0;
+  let fallbackStarted = false;
   const hide = () => {
     img.closest('.douban-list-poster-cell')?.style.setProperty('display', 'none');
   };
-  const [doubanLarge, doubanRaw, nativePoster] = urls;
-  let shown = '';
-  let kind = '';
-  let loaded = false;
-  let pending = false;
-  // 兜底来源的状态：脚本拉图进行中 / 拉到的 data 地址、TMDB 海报是否已取到
-  let scriptPending = false;
-  let scriptData = '';
-  let tmdbPending = false;
-  let fallbackStarted = false;
-  const show = (url, from) => {
-    if (!url || url === shown) {
-      return false;
-    }
-    kind = from;
-    shown = url;
-    loaded = false;
-    pending = true;
-    img.src = url;
-    return true;
-  };
-  img.addEventListener('load', () => {
-    loaded = true;
-    pending = false;
-  });
-  img.addEventListener('error', () => {
-    loaded = false;
-    pending = false;
-    advance();
-  });
-  // 直连链：豆瓣大图 → 豆瓣原图，两个都失败才启动兜底。
-  // Referer 正常发出的站点一次兜底请求都不会多打
-  const direct = [doubanLarge, doubanRaw].filter(Boolean);
-  let index = 0;
-  const advance = () => {
-    if (!fallbackStarted) {
-      // 同一个地址重复赋值不会触发新的 load/error，直接跳过找下一个来源
-      while (index < direct.length) {
-        const url = direct[index];
-        index += 1;
-        if (show(url, 'douban')) {
-          return;
-        }
-      }
-      fallbackStarted = true;
-      runFallback();
-      return;
-    }
-    // 兜底阶段出错（TMDB 或原站海报挂了）：脚本也拉不到图就没有海报了
-    if (!scriptPending && !scriptData) {
-      hide();
+  const addCandidate = (url, source) => {
+    if (url && !candidates.some(item => item.url === url)) {
+      candidates.push({ url, rank: POSTER_RANK[source], order: candidates.length });
     }
   };
-  // 兜底：原站海报先顶上，保证立刻有图；随后脚本拉到的豆瓣图、TMDB 海报
-  // 并行取，谁先出来按优先级换掉它（豆瓣 > TMDB > 原站）
-  const runFallback = () => {
-    const settle = () => {
-      if (scriptPending || tmdbPending || pending || loaded || scriptData) {
-        return;
-      }
-      hide();
-    };
-    if (nativePoster) {
-      show(nativePoster, 'native');
-    }
+  const bestCandidate = () => candidates
+    .filter(item => !failed.has(item.url))
+    .sort((a, b) => b.rank - a.rank || a.order - b.order)[0];
+  // 异步来源：在途时不收起海报格，到了就加入候选
+  const track = (promise, source) => {
+    inFlight += 1;
+    Promise.resolve()
+      .then(() => promise())
+      .catch(() => '')
+      .then((url) => {
+        inFlight -= 1;
+        addCandidate(url, source);
+        update();
+      });
+  };
+  const startFallback = () => {
+    fallbackStarted = true;
+    addCandidate(nativePoster, 'native');
     if (doubanLarge) {
-      const cached = listPosterCache.get(doubanLarge);
-      if (cached) {
-        scriptData = cached;
-        show(cached, 'script');
-      } else {
-        scriptPending = true;
+      track(() => {
+        // 同一张海报只拉一次：多条资源对应同一条豆瓣条目时共用一次请求
         let fetching = listPosterFetching.get(doubanLarge);
         if (!fetching) {
-          fetching = fetchDoubanPoster(doubanLarge);
+          fetching = fetchDoubanPoster(doubanLarge).then((dataUrl) => {
+            listPosterFetching.delete(doubanLarge);
+            // 拉到的图存进本页缓存，再次悬浮同一条目时直接用，不再请求
+            if (dataUrl) {
+              listPosterCache.set(doubanLarge, dataUrl);
+            }
+            return dataUrl;
+          });
           listPosterFetching.set(doubanLarge, fetching);
         }
-        fetching.then((dataUrl) => {
-          listPosterFetching.delete(doubanLarge);
-          // 拉到的图存进本页缓存，再次悬浮同一条目时直接用，不再请求
-          if (dataUrl) {
-            listPosterCache.set(doubanLarge, dataUrl);
-          }
-          scriptPending = false;
-          scriptData = dataUrl || '';
-          // 豆瓣优先：直连失败后，无论当前显示的是 TMDB 还是原站海报，都换成豆瓣的
-          if (scriptData && (kind !== 'douban' || !loaded)) {
-            show(scriptData, 'script');
-          }
-          settle();
-        });
-      }
+        return fetching;
+      }, 'douban');
     }
     if (typeof getTmdbPoster === 'function') {
-      tmdbPending = true;
-      Promise.resolve()
-        .then(() => getTmdbPoster())
-        .then((url) => {
-          tmdbPending = false;
-          // 脚本还没拉到时先用 TMDB 顶着，保证尽快出图；脚本拉到后会换成豆瓣海报
-          if (url && !scriptData && show(url, 'tmdb')) {
-            return;
-          }
-          settle();
-        })
-        .catch(() => {
-          tmdbPending = false;
-          settle();
-        });
+      track(getTmdbPoster, 'tmdb');
     }
-    settle();
   };
-  const cached = doubanLarge ? listPosterCache.get(doubanLarge) : '';
-  if (cached) {
-    scriptData = cached;
-    show(cached, 'script');
-  } else {
-    advance();
-  }
+  const update = () => {
+    const next = bestCandidate();
+    if (!next && !fallbackStarted) {
+      startFallback();
+      update();
+      return;
+    }
+    if (!next) {
+      if (!inFlight) {
+        hide();
+      }
+      return;
+    }
+    // 同一个地址重复赋值不会触发新的 load/error，只在换来源时赋值
+    if (next.url !== current) {
+      current = next.url;
+      img.src = next.url;
+    }
+  };
+  img.addEventListener('error', () => {
+    failed.add(current);
+    update();
+  });
+  // 本页已经由脚本拉到过的图排在最前，其次是两个直连地址
+  addCandidate(doubanLarge ? listPosterCache.get(doubanLarge) : '', 'douban');
+  addCandidate(doubanLarge, 'douban');
+  addCandidate(doubanRaw, 'douban');
+  update();
 };
 export {
   parseHoverPoster,
