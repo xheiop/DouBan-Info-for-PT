@@ -1,4 +1,4 @@
-import { CURRENT_SITE_INFO, CURRENT_SITE_NAME } from '../const';
+import { CURRENT_SITE_INFO } from '../const';
 import $ from 'jquery';
 
 // 详情页的 IMDb 编号。imdb 配置可以是一个选择器，也可以按页面类型给多个
@@ -10,28 +10,14 @@ const getImdbId = () => {
   const imdbLink = selector ? $(selector).attr('href') : '';
   return /tt\d+/.exec(imdbLink || '')?.[0] ?? '';
 };
+// 详情页的种子标题（剧集按它定位季）。titleDom 是标题元素的选择器；
+// 标题只在页面标题里的站点（如 HDT）配 documentTitleStrip，去掉其中站点名的那段
 const getTorrentTitle = () => {
-  let { titleDom } = CURRENT_SITE_INFO;
-  if (!titleDom) {
-    if (CURRENT_SITE_NAME === 'BHD') {
-      titleDom = $('.dotborder').find('td:contains(Name)').next('td');
-    } else if (CURRENT_SITE_NAME.match(/ACM|BLU/)) {
-      const keyMap = {
-        Name: 'Name',
-        名称: 'Name',
-        名稱: 'Name',
-      };
-      $('#vue+.panel table tr').each((index, element) => {
-        const key = $(element).find('td:first').text().replace(/\s/g, '');
-        if (keyMap[key]) {
-          titleDom = $(element).find('td:last');
-        }
-      });
-    } else if (CURRENT_SITE_NAME === 'HDT') {
-      return document.title.replace(/HD-Torrents\.org\s*-/ig, '').trim();
-    }
+  const { titleDom, documentTitleStrip } = CURRENT_SITE_INFO;
+  if (documentTitleStrip) {
+    return document.title.replace(new RegExp(documentTitleStrip, 'ig'), '').trim();
   }
-  return $(titleDom).text();
+  return titleDom ? $(titleDom).text() : '';
 };
 export {
   getImdbId,

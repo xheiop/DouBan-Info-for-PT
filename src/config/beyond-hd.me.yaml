@@ -8,6 +8,8 @@ matches:
   - '*://beyond-hd.me/torrents/*'
   - '*://beyond-hd.me/library/title/*'
 imdb: '.movie-details a[href*="imdb.com/title"]:nth-child(1)'
+# 种子标题在信息表 Name 一行的右侧单元格
+titleDom: '.dotborder td:contains(Name) + td'
 addTitleAfter: 'h1.bhd-title-h1 a.beta-link-blend'
 addTitleHtml: '<a class="douban-title-link douban-title-bhd" href="{link}" target="_blank" rel="noreferrer" title="{title}">{title}</a>'
 replaceOverview: '.movie-overview'

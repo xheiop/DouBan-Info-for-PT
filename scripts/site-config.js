@@ -29,6 +29,7 @@ const SCHEMA = {
     tvRequest: STRING,
   },
   titleDom: STRING,
+  documentTitleStrip: REGEX,
   poster: STRING,
   insertDomSelector: STRING,
   doubanContainerDom: STRING,
