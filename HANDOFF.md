@@ -29,6 +29,6 @@
 
 ## 待办
 
-1. 在 Tampermonkey 里装 `yarn build` 的产物，手测：PTP 详情页 / Top10、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常。
+1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 详情页 / Top10、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常。
 2. 拿到存档页后：做阶段 3 fixture，再做上面三项。
 3. 可选：TypeScript（先开 `checkJs`），等阶段 5 时再用类型收敛数据模型。

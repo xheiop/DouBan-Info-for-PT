@@ -52,8 +52,8 @@ bump({
     color: 'blue',
   }).start();
   try {
-    execa.sync('yarn', ['changelog']);
-    execa.sync('yarn', ['build']);
+    execa.sync('pnpm', ['changelog']);
+    execa.sync('pnpm', ['build']);
     spinner.text = '🔨 提交代码...';
     spinner.color = 'green';
     execa.sync('git', ['add', '.']);
