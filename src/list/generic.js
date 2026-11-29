@@ -2,6 +2,7 @@ import { CURRENT_SITE_INFO, DOUBAN_SUBJECT_URL } from '../const';
 import { parseReleaseTitle, formatListTitle } from '../release';
 import { LIST_SEARCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
+import { createBatchRunner, observeDomChanges } from '../core/batch';
 
 // 中文片名挂在原标题下方：块级元素、左对齐，字体样式逐个拷贝原标题的计算样式，
 // 保证大小、颜色、粗细与原标题一致
@@ -230,22 +231,21 @@ const addDoubanTitleToList = async (item) => {
     : DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
   insertListTitle(item.link, formatListTitle(merged, release, episodeCount), titleLink, doubanId, item.imdbId, release);
 };
+// 首屏与 DOM 变化后的补扫共用一个批处理：批次不重入，跑完再扫一轮。
+// 原先监听回调另起一条串行处理，与首屏的 worker 同时在跑，排队中还没打上标记的
+// 种子会被两边各处理一遍
+const processListTitles = createBatchRunner({
+  collect: collectListTitleLinks,
+  handle: addDoubanTitleToList,
+  concurrency: LIST_SEARCH_CONCURRENCY,
+});
 // 列表可能由脚本异步渲染（筛选、翻页、无限滚动），监听 DOM 变化补插新增的种子
 const observeListTitles = () => {
   if (document.documentElement.dataset.doubanListObserver) {
     return;
   }
   document.documentElement.dataset.doubanListObserver = '1';
-  let timer = null;
-  new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      const titles = collectListTitleLinks();
-      for (const item of titles) {
-        await addDoubanTitleToList(item);
-      }
-    }, 300);
-  }).observe(document.body, { childList: true, subtree: true });
+  observeDomChanges(processListTitles);
 };
 const addDoubanTitlesToList = async () => {
   // 列表页标记：原站自己的悬浮简介面板在本页停用，统一换成豆瓣简介面板
@@ -256,17 +256,7 @@ const addDoubanTitlesToList = async () => {
   // 先挂上 DOM 监听：列表可能整块异步渲染（Livewire 翻页、筛选后暂无结果），
   // 首屏扫不到种子也要能补上后面出现的行
   observeListTitles();
-  const titles = collectListTitleLinks();
-  if (!titles.length) {
-    return;
-  }
-  // 控制并发，避免一次打出几十个豆瓣请求
-  const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, titles.length) }, async () => {
-    while (titles.length) {
-      await addDoubanTitleToList(titles.shift());
-    }
-  });
-  await Promise.all(workers);
+  await processListTitles();
 };
 export {
   getListTitleImdbId,
