@@ -1,8 +1,12 @@
 import { DOUBAN_API_URL, DOUBAN_SEARCH_API, DOUBAN_SUGGEST_API, DOUBAN_SUBJECT_URL } from '../const';
 import { isChinese } from '../core/text';
 import { gmFetch } from '../core/http';
+import { createStore } from '../core/storage';
 import $ from 'jquery';
 
+// 详情页的豆瓣数据按 IMDb 编号缓存 30 天（读取与过期判断在 index.js 的 getCachedInfo）
+const DOUBAN_DETAIL_CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
+const doubanDetailCache = createStore('ids_v2', DOUBAN_DETAIL_CACHE_EXPIRE_TIME);
 const getDoubanId = async (imdbId) => {
   try {
     const url = DOUBAN_SEARCH_API.replace('{query}', imdbId);
@@ -91,13 +95,11 @@ const getDoubanInfo = async (doubanId, imdbId) => {
     });
     if (data) {
       const doubanInfo = await formatDoubanInfo(data);
-      const savedIds = GM_getValue('ids_v2') || {};
-      savedIds[imdbId] = {
+      doubanDetailCache.set(imdbId, {
         doubanId,
         updateTime: Date.now(),
         ...doubanInfo,
-      };
-      GM_setValue('ids_v2', savedIds);
+      });
       return doubanInfo;
     } else {
       console.log('豆瓣数据获取失败');
@@ -151,13 +153,11 @@ const getDoubanInfoByIMDB = async (imdbId) => {
     };
     // no need to save series info
     if (!attrs.episodes) {
-      const savedIds = GM_getValue('ids_v2') || {};
-      savedIds[imdbId] = {
+      doubanDetailCache.set(imdbId, {
         doubanId,
         updateTime: Date.now(),
         ...doubanInfo,
-      };
-      GM_setValue('ids_v2', savedIds);
+      });
     }
     return doubanInfo;
   } catch (error) {
@@ -275,6 +275,8 @@ const formatDoubanInfo = async (domString) => {
   };
 };
 export {
+  doubanDetailCache,
+  DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
   fetchDoubanApi,
   getLargePoster,
   formatAverage,

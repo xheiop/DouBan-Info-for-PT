@@ -1,6 +1,7 @@
 import { DOUBAN_SUBJECT_URL } from '../const';
 import { isChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
 import { createRequestGate } from '../core/http';
+import { createStore } from '../core/storage';
 import { fetchDoubanApi, getLargePoster } from '../douban/api';
 import { pickListSubject, isSameListSubject } from './match';
 import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '../tmdb';
@@ -103,18 +104,13 @@ const fetchDoubanListApi = async (path, allowRetry = true, detailGate = false) =
     return fetchDoubanListApi(path, false, detailGate);
   }
 };
-let listSearchCache = null;
-const getListSearchCache = () => {
-  if (!listSearchCache) {
-    listSearchCache = GM_getValue(LIST_SEARCH_CACHE_KEY) || {};
-  }
-  return listSearchCache;
-};
+// 检索结果（按查询词）、条目详情（detail:）、IMDb 反查（imdb:）、检索带回的海报（poster:）
+// 共用一个命名空间，逐条存储
+const listCache = createStore(LIST_SEARCH_CACHE_KEY, LIST_CACHE_EXPIRE_TIME);
 // 豆瓣 v2 检索接口按片名检索，一次返回中文片名、年份、原始片名和所有季的条目，
 // 按查询词缓存，翻页和重复资源不再打接口
 const searchDoubanSubjects = async (query) => {
-  const cache = getListSearchCache();
-  const cached = cache[query];
+  const cached = listCache.get(query);
   if (cached && Date.now() - cached.updateTime < LIST_CACHE_EXPIRE_TIME) {
     return cached.subjects;
   }
@@ -137,11 +133,10 @@ const searchDoubanSubjects = async (query) => {
     // 海报按条目编号缓存，详情接口没有 images 时（如剧集）用它兜底
     subjects.forEach((item) => {
       if (item.poster) {
-        cache[`poster:${item.id}`] = { poster: item.poster, raw: item.posterRaw, updateTime: Date.now() };
+        listCache.set(`poster:${item.id}`, { poster: item.poster, raw: item.posterRaw, updateTime: Date.now() });
       }
     });
-    cache[query] = { subjects, updateTime: Date.now() };
-    GM_setValue(LIST_SEARCH_CACHE_KEY, cache);
+    listCache.set(query, { subjects, updateTime: Date.now() });
     return subjects;
   } catch (error) {
     console.log(error);
@@ -154,9 +149,8 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
   if (!doubanId) {
     return null;
   }
-  const cache = getListSearchCache();
   const cacheKey = `detail:${doubanId}`;
-  const cached = cache[cacheKey];
+  const cached = listCache.get(cacheKey);
   // 合并放在缓存读取之后：缓存里存的是豆瓣原始数据，TMDB 有自己的 30 天缓存，
   // 每次读都合一次也不会有额外请求，还能避免「没带 IMDb 编号时合过的结果被缓存」
   // release 一并带下去：没有 IMDb 编号时（torrents.php 有少量影片不放 IMDb 链接），
@@ -174,7 +168,7 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
     }
     // 条目接口对剧集不返回 images，海报回落到检索结果里按条目缓存的地址
     const images = data.images || {};
-    const cachedPoster = cache[`poster:${doubanId}`] || {};
+    const cachedPoster = listCache.get(`poster:${doubanId}`) || {};
     const posterUrl = images.large || images.medium || images.small || cachedPoster.raw || cachedPoster.poster || '';
     const detail = {
       title: data.title || '',
@@ -191,8 +185,7 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
       votes: parseInt(data.ratings_count ?? data.rating?.numRaters, 10) || 0,
       episodesCount: parseInt(data.episodes_count, 10) || 0,
     };
-    cache[cacheKey] = { detail, updateTime: Date.now() };
-    GM_setValue(LIST_SEARCH_CACHE_KEY, cache);
+    listCache.set(cacheKey, { detail, updateTime: Date.now() });
     return applyTmdb(detail);
   } catch (error) {
     console.log(error);
@@ -202,9 +195,8 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
 // 按 IMDb 编号匹配豆瓣，与详情页一致：先取条目编号，再取条目详情拿中文片名。
 // 列表页种子行的 library 属性对应悬浮面板，面板里带 IMDb 链接，能拿到就用它精确匹配
 const getSubjectByImdb = async (imdbId) => {
-  const cache = getListSearchCache();
   const cacheKey = `imdb:${imdbId}`;
-  const cached = cache[cacheKey];
+  const cached = listCache.get(cacheKey);
   if (cached && Date.now() - cached.updateTime < LIST_CACHE_EXPIRE_TIME) {
     return cached.subject;
   }
@@ -225,8 +217,7 @@ const getSubjectByImdb = async (imdbId) => {
     }
     // 编号放展开之后：合并 TMDB 时可能带上详情里的字段，不能盖掉查到的编号
     const subject = { ...detail, id: doubanId };
-    cache[cacheKey] = { subject, updateTime: Date.now() };
-    GM_setValue(LIST_SEARCH_CACHE_KEY, cache);
+    listCache.set(cacheKey, { subject, updateTime: Date.now() });
     return subject;
   } catch (error) {
     console.log(error);

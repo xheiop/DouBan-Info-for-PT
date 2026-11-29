@@ -9,6 +9,7 @@
 // v3 的 api_key（URL 查询参数）。粘哪种都能用，按内容自动识别
 import { isChinese, normalizeTitle } from './core/text';
 import { createRequestGate, gmFetch } from './core/http';
+import { createStore } from './core/storage';
 
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p';
@@ -35,16 +36,12 @@ const hasTmdbApiKey = () => !!getTmdbApiKey();
 // 闸门与豆瓣共用同一个实现，但各开一条：互不占用对方的请求额度。
 // 详情页一次只有一部影片、2 个请求无所谓；列表页一页几十行，靠 100ms 间隔压住
 const waitTmdbRequestSlot = createRequestGate(TMDB_REQUEST_INTERVAL);
-const getTmdbCache = () => {
-  const cache = GM_getValue(TMDB_CACHE_KEY) || {};
-  return cache;
-};
+const tmdbCache = createStore(TMDB_CACHE_KEY, TMDB_CACHE_EXPIRE_TIME);
 // 本页内存里的负结果：同一部影片在一页里会被合并两遍（列表条目的检索合并、
 // 条目详情的兜底合并），第二遍的键与第一遍完全一致。负结果按设计不进 30 天
 // 缓存（TMDB 的库每天都在长，30 天后值得再试），但本页再问一遍答案不会变，
 // 白打一次接口。记在这里，刷新页面后清空，30 天后的重试不受影响
 const tmdbMissKeys = new Set();
-const setTmdbCache = (cache) => GM_setValue(TMDB_CACHE_KEY, cache);
 // 豆瓣没有中文简介时保留站点原简介，与 replaceNativeInfo 里的判断保持一致
 const hasChineseSummary = (data) => !!data?.summary &&
   data.summary !== '暂无相关剧情介绍' &&
@@ -176,9 +173,8 @@ const getTmdbInfo = async (imdbId) => {
   if (!hasTmdbApiKey() || !imdbId) {
     return null;
   }
-  const cache = getTmdbCache();
   const cacheKey = `imdb:${imdbId}`;
-  const cached = cache[cacheKey];
+  const cached = tmdbCache.get(cacheKey);
   if (cached && Date.now() - cached.updateTime < TMDB_CACHE_EXPIRE_TIME) {
     return cached.info;
   }
@@ -198,8 +194,7 @@ const getTmdbInfo = async (imdbId) => {
     tmdbMissKeys.add(cacheKey);
     return null;
   }
-  cache[cacheKey] = { info, updateTime: Date.now() };
-  setTmdbCache(cache);
+  tmdbCache.set(cacheKey, { info, updateTime: Date.now() });
   return info;
 };
 // 从检索结果里挑条目：片名是拉丁文字时要求与结果完全相等（包含关系太松，
@@ -254,9 +249,8 @@ const getTmdbInfoByTitle = async (title, year, mediaType) => {
   if (!hasTmdbApiKey() || !title) {
     return null;
   }
-  const cache = getTmdbCache();
   const cacheKey = `title:${normalizeTitle(title)}|${year || ''}|${mediaType || ''}`;
-  const cached = cache[cacheKey];
+  const cached = tmdbCache.get(cacheKey);
   if (cached && Date.now() - cached.updateTime < TMDB_CACHE_EXPIRE_TIME) {
     return cached.info;
   }
@@ -273,8 +267,7 @@ const getTmdbInfoByTitle = async (title, year, mediaType) => {
     tmdbMissKeys.add(cacheKey);
     return null;
   }
-  cache[cacheKey] = { info, updateTime: Date.now() };
-  setTmdbCache(cache);
+  tmdbCache.set(cacheKey, { info, updateTime: Date.now() });
   return info;
 };
 // 整季资源的「全N集」需要该季的总集数。豆瓣没有条目（列表页整份数据用 TMDB）时，
@@ -283,16 +276,14 @@ const getTmdbSeasonEpisodeCount = async (tmdbId, season) => {
   if (!hasTmdbApiKey() || !tmdbId || !season) {
     return 0;
   }
-  const cache = getTmdbCache();
   const cacheKey = `season:${tmdbId}:${season}`;
-  const cached = cache[cacheKey];
+  const cached = tmdbCache.get(cacheKey);
   if (cached && Date.now() - cached.updateTime < TMDB_CACHE_EXPIRE_TIME) {
     return cached.count || 0;
   }
   const data = await fetchTmdbApi(`/tv/${encodeURIComponent(tmdbId)}/season/${encodeURIComponent(season)}?language=zh-CN`);
   const count = Array.isArray(data?.episodes) ? data.episodes.length : 0;
-  cache[cacheKey] = { count, updateTime: Date.now() };
-  setTmdbCache(cache);
+  tmdbCache.set(cacheKey, { count, updateTime: Date.now() });
   return count;
 };
 // 列表页海报兜底：豆瓣海报在页面里直连失败（站点不发 Referer，豆瓣图床返回 418）

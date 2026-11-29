@@ -4,6 +4,7 @@ import {
 import { isChinese } from './core/text';
 import {
   getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
+  doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
 } from './douban/api';
 import { getImdbId } from './detail/page';
 import { getTvSeasonData } from './detail/season';
@@ -19,15 +20,13 @@ import { mergeTmdbInfo, registerTmdbMenu } from './tmdb';
 import { replacePtpTrailer } from './sites/ptp/trailer';
 import './style.css';
 
-const CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
-
 // 读取本地缓存的豆瓣数据，过期视为未命中。
 // 旧版本在豆瓣 API 没有中文别名时会把英文片名存进缓存，这类缓存同样视为未命中重新获取
 const getCachedInfo = (imdbId) => {
-  const cached = (GM_getValue('ids_v2') || {})[imdbId];
+  const cached = doubanDetailCache.get(imdbId);
   if (
     cached && isChinese(cached.chineseTitle) &&
-    !(cached.updateTime && Date.now() - cached.updateTime >= CACHE_EXPIRE_TIME)
+    !(cached.updateTime && Date.now() - cached.updateTime >= DOUBAN_DETAIL_CACHE_EXPIRE_TIME)
   ) {
     return cached;
   }
