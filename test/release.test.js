@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { numberToChinese, stripSeasonSuffix } from '../src/core/text';
-import { parseReleaseTitle, formatListTitle } from '../src/release';
+import { parseReleaseTitle, parseSeasonNumber, formatListTitle } from '../src/release';
 import { isSpecialSubject } from '../src/list/match';
 
 describe('numberToChinese', () => {
@@ -141,5 +141,20 @@ describe('formatListTitle', () => {
 
   it('没有年份', () => {
     expect(formatListTitle({ title: '寄生虫' }, {})).toBe('寄生虫');
+  });
+});
+
+describe('parseSeasonNumber', () => {
+  it.each([
+    ['Ghosts 2021 S03E01 1080p WEB-DL', 3],
+    ['The Boys 2019 S04 2160p AMZN WEB-DL', 4],
+    ['Fargo Season 5 1080p', 5],
+    ['Rick.and.Morty.S07E01.1080p', 7],
+    ['Lost S02 1080p BluRay DTS 5.1', 2],
+    ['S01', 1],
+    ['Titanic 1997 1080p BluRay', 0],
+    ['', 0],
+  ])('%s → %s', (title, season) => {
+    expect(parseSeasonNumber(title)).toBe(season);
   });
 });

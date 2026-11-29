@@ -3,6 +3,7 @@ import { numberToChinese } from '../core/text';
 import { gmFetch } from '../core/http';
 import { fetchDoubanApi, getDoubanInfo, getDoubanInfoBySubject } from '../douban/api';
 import { getTorrentTitle } from './page';
+import { parseSeasonNumber } from '../release';
 
 const matchSeasonSubject = (subjects, chineseTitle, seasonNumber, strict = true) => {
   const cnSeason = numberToChinese(seasonNumber);
@@ -30,14 +31,15 @@ const getTvSeasonData = async (data) => {
   const torrentTitle = getTorrentTitle();
   const { episodes = '', chineseTitle } = data;
   if (episodes) {
-    const seasonNumber = torrentTitle.match(/S(?!eason)\s*?0?(\d+)\.?(EP?\d+)?/i)?.[1] ?? 1;
-    if (parseInt(seasonNumber) === 1) {
+    // 与列表页同一套季集解析：S03E01、Season 5 都认，片名后面跟的年份不会被当成季数
+    const seasonNumber = parseSeasonNumber(torrentTitle) || 1;
+    if (seasonNumber === 1) {
       return data;
     } else {
       const query = `${chineseTitle} 第${seasonNumber}季`;
       let subjects = [];
       try {
-        const searchData = await fetchDoubanApi(`/search?q=${query}`);
+        const searchData = await fetchDoubanApi(`/search?q=${encodeURIComponent(query)}`);
         if (searchData.count > 0) {
           subjects = searchData.subjects;
         }
@@ -60,11 +62,9 @@ const getTvSeasonData = async (data) => {
       if (!subject) {
         subject = matchSeasonSubject(subjects, chineseTitle, seasonNumber, false);
       }
+      // 匹配不到对应季时沿用第一季的数据：检索结果的第一条可能是别的剧，不能拿来凑数
       if (subject) {
         return { id: subject.id };
-      }
-      if (subjects.length > 0) {
-        return { id: subjects[0].id };
       }
     }
   }

@@ -22,25 +22,39 @@ const RELEASE_SEASON_PATTERN = /S(\d{1,3})(?:[-\s]?E(\d{1,4})(?:[-\s]?E\d{1,3})*
 // 「Masters of the Universe 2026 BluRay 1080p ...」→ { name: 'Masters of the Universe', year: '2026' }
 // 「CIA 2026 S02E04 Black Tie Optional 1080p ...」→ { name: 'CIA', year: '2026', season: 2, episode: 4 }
 // 「Paranoia Agent S01 1080i BluRay ...」→ { name: 'Paranoia Agent', season: 1 }
-const parseReleaseTitle = (rawTitle) => {
+// 发行名预处理：剥掉不可见字符，点号、下划线分隔统一成空格
+const normalizeReleaseText = (rawTitle) => String(rawTitle || '')
+  // LRM、RLM 与各种嵌入/隔断符不可见但占位，年份、片名匹配都会受影响，先剥掉
+  .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
   // H.264、x.265 这类加点分隔的编码名先拼回整体，否则会被当成普通分隔符拆开
-  const text = String(rawTitle || '')
-    // LRM、RLM 与各种嵌入/隔断符不可见但占位，年份、片名匹配都会受影响，先剥掉
-    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-    .replace(/\b([hx])[._]?(26[45])\b/gi, '$1$2')
-    .replace(/[._]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  .replace(/\b([hx])[._]?(26[45])\b/gi, '$1$2')
+  .replace(/[._]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+// 季集标记：返回季数、集数与标记在文本里的位置，没有标记时季数为 0
+const matchSeasonEpisode = (text) => {
+  const matched = text.match(RELEASE_SEASON_PATTERN);
+  if (!matched) {
+    return { season: 0, episode: 0, index: -1 };
+  }
+  return {
+    season: parseInt(matched[1] || matched[3], 10),
+    episode: parseInt(matched[2] || matched[4] || '0', 10),
+    index: matched.index,
+  };
+};
+// 只取季数（详情页按种子标题定位剧集的季），没有季集标记时返回 0
+const parseSeasonNumber = (rawTitle) => matchSeasonEpisode(normalizeReleaseText(rawTitle)).season;
+const parseReleaseTitle = (rawTitle) => {
+  const text = normalizeReleaseText(rawTitle);
   if (!text) {
     return null;
   }
   const tokens = text.split(' ');
   // 标记在句中的字符位置换算成词元下标，两个截止位置才能互相比较
   const toTokenIndex = (charIndex) => text.slice(0, charIndex).split(' ').length - 1;
-  const seasonMatched = text.match(RELEASE_SEASON_PATTERN);
-  const season = seasonMatched ? parseInt(seasonMatched[1] || seasonMatched[3], 10) : 0;
-  const episode = seasonMatched ? parseInt(seasonMatched[2] || seasonMatched[4] || '0', 10) : 0;
-  const seasonIndex = seasonMatched ? toTokenIndex(seasonMatched.index) : -1;
+  const { season, episode, index: seasonCharIndex } = matchSeasonEpisode(text);
+  const seasonIndex = seasonCharIndex >= 0 ? toTokenIndex(seasonCharIndex) : -1;
   const techMatched = text.match(RELEASE_TECH_PATTERN);
   const techIndex = techMatched ? toTokenIndex(techMatched.index) : tokens.length;
   // 剧集片名截止到季集标记，电影片名截止到第一个技术关键词
@@ -100,6 +114,7 @@ const formatListTitle = (subject, release, episodeCount = 0, bracketYear = false
   return `${baseTitle} ${seasonText}${yearText}`;
 };
 export {
+  parseSeasonNumber,
   parseReleaseTitle,
   formatListTitle,
 };
