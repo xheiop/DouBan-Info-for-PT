@@ -85,7 +85,6 @@ export default defineConfig({
           '*://aither.cc/torrents/*',
           '*://shadowthein.net/browse.php*',
           '*://shadowthein.net/details.php?id=*',
-          '*://tgx.rs/torrent/*',
         ],
         downloadURL:
           'https://github.com/techmovie/DouBan-Info-for-PT/raw/main/dist/douban-info-for-pt.user.js',
