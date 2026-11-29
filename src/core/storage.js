@@ -2,6 +2,8 @@
 // 旧版把整个命名空间存成一个大对象，每写一条都要把整个对象序列化一遍，越用越慢；
 // 列表页还把对象整份读进内存、写回时整份覆盖，两个标签页同时开列表页，
 // 后写的会把先写的新条目全部抹掉。逐条存储后这三个问题都没有了
+import { logError } from './log';
+
 const SEPARATOR = '/';
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -54,7 +56,7 @@ const createStore = (namespace, ttl) => {
       pruneIfDue(Date.now());
     } catch (error) {
       // 迁移、清理失败不影响读写，下次页面加载再试
-      console.log(error);
+      logError(error);
     }
   };
   return {

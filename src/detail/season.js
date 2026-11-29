@@ -4,6 +4,7 @@ import { gmFetch } from '../core/http';
 import { fetchDoubanApi, fetchDoubanInfoFromPage, fetchDoubanInfoById } from '../douban/api';
 import { getTorrentTitle } from './page';
 import { parseSeasonNumber } from '../release-name';
+import { logError } from '../core/log';
 
 const matchSeasonSubject = (subjects, chineseTitle, seasonNumber, strict = true) => {
   const cnSeason = numberToChinese(seasonNumber);
@@ -44,7 +45,7 @@ const getTvSeasonData = async (data) => {
           subjects = searchData.subjects;
         }
       } catch (error) {
-        console.log(error);
+        logError(error);
       }
       let subject = matchSeasonSubject(subjects, chineseTitle, seasonNumber);
       if (!subject) {
@@ -56,7 +57,7 @@ const getTvSeasonData = async (data) => {
             subject = matchSeasonSubject(suggestData, chineseTitle, seasonNumber);
           }
         } catch (error) {
-          console.log(error);
+          logError(error);
         }
       }
       if (!subject) {

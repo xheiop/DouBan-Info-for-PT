@@ -2,6 +2,7 @@ import { CURRENT_SITE_INFO } from '../const';
 import { escapeHtml } from '../core/text';
 import { gmFetch } from '../core/http';
 import $ from 'jquery';
+import { logError } from '../core/log';
 
 // 豆瓣卡片：取豆瓣的 output_card 页面，样式与结构嵌进站点页面，补上简介与海报。
 // 先请求、解析成功再插入容器：页面结构不对（如触发了豆瓣安全验证）时不在站点上留下空框
@@ -13,7 +14,7 @@ const renderDoubanCard = async (doubanInfo, doubanLink) => {
       responseType: 'text',
     });
   } catch (error) {
-    console.log(error);
+    logError(error);
     return;
   }
   htmlData = String(htmlData || '')
@@ -25,7 +26,7 @@ const renderDoubanCard = async (doubanInfo, doubanLink) => {
   const headDom = htmlData.match(/<head>([\s\S]+)<\/head>/)?.[1];
   const bodyDom = htmlData.match(/<body>([\s\S]+)<\/body>/)?.[1];
   if (!headDom || !bodyDom) {
-    console.log('豆瓣卡片页面解析失败，可能触发了豆瓣安全验证');
+    logError('豆瓣卡片页面解析失败，可能触发了豆瓣安全验证');
     return;
   }
   const div = document.createElement('div');

@@ -3,6 +3,7 @@ import { containsChinese, stripSeasonSuffix } from '../core/text';
 import { gmFetch } from '../core/http';
 import { createStore } from '../core/storage';
 import $ from 'jquery';
+import { logError } from '../core/log';
 
 // 详情页的豆瓣数据按 IMDb 编号缓存 30 天（读取与过期判断在 index.js 的 getCachedInfo）
 const DOUBAN_DETAIL_CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
@@ -15,7 +16,7 @@ const findDoubanIdBySuggest = async (imdbId) => {
     });
     return (Array.isArray(results) && results[0]?.id) || '';
   } catch (error) {
-    console.log(error);
+    logError(error);
     return '';
   }
 };
@@ -29,7 +30,7 @@ const findDoubanIdByWebSearch = async (imdbId) => {
     const href = doc.querySelector('.result-list .result h3 a')?.href || '';
     return decodeURIComponent(href).match(/subject\/(\d+)/)?.[1] || '';
   } catch (error) {
-    console.log(error);
+    logError(error);
     return '';
   }
 };
@@ -70,10 +71,10 @@ const fetchDoubanInfoFromPage = async (doubanId, imdbId = '') => {
       }
       return doubanInfo;
     } else {
-      console.log('豆瓣数据获取失败');
+      logError('豆瓣数据获取失败');
     }
   } catch (error) {
-    console.log(error);
+    logError(error);
   }
 };
 // 从条目接口取中文名，去掉季数后缀（如「瑞克和莫蒂 第一季」），
@@ -83,7 +84,7 @@ const fetchChineseTitleById = async (doubanId) => {
     const { title = '' } = await fetchDoubanApi(`/subject/${doubanId}`);
     return containsChinese(title) ? stripSeasonSuffix(title) : '';
   } catch (error) {
-    console.log(error);
+    logError(error);
     return '';
   }
 };
@@ -130,7 +131,7 @@ const fetchDoubanInfoByImdb = async (imdbId) => {
     }
     return doubanInfo;
   } catch (error) {
-    console.log(error);
+    logError(error);
   }
 };
 // 按豆瓣 ID 通过 API 获取详情，用于剧集的其他季（没有对应的 IMDB 条目）。
@@ -161,7 +162,7 @@ const fetchDoubanInfoById = async (doubanId) => {
       id: doubanData.id,
     };
   } catch (error) {
-    console.log(error);
+    logError(error);
   }
 };
 // 豆瓣 API 未命中时的备用方案：先通过豆瓣搜索拿到条目编号，再解析条目页面获取详情

@@ -10,6 +10,7 @@ import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
 import { getSiteAdapter } from './sites';
 import { mergeTmdbInfo, registerTmdbMenu } from './tmdb';
 import './style.css';
+import { logError } from './core/log';
 
 // 读取本地缓存的豆瓣数据，过期视为未命中。
 // 旧版本在豆瓣 API 没有中文别名时会把英文片名存进缓存，这类缓存同样视为未命中重新获取
@@ -130,7 +131,7 @@ const isListPage = () => {
     const titleLink = info.titleSource === 'tmdb' && info.tmdbUrl ? info.tmdbUrl : link;
     await adapter.renderDetail(info, { imdbId, link, titleLink });
   } catch (error) {
-    console.log(error);
+    logError(error);
     // 没有影片条目时，站点专属的、不依赖豆瓣数据的优化照常做（如 PTP 的种子组名、预告片入口）
     adapter.onDetailMissing();
     // 没有影片条目时补上暗色的豆瓣入口按钮，保持外链栏完整

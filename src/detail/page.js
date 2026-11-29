@@ -1,27 +1,14 @@
 import { CURRENT_SITE_INFO, CURRENT_SITE_NAME } from '../const';
 import $ from 'jquery';
 
+// 详情页的 IMDb 编号。imdb 配置可以是一个选择器，也可以按页面类型给多个
+// （如 PTP 的种子页与求种页），取第一个在页面上找得到的
 const getImdbId = () => {
-  let imdbLink = '';
   const imdbConfig = CURRENT_SITE_INFO.imdb;
-  if (typeof imdbConfig === 'object') {
-    try {
-      Object.keys(imdbConfig).forEach(key => {
-        if ($(`${imdbConfig[key]}`)[0]) {
-          imdbLink = $(imdbConfig[key]).attr('href');
-          throw new Error('end loop');
-        }
-      });
-    } catch (error) {
-      if (error.message !== 'end loop') {
-        console.log(error);
-      }
-    }
-  } else {
-    imdbLink = $(imdbConfig).attr('href');
-  }
-  console.log(imdbLink);
-  return /tt\d+/.exec(imdbLink)?.[0] ?? '';
+  const selectors = typeof imdbConfig === 'object' ? Object.values(imdbConfig) : [imdbConfig];
+  const selector = selectors.find(item => $(item)[0]);
+  const imdbLink = selector ? $(selector).attr('href') : '';
+  return /tt\d+/.exec(imdbLink || '')?.[0] ?? '';
 };
 const getTorrentTitle = () => {
   let { titleDom } = CURRENT_SITE_INFO;
@@ -35,13 +22,13 @@ const getTorrentTitle = () => {
         名稱: 'Name',
       };
       $('#vue+.panel table tr').each((index, element) => {
-        const key = $(element).find('td:first').text().replace(/\s|\n/g, '');
+        const key = $(element).find('td:first').text().replace(/\s/g, '');
         if (keyMap[key]) {
           titleDom = $(element).find('td:last');
         }
       });
     } else if (CURRENT_SITE_NAME === 'HDT') {
-      return document.title.replace(/HD-Torrents.org\s*-/ig, '').trim();
+      return document.title.replace(/HD-Torrents\.org\s*-/ig, '').trim();
     }
   }
   return $(titleDom).text();

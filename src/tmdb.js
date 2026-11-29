@@ -10,6 +10,7 @@
 import { containsChinese, hasChineseText, normalizeTitle } from './core/text';
 import { createRequestGate, gmFetch } from './core/http';
 import { createStore } from './core/storage';
+import { logError } from './core/log';
 
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_URL = 'https://image.tmdb.org/t/p';
@@ -28,11 +29,11 @@ const TMDB_RETRY_DELAY = 1500;
 const TMDB_ZH_REGIONS = ['CN', 'HK', 'TW'];
 
 const getTmdbApiKey = () => String(GM_getValue(TMDB_API_KEY_STORAGE) || '').trim();
+// v4 的 Read Access Token 是 JWT，base64 的头部固定以 eyJ 开头；
+// v3 的 api_key 是 32 位十六进制，不会以 eyJ 开头，靠这个区分
 const isV4Token = (key) => /^eyJ/i.test(String(key || '').trim());
 const setTmdbApiKey = (key) => GM_setValue(TMDB_API_KEY_STORAGE, String(key || '').trim());
 const hasTmdbApiKey = () => !!getTmdbApiKey();
-// v4 的 Read Access Token 是 JWT，base64 的头部固定以 eyJ 开头；
-// v3 的 api_key 是 32 位十六进制，不会以 eyJ 开头，靠这个区分
 // 闸门与豆瓣共用同一个实现，但各开一条：互不占用对方的请求额度。
 // 详情页一次只有一部影片、2 个请求无所谓；列表页一页几十行，靠 100ms 间隔压住
 const waitTmdbRequestSlot = createRequestGate(TMDB_REQUEST_INTERVAL);
@@ -78,7 +79,7 @@ const fetchTmdbApi = async (path, allowRetry = true) => {
     }
     return data;
   } catch (error) {
-    console.log('TMDB', error);
+    logError('TMDB', error);
     if (!allowRetry || !isRetryableTmdbError(error)) {
       return null;
     }

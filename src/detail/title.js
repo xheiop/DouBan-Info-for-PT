@@ -1,7 +1,5 @@
 import $ from 'jquery';
 
-// 就地替换：保留站点原片名/原简介，把豆瓣中文片名挂到原片名右侧，中文简介替换原简介，
-// 并在站点评分和外链按钮处加入豆瓣入口。返回是否命中，未命中时由调用方回退到豆瓣卡片
 // 片名末尾的年份，如 「Titanic (1997)」→ 1997
 const matchTrailingYear = (text = '') => String(text).match(/\(\s*((?:19|20)\d{2})\s*\)\s*$/);
 // 片名拆成「比较键 + 末尾年份」：比较键忽略大小写、标点与空格。
@@ -27,12 +25,13 @@ const isSameTitle = (left, right) => {
   }
   return !a.year || !b.year || a.year === b.year;
 };
-// 站点原片名带了年份而豆瓣片名没有时，把年份补到保留的豆瓣片名链接后面
-const appendYearToTitleLink = (link, year) => {
-  if (!link || !year || matchTrailingYear(link.textContent)) {
+// 站点原片名带了年份而豆瓣片名没有时，把年份补到保留的豆瓣片名链接后面。
+// yearMatch 是 matchTrailingYear 的结果
+const appendYearToTitleLink = (link, yearMatch) => {
+  if (!link || !yearMatch || matchTrailingYear(link.textContent)) {
     return;
   }
-  link.appendChild(document.createTextNode(` (${year[1]})`));
+  link.appendChild(document.createTextNode(` (${yearMatch[1]})`));
 };
 // 豆瓣/TMDB 片名与站点原片名相同时只保留一个：站点原片名删掉，保留豆瓣/TMDB 那个。
 // 返回处理后的片名 HTML 与是否判定为重复，未命中时原样返回，不影响正常站点

@@ -3,6 +3,7 @@ import { mergeListSubject, getSubjectDetail } from './data';
 import { getTmdbPoster } from '../tmdb';
 import { getListPageConfig, isCardListPopup } from './config';
 import { parseHoverPoster, getNativeListPoster, loadListPoster } from './poster';
+import { logError } from '../core/log';
 
 // 悬浮在豆瓣片名上时弹出豆瓣简介。面板复刻原站的悬浮简介面板：同样的容器类名、
 // 内联样式与内部结构（评分徽章、海报、片名年份、简介、类型），只把内容换成豆瓣的，
@@ -146,7 +147,7 @@ const renderListPopup = (link, detail, doubanUrl, imdbId = '') => {
         // mediaType 传豆瓣条目的 subtype（'tv'/'movie'），TMDB 检索接口按它选 /search/tv 或 /search/movie
         return (await getTmdbPoster(imdbId, popupDetail.originalTitle, popupDetail.year, popupDetail.subtype)) || '';
       } catch (error) {
-        console.log(error);
+        logError(error);
         return '';
       }
     };

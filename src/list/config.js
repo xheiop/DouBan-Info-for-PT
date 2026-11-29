@@ -1,7 +1,5 @@
 import { CURRENT_SITE_INFO } from '../const';
 
-// 没有原站悬浮简介面板可复刻的站点（Blutopia，以及 BTN、FL、HDS、HDT、iTS），
-// 面板按一套自包含的暗色卡片另做，不依赖站点自身的样式类
 // 站点可能同时有两套列表页：影片浏览页（listPage）与 Top 10 榜单（top10），
 // 结构与配置都不一样（如 ANT 的 torrents.php 与 top10.php）。按当前路径取对应
 // 那一套，悬浮面板的取海报、定位、主题、宽度都靠它拿到正确的选择器

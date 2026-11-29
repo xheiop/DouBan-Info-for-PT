@@ -5,6 +5,7 @@ import { createStore } from '../core/storage';
 import { fetchDoubanApi, getLargePoster } from '../douban/api';
 import { pickListSubject, isSameListSubject } from './match';
 import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '../tmdb';
+import { logError } from '../core/log';
 
 // ---------- 列表页（如 BHD /torrents）：给每个种子标题下方补豆瓣中文片名 ----------
 const LIST_SEARCH_CACHE_KEY = 'douban_list_v1';
@@ -36,7 +37,7 @@ const mergeListTmdb = async (data, imdbId, release = null) => {
   try {
     return (await mergeTmdbInfo(data, imdbId, release)) || data;
   } catch (error) {
-    console.log(error);
+    logError(error);
     return data;
   }
 };
@@ -139,7 +140,7 @@ const searchDoubanSubjects = async (query) => {
     listCache.set(query, { subjects, updateTime: Date.now() });
     return subjects;
   } catch (error) {
-    console.log(error);
+    logError(error);
     return [];
   }
 };
@@ -188,7 +189,7 @@ const getSubjectDetail = async (doubanId, imdbId = '', detailGate = false, relea
     listCache.set(cacheKey, { detail, updateTime: Date.now() });
     return applyTmdb(detail);
   } catch (error) {
-    console.log(error);
+    logError(error);
     return null;
   }
 };
@@ -220,7 +221,7 @@ const getSubjectByImdb = async (imdbId) => {
     listCache.set(cacheKey, { subject, updateTime: Date.now() });
     return subject;
   } catch (error) {
-    console.log(error);
+    logError(error);
     return null;
   }
 };
@@ -285,7 +286,7 @@ const getTmdbSeasonCount = async (merged, season) => {
   try {
     return (await getTmdbSeasonEpisodeCount(merged.tmdbId, season)) || 0;
   } catch (error) {
-    console.log(error);
+    logError(error);
     return 0;
   }
 };
@@ -300,21 +301,13 @@ const getSubjectEpisodeCount = async (doubanId) => {
 // 同一部作品的多个版本共用一次检索结果：BTN 这类站同一集常有十几种压制版本，
 // 逐个查豆瓣又慢又费配额，而它们的片名、季数、集数完全一样，只是发行名后缀不同。
 // 键里带上季集——单集与整季的展示格式不同，集数还要拿去校验匹配是否可靠，不能混。
-// 缓存按文档隔离，换页面、换站点自动失效（脚本只处理当前页面，跨页面不共享）
-const listResolveCaches = new WeakMap();
+// 缓存只在本页内存里，刷新页面即清空
+const listResolveCache = new Map();
 // 片名归一化要保住中日韩文字：normalizeTitle 会把非拉丁字符全抹掉，
 // 中文片名会塌成空串而互相撞键
 const listResolveKeyTitle = (name) => String(name || '')
   .toLowerCase()
   .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, '');
-const getListResolveCache = () => {
-  let cache = listResolveCaches.get(document);
-  if (!cache) {
-    cache = new Map();
-    listResolveCaches.set(document, cache);
-  }
-  return cache;
-};
 // 检索 + TMDB 合并 + 该季总集数一次算完，同键的后续版本直接拿现成结果。
 // 匹配不可靠（没有中文片名、单集集数远超该季总集数）时返回 null，同样入缓存，
 // 免得同一集的每个版本都把失败的检索再走一遍
@@ -329,9 +322,8 @@ const resolveListEntry = async (release, imdbId) => {
     release.season || 0,
     release.episode || 0,
   ].join('|');
-  const cache = getListResolveCache();
-  if (cache.has(key)) {
-    return cache.get(key);
+  if (listResolveCache.has(key)) {
+    return listResolveCache.get(key);
   }
   // 存 Promise 而不是结果：同一集的多个版本由并发的工作协程同时处理，
   // 先到的那个发起请求，后来的直接挂在同一个 Promise 上等，不会重复打接口
@@ -355,7 +347,7 @@ const resolveListEntry = async (release, imdbId) => {
     }
     return { merged, episodeCount };
   })();
-  cache.set(key, pending);
+  listResolveCache.set(key, pending);
   return pending;
 };
 // 评分二选一：豆瓣优先，豆瓣没有评分（含豆瓣没有条目）时用 TMDB 的，两个都没有就不加。

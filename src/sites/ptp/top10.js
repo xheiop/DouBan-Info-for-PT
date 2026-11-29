@@ -4,6 +4,7 @@ import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRat
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
 import { PTP_TOP10_DOUBAN_ICON, PTP_TMDB_ICON } from './icons';
 import { copyTextStyle, findImdbIdIn } from '../../list/dom';
+import { logError } from '../../core/log';
 // 每部影片的中文信息按组编号存放：四种视图与悬浮窗都按 torrents.php?id= 对应同一部片
 const ptpTop10Infos = new Map();
 // 标题链接与悬浮窗片名链接都是 torrents.php?id={GroupId}
@@ -329,7 +330,7 @@ const addToPtpTop10Movie = async (movie) => {
         return data;
       } catch (error) {
         // 一部影片的意外不能把整批 Worker 带崩：其余影片继续处理
-        console.log(error);
+        logError(error);
         return null;
       }
     })();

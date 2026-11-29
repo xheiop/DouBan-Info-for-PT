@@ -6,6 +6,7 @@ import { bindListPopupWithDetail } from '../../list/popup';
 import { copyTextStyle, findImdbIdIn } from '../../list/dom';
 import { pickAntYear } from './list';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
+import { logError } from '../../core/log';
 
 // ---- Top 10 / Top 100 / Top 250（top10.php）-------------------------------
 // 一部影片一格 td.top10main，格内是海报、原片名 [年份]、标签与评分栏。
@@ -185,7 +186,7 @@ const addToAntTop10Movie = async (movie) => {
         return data;
       } catch (error) {
         // 一部影片的意外不能把整批 Worker 带崩：其余影片继续处理
-        console.log(error);
+        logError(error);
         return null;
       }
     })();
