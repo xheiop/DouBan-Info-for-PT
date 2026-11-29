@@ -231,6 +231,10 @@ const loadListPoster = (img, urls, getTmdbPoster) => {
         }
         fetching.then((dataUrl) => {
           listPosterFetching.delete(doubanLarge);
+          // 拉到的图存进本页缓存，再次悬浮同一条目时直接用，不再请求
+          if (dataUrl) {
+            listPosterCache.set(doubanLarge, dataUrl);
+          }
           scriptPending = false;
           scriptData = dataUrl || '';
           // 豆瓣优先：直连失败后，无论当前显示的是 TMDB 还是原站海报，都换成豆瓣的

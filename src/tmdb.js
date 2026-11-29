@@ -49,6 +49,15 @@ const hasChineseSummary = (data) => !!data?.summary &&
 // TMDB 出错时返回 HTTP 200 + {status_code, status_message}（如 7 无效 key、25 超限），
 // 正常响应没有 status_code 字段，靠它区分
 const isTmdbError = (data) => !data || typeof data !== 'object' || 'status_code' in data;
+// 只有网络抖动、限流（HTTP 429 或 status_code 25）和服务端错误值得退避重试；
+// key 无效（401 / status_code 7）、条目不存在（404 / 34）这类重试一次结果也不会变
+const isRetryableTmdbError = (error) => {
+  if (error?.tmdbStatusCode !== undefined) {
+    return error.tmdbStatusCode === 25;
+  }
+  const status = Number(error?.status) || 0;
+  return !status || status === 429 || status >= 500;
+};
 const fetchTmdbApi = async (path, allowRetry = true) => {
   if (!hasTmdbApiKey()) {
     return null;
@@ -69,13 +78,12 @@ const fetchTmdbApi = async (path, allowRetry = true) => {
     // 列表页一页几十行时也不会被站点的安全策略拦掉
     const data = await gmFetch(url, options);
     if (isTmdbError(data)) {
-      // key 无效时没必要重试，直接放弃这一轮的 TMDB 兜底
-      throw new Error(data?.status_message || 'TMDB 请求失败');
+      throw Object.assign(new Error(data?.status_message || 'TMDB 请求失败'), { tmdbStatusCode: data?.status_code });
     }
     return data;
   } catch (error) {
     console.log('TMDB', error);
-    if (!allowRetry) {
+    if (!allowRetry || !isRetryableTmdbError(error)) {
       return null;
     }
     await new Promise(resolve => setTimeout(resolve, TMDB_RETRY_DELAY));
@@ -384,4 +392,5 @@ export {
   pickTmdbSearchHit,
   normalizeTmdbMovie,
   normalizeTmdbTv,
+  isRetryableTmdbError,
 };

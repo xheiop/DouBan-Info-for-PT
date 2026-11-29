@@ -4,7 +4,7 @@ import { getLargePoster, formatAverage } from '../src/douban/api';
 import { parseTitleForCompare, isSameTitle, dedupeTitleHtml } from '../src/detail/title';
 import { getTrailerVideoId } from '../src/sites/ptp/trailer';
 import {
-  pickChineseTranslation, pickTmdbSearchHit, normalizeTmdbMovie, normalizeTmdbTv,
+  pickChineseTranslation, pickTmdbSearchHit, normalizeTmdbMovie, normalizeTmdbTv, isRetryableTmdbError,
 } from '../src/tmdb';
 
 describe('isChinese', () => {
@@ -128,5 +128,20 @@ describe('TMDB 纯函数', () => {
     expect(normalizeTmdbTv({ id: 1, name: '瑞克和莫蒂', first_air_date: '2013-12-02' })).toMatchObject({
       mediaType: 'tv', title: '瑞克和莫蒂', year: '2013', poster: '', rating: 0, votes: 0,
     });
+  });
+});
+
+describe('isRetryableTmdbError', () => {
+  it.each([
+    [{ tmdbStatusCode: 7 }, false],
+    [{ tmdbStatusCode: 34 }, false],
+    [{ tmdbStatusCode: 25 }, true],
+    [{ status: 401 }, false],
+    [{ status: 404 }, false],
+    [{ status: 429 }, true],
+    [{ status: 503 }, true],
+    [new Error('timeout'), true],
+  ])('%o → %s', (error, expected) => {
+    expect(isRetryableTmdbError(error)).toBe(expected);
   });
 });
