@@ -2,9 +2,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import siteConfig from '../scripts/site-config.js';
+import { loadSiteConfigs, collectMatches } from '../scripts/site-config';
 
-const { loadSiteConfigs, collectMatches } = siteConfig;
 let dir = '';
 const writeSites = (files) => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-config-'));

@@ -4,6 +4,8 @@ import globals from 'globals';
 export default [
   ...neostandard({
     ignores: ['dist/**', 'build/**'],
+    // .ts 文件走 typescript-eslint 的解析器与规则
+    ts: true,
   }),
   {
     languageOptions: {
@@ -15,7 +17,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**', '*.config.js'],
+    files: ['scripts/**', '*.config.{js,ts}'],
     languageOptions: {
       globals: globals.node,
     },

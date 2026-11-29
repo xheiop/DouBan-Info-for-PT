@@ -49,6 +49,22 @@
 | `refactor(poster)` | 海报加载改为「候选来源 + 优先级」，修两处提前收起海报格 | 9 个行为测试，旧实现只在两个修复点上不同 |
 | `refactor(media)` | 统一影片信息结构（`media/model.js`），旧缓存读出时转换；详情页与列表页共用 `findSeasonSubject` | 电影场景快照不变；剧集按预期换到第四季（原先拼错检索词永远匹配不到）；打包产物在模拟页面上输出逐字节相同 |
 
+### 第四轮：源码改为 TypeScript
+
+| 提交 | 内容 | 验证 |
+|---|---|---|
+| `refactor(ts)` | `src/` 与构建配置改为 `.ts`，`strict` 模式；`pnpm typecheck`（CI、发版 workflow、`pnpm release` 都会跑）；ESLint 开 typescript-eslint | 类型检查零报错；253 个测试通过；新旧产物在模拟 PTP/BHD 页面上输出逐字节相同 |
+
+数据结构集中在这几处：
+- `src/media/model.ts`：影片信息 `MediaInfo`、旧缓存形状 `LegacyMediaInfo`
+- `src/types/site-config.ts`：站点配置 `SiteConfig`。`scripts/site-config.ts` 的校验字段表由它推出来，
+  两边字段对不上时类型检查报错；`layout`、`titleYear`、`popupTheme`、`replaceRatingPosition` 改成枚举校验
+- `src/types/detail.ts`：详情页链接 `DetailLinks`、站点适配器 `SiteAdapter`
+- `src/release-name.ts`：发行名解析结果 `ParsedRelease` / `ReleaseInfo`
+- `src/douban/api.ts`、`src/tmdb.ts`：两个数据源的接口响应（只列用到的字段）、TMDB 条目 `TmdbInfo`、各缓存条目
+
+测试（`test/`）仍是 JS：夹具故意用残缺对象和旧缓存形状，写成 TS 要么到处断言，要么失去意义。
+
 ## 卡点
 
 - **没有在真实站点上运行过**：所有验证都是离线的。快照里的页面是按配置构造的，不是站点真实结构；
@@ -69,4 +85,3 @@
 1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 详情页 / Top10、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站，再挑一个剧集的非第一季种子。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常、剧集是否换到对应季、列表页悬浮面板海报。
 2. 拿到站点存档页后：把 `test/golden/pages.js` 里构造的页面换成真实页面，重新生成快照并逐一核对。
 3. 第一次按新流程发版后：在 Greasy Fork 后台把同步地址改成 `https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js`；确认 Release 附件与 `dist/` 过渡文件都已更新。
-4. 可选：TypeScript（先开 `checkJs`），`media/model.js` 的结构可以直接写成类型。

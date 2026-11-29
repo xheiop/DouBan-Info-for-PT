@@ -3,10 +3,10 @@
 // （检索 → 匹配 → 合并 → 插入片名与评分 → 悬浮面板），记录插入后的 DOM。
 // 页面不是站点的真实存档，只保证「同样的页面 + 同样的接口数据，重构前后输出一致」
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import siteConfig from '../../scripts/site-config.js';
+import { loadSiteConfigs } from '../../scripts/site-config';
 import { DOUBAN_API } from './douban-api.js';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 let currentSite = null;
 vi.mock('../../src/const', async (importOriginal) => {
   const original = await importOriginal();

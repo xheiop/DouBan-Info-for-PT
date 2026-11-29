@@ -1,7 +1,7 @@
 url: https://anthelion.me
 host: anthelion.me
 siteName: ANT
-# 站点专属实现（src/sites/index.js），整页结构与通用配置驱动的实现不一样
+# 站点专属实现（src/sites/index.ts），整页结构与通用配置驱动的实现不一样
 adapter: ant
 # 脚本生效的页面，构建时汇总成 userscript 头部的 @match
 matches:

@@ -3,11 +3,11 @@
 // 页面不是站点的真实存档，只保证「同样的页面 + 同样的数据，重构前后输出一致」。
 // jsdom 环境：配置里大量用到 jQuery 的 :contains，happy-dom 下不生效
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import siteConfig from '../../scripts/site-config.js';
+import { loadSiteConfigs } from '../../scripts/site-config';
 import { SAMPLE_INFO, SAMPLE_LINKS, TMDB_ONLY_INFO } from './samples.js';
 import { PAGES } from './pages.js';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 let currentSite = null;
 vi.mock('../../src/const', async (importOriginal) => {
   const original = await importOriginal();

@@ -42,6 +42,7 @@ checkBranch();
 checkGitTreeClean();
 // 先在本地跑一遍检查，免得推了 tag 才在 CI 上失败
 execa.sync('pnpm', ['lint'], { stdio: 'inherit' });
+execa.sync('pnpm', ['typecheck'], { stdio: 'inherit' });
 execa.sync('pnpm', ['test'], { stdio: 'inherit' });
 bump({
   commit: false,

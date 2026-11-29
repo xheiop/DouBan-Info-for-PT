@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import siteConfig from '../scripts/site-config.js';
+import { loadSiteConfigs } from '../scripts/site-config';
 import { detectPage } from '../src/page-type';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 const at = (host, url) => {
   const { pathname, search } = new URL(url, `https://${host}`);
   return detectPage(sites[host], { pathname, search });

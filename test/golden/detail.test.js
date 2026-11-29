@@ -2,11 +2,11 @@
 // 详情页整段流程的快照测试：输入是接口的原始响应（network.js 按 URL 路由），
 // 走真实的缓存读写、豆瓣 API / 页面解析、TMDB 合并、换季与站点渲染，记录最终的 DOM
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import siteConfig from '../../scripts/site-config.js';
+import { loadSiteConfigs } from '../../scripts/site-config';
 import { installNetwork } from './network.js';
 import { PAGES, DETAIL_PAGES, BHD_SERIES_PAGE } from './pages.js';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 let currentSite = null;
 vi.mock('../../src/const', async (importOriginal) => {
   const original = await importOriginal();

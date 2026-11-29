@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SITE_ADAPTERS, getSiteAdapter } from '../src/sites';
 import { addDoubanTitlesToList } from '../src/list/generic';
 import { addDoubanTitlesToAntList } from '../src/sites/ant/list';
-import siteConfig from '../scripts/site-config.js';
+import { loadSiteConfigs } from '../scripts/site-config';
 
 describe('getSiteAdapter', () => {
   it('没有 adapter 的站点走通用实现', () => {
@@ -20,7 +20,7 @@ describe('getSiteAdapter', () => {
   });
 
   it('站点配置与改动前的站点名分支一一对应', () => {
-    const sites = siteConfig.loadSiteConfigs();
+    const sites = loadSiteConfigs();
     const adapters = Object.fromEntries(Object.values(sites).map(site => [site.siteName, site.adapter]));
     expect(adapters.PTP).toBe('ptp');
     expect(adapters.ANT).toBe('ant');

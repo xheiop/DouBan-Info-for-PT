@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // 旧版整对象缓存的快照测试。缓存迁移每次页面加载只跑一次，单独一个文件才能从干净的模块开始
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import siteConfig from '../../scripts/site-config.js';
+import { loadSiteConfigs } from '../../scripts/site-config';
 import { installNetwork } from './network.js';
 import { PAGES } from './pages.js';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 let currentSite = null;
 vi.mock('../../src/const', async (importOriginal) => {
   const original = await importOriginal();

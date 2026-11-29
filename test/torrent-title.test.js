@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import siteConfig from '../scripts/site-config.js';
+import { loadSiteConfigs } from '../scripts/site-config';
 
-const sites = siteConfig.loadSiteConfigs();
+const sites = loadSiteConfigs();
 let currentSite = null;
 vi.mock('../src/const', async (importOriginal) => ({
   ...(await importOriginal()),
