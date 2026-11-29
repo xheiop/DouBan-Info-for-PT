@@ -1,6 +1,10 @@
 url: 'https://broadcasthe.net'
 host: broadcasthe.net
 siteName: BTN
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://broadcasthe.net/torrents.php*'
+  - '*://broadcasthe.net/series.php?id=*'
 imdb: '.stats td a[href*="imdb.com/title"]'
 titleDom: 'h2:first'
 addTitleLineAfter: 'img#banner'

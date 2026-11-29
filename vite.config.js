@@ -1,32 +1,12 @@
 import { defineConfig } from 'vite';
 import monkey, { cdn } from 'vite-plugin-monkey';
-import { yamlToJSON } from './scripts/helper.js';
-import chokidar from 'chokidar';
+import siteConfig from './scripts/site-config.js';
 
-const cmd = process.argv.slice(2)[0];
-const isDev = cmd === 'dev';
+const { siteConfigPlugin, loadSiteConfigs, collectMatches } = siteConfig;
 
 export default defineConfig({
   plugins: [
-    {
-      name: 'watch-yaml',
-      buildStart () {
-        yamlToJSON();
-        if (!isDev) return;
-        chokidar
-          .watch(['src/config/*.yaml'], {
-            awaitWriteFinish: {
-              stabilityThreshold: 200,
-              pollInterval: 100,
-            },
-            ignoreInitial: true,
-          })
-          .on('all', (eventName, path) => {
-            console.log(`${path}:${eventName}`);
-            yamlToJSON();
-          });
-      },
-    },
+    siteConfigPlugin(),
     monkey({
       entry: 'src/index.js',
       userscript: {
@@ -39,53 +19,8 @@ export default defineConfig({
           en: 'Display some Chinese information on the PT site movie details page',
         },
         namespace: 'https://github.com/techmovie/DouBan-Info-for-PT',
-        match: [
-          '*://passthepopcorn.me/torrents.php*',
-          '*://passthepopcorn.me/torrents.php?id=*',
-          '*://passthepopcorn.me/requests.php?action=view&id=*',
-          '*://passthepopcorn.me/top10.php*',
-          '*://anthelion.me/torrents.php*',
-          '*://anthelion.me/requests.php?action=view&id=*',
-          '*://anthelion.me/top10.php*',
-          '*://beyond-hd.me/torrents',
-          '*://beyond-hd.me/torrents?*',
-          '*://beyond-hd.me/torrents/*',
-          '*://beyond-hd.me/library/title/*',
-          '*://alpharatio.cc/torrents.php*',
-          '*://blutopia.cc/torrents',
-          '*://blutopia.cc/torrents?*',
-          '*://blutopia.cc/torrents/*',
-          '*://eiga.moi/torrents/*',
-          '*://eiga.moi/torrents',
-          '*://eiga.moi/torrents?*',
-          '*://hdbits.org/browse.php*',
-          '*://hdbits.org/details.php?id=*',
-          '*://hdbits.org/requests/show_request?id=*',
-          '*://broadcasthe.net/torrents.php*',
-          '*://filelist.io/browse.php*',
-          '*://filelist.io/details.php?id=*',
-          '*://hd-torrents.org/torrents.php*',
-          '*://hd-torrents.org/details.php?id=*',
-          '*://hdf.world/torrents.php*',
-          '*://hd-space.org/index.php?page=torrents*',
-          '*://hd-space.org/index.php?page=torrent-details*',
-          '*://karagarga.in/details.php?id=*',
-          '*://privatehd.to/torrent/*',
-          '*://broadcasthe.net/series.php?id=*',
-          '*://iptorrents.com/torrent.php?id=*',
-          '*://www.iptorrents.com/torrent.php?id=*',
-          '*://iptorrents.com/t',
-          '*://iptorrents.com/t?*',
-          '*://www.iptorrents.com/t',
-          '*://www.iptorrents.com/t?*',
-          '*://www.torrentleech.org/torrent/*',
-          '*://www.torrentleech.org/torrents/browse*',
-          '*://avistaz.to/torrent/*',
-          '*://secret-cinema.pw/torrents.php?id=*',
-          '*://aither.cc/torrents/*',
-          '*://shadowthein.net/browse.php*',
-          '*://shadowthein.net/details.php?id=*',
-        ],
+        // 各站 YAML 里的 matches 汇总而来；新增站点只需要加一份 YAML
+        match: collectMatches(loadSiteConfigs()),
         downloadURL:
           'https://github.com/techmovie/DouBan-Info-for-PT/raw/main/dist/douban-info-for-pt.user.js',
         updateURL:
@@ -112,7 +47,6 @@ export default defineConfig({
     }),
   ],
   build: {
-    minifyCss: true,
     target: 'chrome58',
     outDir: './dist',
   },

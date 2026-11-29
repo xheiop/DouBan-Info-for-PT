@@ -1,6 +1,10 @@
 url: 'http://shadowthein.net'
 host: shadowthein.net
 siteName: iTS
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://shadowthein.net/browse.php*'
+  - '*://shadowthein.net/details.php?id=*'
 imdb: '.IMDBtable a[href*="imdb.com/title"]:first'
 titleDom: 'h1:first'
 addTitleAfter: '.IMDBtable tr:has(td:contains("Title:")) b'

@@ -1,6 +1,14 @@
 url: https://iptorrents.com
 host: iptorrents.com
 siteName: IPT
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://iptorrents.com/torrent.php?id=*'
+  - '*://www.iptorrents.com/torrent.php?id=*'
+  - '*://iptorrents.com/t'
+  - '*://iptorrents.com/t?*'
+  - '*://www.iptorrents.com/t'
+  - '*://www.iptorrents.com/t?*'
 imdb: '.main td a[href*="imdb.com/title"]'
 titleDom: '.tt'
 addTitleInside: '.tt'

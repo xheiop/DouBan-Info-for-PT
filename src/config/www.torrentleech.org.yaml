@@ -1,6 +1,10 @@
 url: https://www.torrentleech.org
 host: torrentleech.org
 siteName: TL
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://www.torrentleech.org/torrent/*'
+  - '*://www.torrentleech.org/torrents/browse*'
 imdb: '.imdb-info a[href*="imdb.com/title"]'
 # 剧集按种子标题匹配对应季的条目时取发行名（含 S02E04 标记）
 titleDom: '#torrentnameid'

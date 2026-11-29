@@ -1,6 +1,11 @@
 url: 'https://hdbits.org'
 host: hdbits.org
 siteName: HDB
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://hdbits.org/browse.php*'
+  - '*://hdbits.org/details.php?id=*'
+  - '*://hdbits.org/requests/show_request?id=*'
 imdb:
   movie: '.contentlayout h1 a'
   tv: '#details .showlinks li:nth-child(2) a'

@@ -1,6 +1,10 @@
 url: 'https://filelist.io'
 host: filelist.io
 siteName: FL
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://filelist.io/browse.php*'
+  - '*://filelist.io/details.php?id=*'
 imdb: '.cblock-innercontent div a[href*="imdb.com/title"]:first'
 titleDom: '.cblock-header h4'
 addTitleBefore: '.cblock-innercontent span[style*="padding-left:25px"]'

@@ -1,6 +1,12 @@
 url: 'https://passthepopcorn.me'
 host: passthepopcorn.me
 siteName: PTP
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://passthepopcorn.me/torrents.php*'
+  - '*://passthepopcorn.me/torrents.php?id=*'
+  - '*://passthepopcorn.me/requests.php?action=view&id=*'
+  - '*://passthepopcorn.me/top10.php*'
 siteType: gazelle
 imdb: 
   request: '#request-table a[href*="imdb.com/title"]:first'

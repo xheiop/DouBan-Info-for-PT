@@ -1,6 +1,10 @@
 url: 'https://hd-space.org'
 host: hd-space.org
 siteName: HDS
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://hd-space.org/index.php?page=torrents*'
+  - '*://hd-space.org/index.php?page=torrent-details*'
 imdb: '#imdb a[href*="imdb.com/title"]'
 titleDom: '#imdb td.header a'
 addTitleInside: '#imdb td.header b a'

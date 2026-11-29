@@ -1,6 +1,9 @@
 url: https://privatehd.to
 host: privatehd.to
 siteName: PHD
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://privatehd.to/torrent/*'
 imdb: '.movie-details .badge-extra a[href*="imdb.com/title"]:first'
 titleDom: '.title .torrent-filename'
 poster: '.movie-poster img'

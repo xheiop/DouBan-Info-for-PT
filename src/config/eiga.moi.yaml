@@ -1,6 +1,11 @@
 url: 'https://eiga.moi'
 host: eiga.moi
 siteName: ACM
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://eiga.moi/torrents/*'
+  - '*://eiga.moi/torrents'
+  - '*://eiga.moi/torrents?*'
 imdb: '.meta__imdb a[href*="imdb.com/title"]:nth-child(1)'
 titleDom: '.torrent__name'
 addTitleInside: 'h1.meta__title'

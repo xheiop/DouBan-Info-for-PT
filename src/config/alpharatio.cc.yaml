@@ -1,6 +1,9 @@
 url: 'https://alpharatio.cc'
 host: alpharatio.cc
 siteName: AR
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://alpharatio.cc/torrents.php*'
 imdb: 'a[href*="imdb.com/title"]'
 titleDom: 'span.size6'
 addTitleAfter: 'span.size6'

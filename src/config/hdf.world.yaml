@@ -1,6 +1,9 @@
 url: 'https://hdf.world'
 host: hdf.world
 siteName: HDF
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://hdf.world/torrents.php*'
 imdb: 'a[href*="imdb.com/title"]'
 titleDom: 'h2'
 addTitleAfter: 'h2 span[dir="ltr"]'

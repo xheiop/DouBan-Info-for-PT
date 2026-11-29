@@ -1,4 +1,4 @@
-import { PT_SITE } from './config.json';
+import { PT_SITE } from 'virtual:site-config';
 
 const host = location.host;
 let siteInfo = PT_SITE?.[host] ?? '';

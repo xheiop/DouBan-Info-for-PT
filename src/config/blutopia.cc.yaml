@@ -1,6 +1,11 @@
 url: 'https://blutopia.cc'
 host: blutopia.cc
 siteName: BLU
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://blutopia.cc/torrents'
+  - '*://blutopia.cc/torrents?*'
+  - '*://blutopia.cc/torrents/*'
 imdb: '.meta__imdb a[href*="imdb.com/title"]:nth-child(1)'
 titleDom: '.torrent__name'
 addTitleInside: 'h1.meta__title'
