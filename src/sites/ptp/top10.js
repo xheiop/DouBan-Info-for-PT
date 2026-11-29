@@ -1,6 +1,6 @@
 import { containsChinese, hasChineseText } from '../../core/text';
 import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
 import { PTP_TOP10_DOUBAN_ICON, PTP_TMDB_ICON } from './icons';
 import { copyTextStyle, findImdbIdIn } from '../../list/dom';
@@ -344,7 +344,7 @@ const addToPtpTop10Movie = async (movie) => {
 const processTop10Movies = createBatchRunner({
   collect: collectTop10Movies,
   handle: addToPtpTop10Movie,
-  concurrency: LIST_SEARCH_CONCURRENCY,
+  concurrency: BATCH_CONCURRENCY,
 });
 const observeTop10Movies = () => observeDomChanges(processTop10Movies);
 const addDoubanTitlesToPtpTop10 = async () => {

@@ -1,7 +1,7 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
 import { hasChineseText } from '../../core/text';
 import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
 import { getListTitleImdbId } from '../../list/generic';
 import { createBatchRunner, observeDomChanges } from '../../core/batch';
@@ -174,7 +174,7 @@ const addDoubanInfoToAntListGroup = async (group) => {
 const processAntListGroups = createBatchRunner({
   collect: collectAntListGroups,
   handle: addDoubanInfoToAntListGroup,
-  concurrency: LIST_SEARCH_CONCURRENCY,
+  concurrency: BATCH_CONCURRENCY,
 });
 // 列表可能由脚本异步渲染（筛选、翻页、无限滚动），监听 DOM 变化补插新增的行
 const observeAntList = () => {

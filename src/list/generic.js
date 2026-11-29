@@ -1,6 +1,6 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../const';
 import { parseReleaseTitle, formatListTitle } from '../release-name';
-import { LIST_SEARCH_CONCURRENCY, resolveListEntry } from './data';
+import { BATCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
 import { createBatchRunner, observeDomChanges } from '../core/batch';
 import { copyTextStyle } from './dom';
@@ -234,7 +234,7 @@ const addDoubanTitleToList = async (item) => {
 const processListTitles = createBatchRunner({
   collect: collectListTitleLinks,
   handle: addDoubanTitleToList,
-  concurrency: LIST_SEARCH_CONCURRENCY,
+  concurrency: BATCH_CONCURRENCY,
 });
 // 列表可能由脚本异步渲染（筛选、翻页、无限滚动），监听 DOM 变化补插新增的种子
 const observeListTitles = () => {

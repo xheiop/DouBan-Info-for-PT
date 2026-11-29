@@ -36,7 +36,12 @@ const numberToChinese = (num) => {
 // 去掉豆瓣片名的季数后缀，如「中央情报局 第一季」→「中央情报局」；
 // 番剧的季名常带副标题（如「银魂 第四季 烙阳决战篇」），从季数标记起整段去掉
 const stripSeasonSuffix = (title) => (title || '').replace(/\s*第[一二三四五六七八九十百\d]+季.*$/, '').trim();
-// 片名归一化：小写、去掉变音符号与非字母数字，用于中英文片名比对
+// 片名比较键：小写，只保留字母数字与中日韩文字。比较两个可能是中文的片名时用它；
+// normalizeTitle 会把中日韩文字整个抹掉，中文片名会塌成空串
+const titleKey = (title) => String(title || '')
+  .toLowerCase()
+  .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, '');
+// 片名归一化：小写、去掉变音符号，只保留拉丁字母数字，用于英文片名比对
 const normalizeTitle = (title) => String(title || '')
   .toLowerCase()
   .normalize('NFD')
@@ -53,5 +58,6 @@ export {
   numberToChinese,
   stripSeasonSuffix,
   normalizeTitle,
+  titleKey,
   hasChineseText,
 };

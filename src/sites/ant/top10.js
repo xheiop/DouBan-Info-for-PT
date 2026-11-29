@@ -1,6 +1,6 @@
 import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
 import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { LIST_SEARCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
 import { isBracketListYear } from '../../list/config';
 import { bindListPopupWithDetail } from '../../list/popup';
 import { copyTextStyle, findImdbIdIn } from '../../list/dom';
@@ -200,7 +200,7 @@ const addToAntTop10Movie = async (movie) => {
 const processAntTop10Movies = createBatchRunner({
   collect: collectAntTop10Movies,
   handle: addToAntTop10Movie,
-  concurrency: LIST_SEARCH_CONCURRENCY,
+  concurrency: BATCH_CONCURRENCY,
 });
 const observeAntTop10Movies = () => observeDomChanges(processAntTop10Movies);
 const addDoubanTitlesToAntTop10 = async () => {

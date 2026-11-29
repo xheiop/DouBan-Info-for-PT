@@ -164,3 +164,17 @@ describe('findImdbIdIn', () => {
     expect(findImdbIdIn(null)).toBe('');
   });
 });
+
+describe('titleKey', () => {
+  it('保留中日韩文字，去掉标点空格', async () => {
+    const { titleKey } = await import('../src/core/text');
+    expect(titleKey('泰坦尼克号: 3D')).toBe('泰坦尼克号3d');
+    expect(titleKey('君の名は。')).toBe('君の名は');
+    expect(titleKey('기생충')).toBe('기생충');
+    expect(titleKey('The Matrix!')).toBe('thematrix');
+  });
+
+  it('日文片名重复时也能识别', () => {
+    expect(isSameTitle('君の名は。 (2016)', '君の名は')).toBe(true);
+  });
+});

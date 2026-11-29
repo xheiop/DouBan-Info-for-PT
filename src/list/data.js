@@ -1,5 +1,5 @@
 import { getDoubanSubjectUrl } from '../const';
-import { containsChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
+import { containsChinese, numberToChinese, stripSeasonSuffix, titleKey } from '../core/text';
 import { createRequestGate } from '../core/http';
 import { createStore } from '../core/storage';
 import { fetchDoubanApi, getLargePoster } from '../douban/api';
@@ -10,8 +10,8 @@ import { logError } from '../core/log';
 // ---------- 列表页（如 BHD /torrents）：给每个种子标题下方补豆瓣中文片名 ----------
 const LIST_SEARCH_CACHE_KEY = 'douban_list_v1';
 const LIST_CACHE_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
-// 同时请求豆瓣的并发数，列表页几十行逐个串行等待太久
-const LIST_SEARCH_CONCURRENCY = 5;
+// 列表页、Top10 批量处理时同时请求豆瓣的并发数，几十行逐个串行等待太久
+const BATCH_CONCURRENCY = 5;
 // 豆瓣接口有频控，一页几十行集中打出会被限流（报错或返回空结果）。
 // 所有列表页请求排进同一个时间槽，相邻请求至少间隔这么久，
 // 五个并发实际被削成串行，一页 70 多个请求约半分钟铺完
@@ -303,11 +303,6 @@ const getSubjectEpisodeCount = async (doubanId) => {
 // 键里带上季集——单集与整季的展示格式不同，集数还要拿去校验匹配是否可靠，不能混。
 // 缓存只在本页内存里，刷新页面即清空
 const listResolveCache = new Map();
-// 片名归一化要保住中日韩文字：normalizeTitle 会把非拉丁字符全抹掉，
-// 中文片名会塌成空串而互相撞键
-const listResolveKeyTitle = (name) => String(name || '')
-  .toLowerCase()
-  .replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, '');
 // 检索 + TMDB 合并 + 该季总集数一次算完，同键的后续版本直接拿现成结果。
 // 匹配不可靠（没有中文片名、单集集数远超该季总集数）时返回 null，同样入缓存，
 // 免得同一集的每个版本都把失败的检索再走一遍
@@ -317,7 +312,7 @@ const resolveListEntry = async (release, imdbId) => {
   // 两者都对上才认同一份结果，宁可不共用也不要把别的内容挂过来
   const key = [
     imdbId ? `imdb:${imdbId}` : '',
-    `name:${listResolveKeyTitle(release.name)}`,
+    `name:${titleKey(release.name)}`,
     release.year || '',
     release.season || 0,
     release.episode || 0,
@@ -375,7 +370,7 @@ const getListRating = (info, doubanId, tmdbFallback = true) => {
   return { label: '豆瓣', value, link: getDoubanSubjectUrl(doubanId) };
 };
 export {
-  LIST_SEARCH_CONCURRENCY,
+  BATCH_CONCURRENCY,
   mergeListSubject,
   getSubjectDetail,
   resolveListEntry,

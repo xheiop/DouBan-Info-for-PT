@@ -1,3 +1,4 @@
+import { titleKey } from '../core/text';
 import $ from 'jquery';
 
 // 片名末尾的年份，如 「Titanic (1997)」→ 1997
@@ -10,7 +11,7 @@ const parseTitleForCompare = (text = '') => {
   // 年份从比较键里去掉，只单独比年份，站点带年份、豆瓣不带时才算同一个片名
   const withoutYear = year ? raw.slice(0, raw.length - year[0].length) : raw;
   return {
-    key: withoutYear.toLowerCase().replace(/[^0-9a-z\u4e00-\u9fa5]+/g, ''),
+    key: titleKey(withoutYear),
     year: year ? year[1] : '',
   };
 };
