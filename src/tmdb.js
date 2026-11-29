@@ -387,4 +387,9 @@ export {
   mergeTmdbInfo,
   registerTmdbMenu,
   TMDB_API_KEY_STORAGE,
+  // 以下纯函数导出供单测使用
+  pickChineseTranslation,
+  pickTmdbSearchHit,
+  normalizeTmdbMovie,
+  normalizeTmdbTv,
 };

@@ -3537,4 +3537,18 @@ export {
   addDoubanTitlesToAntList,
   addDoubanTitlesToAntTop10,
   setListTmdb,
+  // 以下纯函数导出供单测使用
+  numberToChinese,
+  matchSeasonSubject,
+  getLargePoster,
+  formatAverage,
+  parseTitleForCompare,
+  isSameTitle,
+  dedupeTitleHtml,
+  stripSeasonSuffix,
+  isSpecialSubject,
+  parseReleaseTitle,
+  pickListSubject,
+  isSameListSubject,
+  formatListTitle,
 };
