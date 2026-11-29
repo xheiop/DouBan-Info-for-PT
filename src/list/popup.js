@@ -1,5 +1,6 @@
 import { escapeHtml } from '../core/text';
-import { listTmdbPoster, mergeListSubject, getSubjectDetail } from './data';
+import { mergeListSubject, getSubjectDetail } from './data';
+import { getTmdbPoster } from '../tmdb';
 import { getListPageConfig, isCardListPopup } from './config';
 import { parseHoverPoster, getNativeListPoster, loadListPoster } from './poster';
 
@@ -138,21 +139,18 @@ const renderListPopup = (link, detail, doubanUrl, imdbId = '') => {
   // 同时由脚本拉豆瓣海报换上。TMDB 海报懒取，只有豆瓣图直连全失败才去请求
   const poster = inner.querySelector('img.douban-list-poster');
   if (poster) {
-    const getTmdbPoster = async () => {
-      if (!listTmdbPoster) {
-        return '';
-      }
+    const loadTmdbPoster = async () => {
       try {
         // 优先按 IMDb 编号匹配；站点行里没有 IMDb 编号时（如 BTN），
         // 用豆瓣条目的原始片名 + 年份检索，两个数据源路径都走同一份缓存
         // mediaType 传豆瓣条目的 subtype（'tv'/'movie'），TMDB 检索接口按它选 /search/tv 或 /search/movie
-        return (await listTmdbPoster(imdbId, popupDetail.originalTitle, popupDetail.year, popupDetail.subtype)) || '';
+        return (await getTmdbPoster(imdbId, popupDetail.originalTitle, popupDetail.year, popupDetail.subtype)) || '';
       } catch (error) {
         console.log(error);
         return '';
       }
     };
-    loadListPoster(poster, [popupDetail.poster, popupDetail.posterFallback, nativePoster], getTmdbPoster);
+    loadListPoster(poster, [popupDetail.poster, popupDetail.posterFallback, nativePoster], loadTmdbPoster);
   }
   positionListPopup(node, link);
   node.style.display = 'block';

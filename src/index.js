@@ -8,7 +8,6 @@ import {
 import { getImdbId } from './detail/page';
 import { getTvSeasonData } from './detail/season';
 import { renderDoubanInfo, addDarkLinkButton } from './detail/native';
-import { setListTmdb } from './list/data';
 import { addDoubanTitlesToList } from './list/generic';
 import { addToPtpPage, addPtpGroupNames } from './sites/ptp/detail';
 import { addDoubanTitlesToPtpTop10 } from './sites/ptp/top10';
@@ -16,7 +15,7 @@ import { addToANTPage } from './sites/ant/detail';
 import { addDoubanTitlesToAntList } from './sites/ant/list';
 import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
 import { addToTlPage } from './sites/tl/detail';
-import { mergeTmdbInfo, getTmdbPoster, getTmdbSeasonEpisodeCount, registerTmdbMenu } from './tmdb';
+import { mergeTmdbInfo, registerTmdbMenu } from './tmdb';
 import { replacePtpTrailer } from './sites/ptp/trailer';
 import './style.css';
 
@@ -123,20 +122,14 @@ const isListPage = () => {
   // TMDB API Key 设置入口。没配 key 时兜底整体关闭，脚本行为与之前一致
   registerTmdbMenu();
   if (isAntTop10Page()) {
-    // 与列表页同一套 TMDB 兜底：中文片名、简介、评分各自独立回退
-    setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
     addDoubanTitlesToAntTop10();
     return;
   }
   if (isPtpTop10Page()) {
-    // 与列表页同一套 TMDB 兜底：中文片名、简介、评分各自独立回退
-    setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
     addDoubanTitlesToPtpTop10();
     return;
   }
   if (isListPage()) {
-    // 列表页的 TMDB 兜底：字段合并与海报兜底都走这里注册进来
-    setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
     // ANT 的影片浏览页是站点专属布局：中文片名、豆瓣评分与悬浮窗数据三处
     // 就地融合，其余站点走通用的列表页逻辑
     if (CURRENT_SITE_NAME.match(/ANT/)) {

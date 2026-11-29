@@ -3,6 +3,7 @@ import { isChinese, numberToChinese, stripSeasonSuffix } from '../core/text';
 import { createRequestGate } from '../core/http';
 import { fetchDoubanApi, getLargePoster } from '../douban/api';
 import { pickListSubject, isSameListSubject } from './match';
+import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '../tmdb';
 
 // ---------- 列表页（如 BHD /torrents）：给每个种子标题下方补豆瓣中文片名 ----------
 const LIST_SEARCH_CACHE_KEY = 'douban_list_v1';
@@ -21,17 +22,6 @@ const waitListRequestSlot = createRequestGate(LIST_REQUEST_INTERVAL);
 // 两条闸门各 400ms，最坏情况下每秒 5 个豆瓣请求，仍比豆瓣的限流宽裕
 const LIST_DETAIL_INTERVAL = 400;
 const waitListDetailSlot = createRequestGate(LIST_DETAIL_INTERVAL);
-// 列表页的 TMDB 兜底能力：字段合并 + 单独取海报。common 与 tmdb 互相 import 会成环
-// （tmdb 顶层的请求闸门要用 common 的 createRequestGate，模块求值时就取不到值），
-// 所以由 index 在启动时注册进来；没注册时（如测试环境）行为与加 TMDB 前一致
-let listTmdbMerge = null;
-let listTmdbPoster = null;
-let listTmdbSeasonCount = null;
-const setListTmdb = (helper) => {
-  listTmdbMerge = typeof helper?.merge === 'function' ? helper.merge : null;
-  listTmdbPoster = typeof helper?.poster === 'function' ? helper.poster : null;
-  listTmdbSeasonCount = typeof helper?.seasonCount === 'function' ? helper.seasonCount : null;
-};
 // 字段回退规则与详情页完全一致：片名、简介谁有中文就用谁的，
 // 海报 豆瓣 → TMDB → 站点原始。拿不到 TMDB 数据时原样返回
 // data 为空（豆瓣没有条目）时也要合并：整份数据都取自 TMDB，
@@ -39,11 +29,11 @@ const setListTmdb = (helper) => {
 // imdbId 为空（如 BTN 的列表页不放外部编号）时带上发行名，
 // 由 TMDB 按片名 + 年份检索，豆瓣没有条目也能兜底
 const mergeListTmdb = async (data, imdbId, release = null) => {
-  if (!listTmdbMerge || (!imdbId && !release?.queries?.length && !release?.name)) {
+  if (!imdbId && !release?.queries?.length && !release?.name) {
     return data;
   }
   try {
-    return (await listTmdbMerge(data, imdbId, release)) || data;
+    return (await mergeTmdbInfo(data, imdbId, release)) || data;
   } catch (error) {
     console.log(error);
     return data;
@@ -298,11 +288,11 @@ const resolveListSubject = async (release, imdbId = '') => {
 // TMDB 兜底路径的该季总集数：只有剧集、且整季资源才需要，
 // 编号或媒体类型对不上时返回 0，片名格式退回不带「全N集」
 const getTmdbSeasonCount = async (merged, season) => {
-  if (!listTmdbSeasonCount || !merged?.tmdbId || merged.mediaType !== 'tv' || !season) {
+  if (!merged?.tmdbId || merged.mediaType !== 'tv' || !season) {
     return 0;
   }
   try {
-    return (await listTmdbSeasonCount(merged.tmdbId, season)) || 0;
+    return (await getTmdbSeasonEpisodeCount(merged.tmdbId, season)) || 0;
   } catch (error) {
     console.log(error);
     return 0;
@@ -403,8 +393,6 @@ const getListRating = (info, doubanId, tmdbFallback = true) => {
 };
 export {
   LIST_SEARCH_CONCURRENCY,
-  listTmdbPoster,
-  setListTmdb,
   mergeListSubject,
   getSubjectDetail,
   resolveListEntry,
