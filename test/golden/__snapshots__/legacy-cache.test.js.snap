@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`详情页流程（快照） > 旧版整对象缓存：迁移后直接用缓存 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号（缓存）">泰坦尼克号（缓存）</a></h1>
+<div class="movie-overview" title="English overview">缓存里的简介。</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/1292722" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 9.4</a></span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/1292722" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;

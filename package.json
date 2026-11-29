@@ -38,6 +38,7 @@
     "globals": "16.5.0",
     "happy-dom": "18.0.1",
     "husky": "^6.0.0",
+    "jsdom": "31.0.0",
     "lint-staged": "^10.5.3",
     "neostandard": "0.12.2",
     "ora": "^5.4.0",
