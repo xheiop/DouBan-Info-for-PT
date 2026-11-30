@@ -4,7 +4,7 @@ import {
 import {
   getImdbId, getTvSeasonData, isChinese,
   addToPtpPage, getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
-  addToANTPage, addToTlPage, renderDoubanInfo, addDarkLinkButton, addDoubanTitlesToList, addDoubanTitlesToPtpTop10,
+  addToANTPage, addToTlPage, addToBluebirdPage, registerOmdbMenu, addOmdbMissingRating, renderDoubanInfo, addDarkLinkButton, addDoubanTitlesToList, addDoubanTitlesToPtpTop10,
   addDoubanTitlesToAntList, addDoubanTitlesToAntTop10, addPtpGroupNames, setListTmdb,
 } from './common';
 import { mergeTmdbInfo, getTmdbPoster, getTmdbSeasonEpisodeCount, registerTmdbMenu } from './tmdb';
@@ -113,6 +113,7 @@ const isListPage = () => {
   }
   // TMDB API Key 设置入口。没配 key 时兜底整体关闭，脚本行为与之前一致
   registerTmdbMenu();
+  registerOmdbMenu();
   if (isAntTop10Page()) {
     // 与列表页同一套 TMDB 兜底：中文片名、简介、评分各自独立回退
     setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
@@ -164,6 +165,9 @@ const isListPage = () => {
       replacePtpTrailer();
     } else if (CURRENT_SITE_NAME.match(/ANT/)) {
       addToANTPage(info);
+    } else if (CURRENT_SITE_NAME === 'BlueBird') {
+      const season = await resolveSeason(info, imdbId);
+      addToBluebirdPage(season.doubanData, link);
     } else if (CURRENT_SITE_NAME === 'TL') {
       // TL 详情页是站点专属布局：原片名替换 + 评分栏重建，见 addToTlPage。
       // 剧集同样先按种子标题定位对应季的条目
@@ -182,5 +186,7 @@ const isListPage = () => {
     }
     // 没有影片条目时补上暗色的豆瓣入口按钮，保持外链栏完整
     addDarkLinkButton();
+  } finally {
+    addOmdbMissingRating(imdbId);
   }
 })();

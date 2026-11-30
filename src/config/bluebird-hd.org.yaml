@@ -1,0 +1,11 @@
+url: https://bluebird-hd.org
+host: bluebird-hd.org
+siteName: BlueBird
+imdb: 'a[href*="imdb.com/title/"]'
+titleDom: '.share42init'
+listPage:
+  path: '^/browse\.php$'
+  titleLink: 'td[valign="top"] > table > tbody > tr > td > a[href*="details.php?id="][href*="hit=1"]'
+  row: 'td[valign="top"]'
+  idPattern: 'details\.php\?id=(\d+)'
+  popupTheme: 'card'
