@@ -3255,8 +3255,11 @@ const renderTop10Movie = (movie, data) => {
     if (synopsis && data.summary) {
       synopsis.textContent = data.summary;
     }
-  } else {
+  } else if (movie.view === 'list') {
     addTop10ListRating(movie, data.rating);
+  } else if (movie.view === 'home') {
+    const title = movie.titleParent.querySelector('.douban-top10-title a');
+    if (title) title.style.fontWeight = getComputedStyle(movie.titleLink.querySelector('strong') || movie.titleLink).fontWeight;
   }
   refreshTop10Tooltips();
 };
@@ -3349,6 +3352,74 @@ const addDoubanTitlesToPtpTop10 = async () => {
   observeTop10Movies();
   observeTop10Tooltips();
   await processTop10Movies();
+};
+// 首页的三组最新资源共用 coverViewJsonData；只解析 JSON，绝不执行站点脚本。
+const collectPtpHomeMovies = () => {
+  const panel = document.querySelector('#last5t[data-coverviewindex]');
+  if (!panel) return [];
+  const index = panel.getAttribute('data-coverviewindex');
+  let entries = [];
+  const pattern = new RegExp(`coverViewJsonData\\s*\\[\\s*${index}\\s*\\]\\s*=\\s*(\\{[^\\n]*\\})\\s*;`);
+  for (const script of document.querySelectorAll('script:not([src])')) {
+    const match = script.textContent.match(pattern);
+    if (!match) continue;
+    try { entries = JSON.parse(match[1]).Movies || []; } catch (error) { /* 结构变化时使用页面标题 */ }
+    break;
+  }
+  const movies = [];
+  panel.querySelectorAll('table.last5-movies__table').forEach(table => {
+    const rows = table.querySelectorAll('tr');
+    const posters = rows[0]?.querySelectorAll('a.last5-movies__link') || [];
+    const titles = rows[1]?.querySelectorAll('a.l_movie[href*="torrents.php?id="]') || [];
+    titles.forEach((titleLink, i) => {
+      const node = titleLink.closest('td');
+      const poster = posters[i];
+      const groupId = getTop10GroupId(titleLink);
+      if (!node || node.dataset.doubanTop10 || !groupId) return;
+      const metadata = entries[Number(poster?.getAttribute('data-coverviewjsonindex'))];
+      const valid = metadata && String(metadata.GroupId) === groupId ? metadata : null;
+      const digits = String(valid?.ImdbId || '').match(/^(?:tt)?(\d+)$/i)?.[1];
+      const br = titleLink.nextElementSibling;
+      movies.push({
+        node,
+        view: 'home',
+        titleLink,
+        groupId,
+        title: valid?.Title || titleLink.textContent.trim(),
+        year: valid?.Year || getTop10Year(poster?.getAttribute('title')),
+        imdbId: digits ? `tt${digits.padStart(7, '0')}` : '',
+        titleParent: node,
+        titleRef: br?.tagName === 'BR' ? br.nextSibling : titleLink.nextSibling,
+      });
+    });
+  });
+  return movies;
+};
+let ptpHomeBatchRunning = false;
+const processPtpHomeMovies = async () => {
+  if (ptpHomeBatchRunning) return;
+  ptpHomeBatchRunning = true;
+  try {
+    let movies = collectPtpHomeMovies();
+    while (movies.length) {
+      const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, movies.length) }, async () => {
+        while (movies.length) await addToPtpTop10Movie(movies.shift());
+      });
+      await Promise.all(workers);
+      movies = collectPtpHomeMovies();
+    }
+  } finally {
+    ptpHomeBatchRunning = false;
+  }
+};
+const addDoubanTitlesToPtpHome = async () => {
+  observeTop10Tooltips();
+  let timer;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(processPtpHomeMovies, 300);
+  }).observe(document.body, { childList: true, subtree: true });
+  await processPtpHomeMovies();
 };
 // ============================================================================
 // ANT（anthelion.me）的列表页：影片浏览页与 Top 10 / Top 100 / Top 250
@@ -3873,6 +3944,7 @@ export {
   addDarkLinkButton,
   addDoubanTitlesToList,
   addDoubanTitlesToPtpTop10,
+  addDoubanTitlesToPtpHome,
   addDoubanTitlesToAntList,
   addDoubanTitlesToAntTop10,
   setListTmdb,

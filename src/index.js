@@ -5,7 +5,7 @@ import {
   getImdbId, getTvSeasonData, isChinese,
   addToPtpPage, getDoubanInfo, getDoubanInfoByIMDB, getDoubanInfoBySubject, getDoubanInfoFallback,
   addToANTPage, addToTlPage, addToBluebirdPage, registerOmdbMenu, addOmdbMissingRating, renderDoubanInfo, addDarkLinkButton, addDoubanTitlesToList, addDoubanTitlesToPtpTop10,
-  addDoubanTitlesToAntList, addDoubanTitlesToAntTop10, addPtpGroupNames, setListTmdb,
+  addDoubanTitlesToAntList, addDoubanTitlesToAntTop10, addDoubanTitlesToPtpHome, addPtpGroupNames, setListTmdb,
 } from './common';
 import { mergeTmdbInfo, getTmdbPoster, getTmdbSeasonEpisodeCount, registerTmdbMenu } from './tmdb';
 import { replacePtpTrailer } from './trailer';
@@ -114,6 +114,11 @@ const isListPage = () => {
   // TMDB API Key 设置入口。没配 key 时兜底整体关闭，脚本行为与之前一致
   registerTmdbMenu();
   registerOmdbMenu();
+  if (CURRENT_SITE_NAME === 'PTP' && /^\/(?:index\.php)?$/.test(location.pathname)) {
+    setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
+    addDoubanTitlesToPtpHome();
+    return;
+  }
   if (isAntTop10Page()) {
     // 与列表页同一套 TMDB 兜底：中文片名、简介、评分各自独立回退
     setListTmdb({ merge: mergeTmdbInfo, poster: getTmdbPoster, seasonCount: getTmdbSeasonEpisodeCount });
