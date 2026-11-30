@@ -292,6 +292,319 @@ const addToTlPage = (data, doubanLink, titleLink = doubanLink) => {
   }
   imdbInfo.innerHTML = `<p style="margin:0">${groups.join(' ')}</p>`;
 };
+// BlueBird 的描述字段由粗体标签、文本与 br 组成，按行替换以保留其他信息。
+const addToBluebirdPage = (data, link) => {
+  const imdb = document.querySelector('a[href*="imdb.com/title/"]');
+  const host = imdb?.closest('td');
+  if (!host) return;
+  const labels = Array.from(host.querySelectorAll('b, strong'));
+  const findLabel = pattern => labels.find(node => pattern.test(node.textContent.trim().replace(/:$/, '')));
+  const replaceLine = (label, name, value) => {
+    if (!label || !value) return;
+    label.textContent = name;
+    let node = label.nextSibling;
+    while (node && !(node.nodeType === 1 && node.tagName === 'BR')) {
+      const next = node.nextSibling;
+      node.remove();
+      node = next;
+    }
+    label.after(document.createTextNode(`: ${value}`));
+  };
+  const original = findLabel(/^Оригинальное название$/i);
+  if (original && hasChineseText(data.chineseTitle) && !host.querySelector('.bluebird-chinese-title')) {
+    let end = original.nextSibling;
+    while (end && !(end.nodeType === 1 && end.tagName === 'BR')) end = end.nextSibling;
+    if (end) {
+      const title = document.createElement('span');
+      title.className = 'bluebird-chinese-title';
+      const bold = document.createElement('b');
+      bold.textContent = '中文标题';
+      title.append(bold, document.createTextNode(`: ${data.chineseTitle}`), document.createElement('br'));
+      end.after(title);
+    }
+  }
+  const russianTitle = findLabel(/^Название$/i);
+  if (russianTitle) russianTitle.textContent = '俄文标题';
+  if (original) original.textContent = '原始标题';
+  if (hasChineseText(data.genre)) replaceLine(findLabel(/^Жанр$/i), '类型', data.genre.replace(/\s*\/\s*/g, ', '));
+  if (hasChineseText(data.summary)) replaceLine(findLabel(/^О фильме$/i), '简介', data.summary);
+  const asText = value => Array.isArray(value) ? value.join(' / ') : String(value || '');
+  // 豆瓣缺国家字段时，按站点使用的俄文国家名称补译，不改变未知的国家名称。
+  const country = findLabel(/^(?:Страна|Выпущено)$/i);
+  if (country) {
+    const names = { США: '美国', Великобритания: '英国', Германия: '德国', Канада: '加拿大', Франция: '法国', Япония: '日本', Китай: '中国', Россия: '俄罗斯', Италия: '意大利', Испания: '西班牙', Австралия: '澳大利亚', Индия: '印度', 'Южная Корея': '韩国' };
+    let node = country.nextSibling;
+    while (node && !(node.nodeType === 1 && node.tagName === 'BR')) {
+      if (node.nodeType === 3) {
+        node.nodeValue = node.nodeValue.split(',').map(part => {
+          const match = part.match(/^(\s*:?\s*)(.*?)(\s*)$/);
+          return match ? `${match[1]}${names[match[2]] || match[2]}${match[3]}` : part;
+        }).join(',');
+      }
+      node = node.nextSibling;
+    }
+    country.textContent = '制片国家/地区';
+  }
+  const fields = [
+    [/^Год (?:выпуска|выхода)$/i, '年份', data.year],
+    [/^(?:Страна|Выпущено|制片国家\/地区)$/i, '制片国家/地区', data.region],
+    [/^Режиссер$|^Режиссёр$/i, '导演', asText(data.director)],
+    [/^Продолжительность$/i, '片长', data.runtime],
+    [/^Перевод$/i, '配音', ''],
+    [/^Контейнер$/i, '封装格式', ''],
+    [/^Видео$/i, '视频', ''],
+    [/^Аудио$/i, '音频', ''],
+    [/^Субтитры$/i, '字幕', ''],
+    [/^Релиз от$/i, '发布组', ''],
+  ];
+  fields.forEach(([pattern, name, value]) => {
+    const label = findLabel(pattern);
+    if (!label) return;
+    if (value && (hasChineseText(value) || pattern.test('Год выпуска') || pattern.test('Год выхода'))) {
+      replaceLine(label, name, value);
+    } else {
+      label.textContent = name;
+    }
+  });
+  const castLabel = findLabel(/^В ролях$/i);
+  if (castLabel && hasChineseText(asText(data.cast))) {
+    // 图片阵列后的演员名是一行文本；仅确认这个结构时连同图片一起替换。
+    const castImages = castLabel.nextElementSibling;
+    const names = castImages?.tagName === 'DIV' && castImages.nextElementSibling?.tagName === 'BR'
+      ? castImages.nextElementSibling.nextSibling
+      : null;
+    if (names?.nodeType === 3 && names.textContent.trim()) {
+      let node = castLabel.nextSibling;
+      while (node && node !== names.nextSibling) {
+        const next = node.nextSibling;
+        node.remove();
+        if (node === names) break;
+        node = next;
+      }
+      castLabel.textContent = '主演';
+      castLabel.after(document.createTextNode(`: ${asText(data.cast)}`));
+    } else {
+      castLabel.textContent = '主演';
+    }
+  } else if (castLabel) {
+    castLabel.textContent = '主演';
+  }
+  const rating = getListRating({ rating: data.average || data.rating, ratingSource: data.ratingSource, tmdbUrl: data.tmdbUrl }, data.doubanId || data.id || (link.match(/subject\/(\d+)/) || [])[1]);
+  const kino = host.querySelector('a[href*="kinopoisk.ru/level/"], a[href*="kinopoisk.ru/film/"]');
+  if (host.querySelector('.bluebird-ratings')) return;
+  const bar = document.createElement('span');
+  bar.className = 'bluebird-ratings';
+  bar.style.cssText = 'display:inline-flex;align-items:center;gap:24px;flex-wrap:wrap;vertical-align:middle;font-size:14px;line-height:1.35';
+  const group = document.createElement('a');
+  group.href = rating?.link || link;
+  group.target = '_blank';
+  group.rel = 'noreferrer';
+  group.style.cssText = 'display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none';
+  const iconLink = document.createElement('span');
+  const icon = document.createElement('img');
+  icon.src = rating?.label === 'TMDB' ? PTP_TOP10_TMDB_ICON : PTP_DOUBAN_RATING_ICON;
+  icon.alt = rating?.label || '豆瓣';
+  icon.style.cssText = 'width:64px;height:64px;vertical-align:middle';
+  iconLink.appendChild(icon);
+  const text = document.createElement('span');
+  text.append(document.createTextNode(`${rating?.value || '暂无评分'}${rating ? ' / 10' : ''}`));
+  if (Number(data.votes) > 0) {
+    text.append(document.createElement('br'), document.createTextNode(`(${Number(data.votes).toLocaleString('en-US')} votes)`));
+  }
+  group.append(iconLink, text);
+  imdb.parentNode.insertBefore(bar, imdb);
+  bar.append(imdb, group);
+  if (rating) kino?.remove();
+  loadBluebirdSiteRating(imdb, original);
+};
+// OMDb 密钥只保存在用户脚本管理器中，未配置时不发请求。
+const registerOmdbMenu = () => {
+  GM_registerMenuCommand('设置 OMDb API Key（IMDb 评分）', () => {
+    const input = window.prompt('请输入 OMDb API Key（在 omdbapi.com/apikey.aspx 申请）。\n留空并确定可清除密钥，保存后刷新页面生效。', GM_getValue('omdb_api_key') || '');
+    if (input === null) return;
+    GM_setValue('omdb_api_key', input.trim());
+    window.alert(input.trim() ? 'OMDb API Key 已保存，刷新页面后生效。' : 'OMDb API Key 已清除。');
+  });
+  GM_registerMenuCommand('检查 OMDb 连接与评分', async () => {
+    const id = getImdbId();
+    if (!id) {
+      window.alert('当前页面没有找到 IMDb 编号，请在影片详情页运行检查。');
+      return;
+    }
+    if (!String(GM_getValue('omdb_api_key') || '').trim()) {
+      window.alert('尚未配置 OMDb API Key，请先在脚本菜单中设置。');
+      return;
+    }
+    const result = await getOmdbRating(id, true);
+    if (result) {
+      const score = result.score ? result.score.toFixed(1) : '未提供';
+      const votes = result.votes ? result.votes.toLocaleString('en-US') : '未提供';
+      window.alert(`OMDb 查询成功（${id}）\nIMDb 评分：${score}\n评分人数：${votes}`);
+    } else {
+      window.alert(`OMDb 查询未成功（${id}）：\n${omdbLastFailure || '未收到有效数据。'}`);
+    }
+  });
+};
+let omdbLastFailure = '';
+// 即使 HTTP 401/429 也读取响应体，以区分密钥、额度和网络错误。
+const requestOmdb = (url) => new Promise((resolve, reject) => {
+  GM_xmlhttpRequest({
+    method: 'GET',
+    url,
+    responseType: 'json',
+    timeout: 10000,
+    onload: response => {
+      let data = response.response;
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (error) { data = null; }
+      }
+      resolve({ status: response.status, data });
+    },
+    ontimeout: () => reject(new Error('timeout')),
+    onerror: () => reject(new Error('network')),
+  });
+});
+const omdbFailureMessage = (status, data) => {
+  const reason = String(data?.Error || '').toLowerCase();
+  if (/limit|quota|too many/.test(reason) || status === 429) return 'OMDb 请求额度已用完或请求过于频繁。';
+  if (/invalid api key|invalid key/.test(reason)) return 'OMDb 返回密钥无效。请检查是否复制完整，以及是否已通过邮件激活。';
+  if (/no api key|api key required|unauthorized/.test(reason) || status === 401 || status === 403) return `OMDb 拒绝授权（HTTP ${status}）。请检查密钥是否激活及脚本管理器跨域权限。`;
+  if (/not found|incorrect imdb/.test(reason)) return 'OMDb 没有找到这部影片。';
+  if (status !== 200) return `OMDb 返回 HTTP ${status || '未知状态'}。`;
+  if (reason) return 'OMDb 返回错误，可能是影片未收录或密钥不可用。';
+  return 'OMDb 返回的数据格式无法识别。';
+};
+const getOmdbRating = async (id, force = false) => {
+  omdbLastFailure = '';
+  const apiKey = String(GM_getValue('omdb_api_key') || '').trim();
+  if (!apiKey || !/^tt\d+$/.test(id)) return null;
+  const cacheKey = `omdb_imdb_${id}`;
+  const cached = GM_getValue(cacheKey);
+  // 旧版本曾把缺少人数的结果缓存 30 天，立即重新查询以补齐。
+  if (!force && cached?.score && cached?.votes && Date.now() - cached.time < 30 * 24 * 60 * 60 * 1000) return cached;
+  try {
+    const { status, data } = await requestOmdb(`https://www.omdbapi.com/?i=${encodeURIComponent(id)}&apikey=${encodeURIComponent(apiKey)}`);
+    if (status !== 200 || data?.Response !== 'True' || (data.imdbID && data.imdbID !== id)) {
+      omdbLastFailure = omdbFailureMessage(status, data);
+      // 不输出 URL 或密钥；第三方错误文本也可能含敏感参数。
+      console.warn('OMDb：接口未返回匹配的影片，请检查密钥、额度或影片编号。');
+      return null;
+    }
+    const score = Number(data.imdbRating);
+    const votesText = String(data.imdbVotes || '');
+    const votes = /^\d[\d,]*$/.test(votesText) ? Number(votesText.replace(/,/g, '')) : 0;
+    if (!(score > 0 && score <= 10) && !votes) {
+      omdbLastFailure = 'OMDb 已找到影片，但没有返回 IMDb 评分和人数。';
+      return null;
+    }
+    const result = { score: score > 0 && score <= 10 ? score : 0, votes, time: Date.now() };
+    if (result.score && result.votes) GM_setValue(cacheKey, result);
+    return result;
+  } catch (error) {
+    omdbLastFailure = error?.message === 'timeout' ? '连接 OMDb 超时。' : '无法连接 OMDb，请检查网络或脚本管理器跨域权限。';
+    console.warn(`OMDb：${omdbLastFailure}`);
+    return null;
+  }
+};
+// 其他站点详情页只补 IMDb 评分区中缺失的字段；不从整页猜测其他平台的分数。
+const addOmdbMissingRating = async (imdbId) => {
+  if (CURRENT_SITE_NAME === 'BlueBird' || !GM_getValue('omdb_api_key')) return;
+  const links = Array.from(document.querySelectorAll('a[href*="imdb.com/title/"]'));
+  const anchor = links.find(link => (link.getAttribute('href') || '').includes(imdbId));
+  if (!anchor || anchor.dataset.omdbRatingChecked) return;
+  anchor.dataset.omdbRatingChecked = '1';
+  const cell = anchor.closest('td');
+  const nextCell = cell?.nextElementSibling;
+  const pairedCell = cell && nextCell?.tagName === 'TD' && !nextCell.querySelector('img, a') &&
+    /\d/.test(nextCell.textContent)
+    ? nextCell
+    : null;
+  const scope = anchor.closest('.imdb-info, .imdb-rating, .imdb_rating, .imdb-voters') || pairedCell || anchor.parentElement;
+  if (!scope) return;
+  const text = scope.textContent || '';
+  const scoreNode = scope.querySelector('.rating, #tenBaseRating, [itemprop="ratingValue"]');
+  const votesNode = scope.querySelector('#numVotes, [itemprop="ratingCount"], [itemprop="reviewCount"]');
+  const hasScore = !!scoreNode?.textContent.match(/\d+(?:\.\d+)?/) ||
+    /(?:imdb\s*:?\s*|\b)(?:10(?:\.0)?|[0-9](?:\.\d+)?)\s*\/\s*10\b/i.test(text) ||
+    /imdb\s*:?\s*(?:10(?:\.0)?|[0-9]\.\d+)\b/i.test(text);
+  const hasVotes = !!votesNode?.textContent.match(/\d/) || /[\d,.]+\s*(?:votes|ratings|人评价|人評價)/i.test(text);
+  if (hasScore && hasVotes) return;
+  const info = await getOmdbRating(imdbId);
+  if (!info || !anchor.isConnected) return;
+  const parts = [];
+  if (!hasScore && info.score) parts.push(`${info.score.toFixed(1)} / 10`);
+  if (!hasVotes && info.votes) parts.push(`(${info.votes.toLocaleString('en-US')} votes)`);
+  if (!parts.length || anchor.parentElement.querySelector('.omdb-imdb-supplement')) return;
+  const supplement = document.createElement('a');
+  supplement.className = 'omdb-imdb-supplement';
+  supplement.href = anchor.href;
+  supplement.target = '_blank';
+  supplement.rel = 'noreferrer';
+  supplement.style.cssText = 'color:inherit;text-decoration:none;margin-left:6px';
+  supplement.textContent = `${!hasScore ? 'IMDb ' : ''}${parts.join(' ')}`;
+  if (pairedCell) pairedCell.append(' ', supplement);
+  else anchor.after(supplement);
+};
+// 详情页只有评分图片；使用站内列表的文本评分，并按 IMDb 编号校验。
+const loadBluebirdSiteRating = async (anchor, originalLabel) => {
+  const id = (anchor.href.match(/\/title\/(tt\d+)/) || [])[1];
+  if (!id) return;
+  anchor.target = '_blank';
+  anchor.rel = 'noreferrer';
+  anchor.style.cssText = 'display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none';
+  const icon = document.createElement('img');
+  icon.alt = 'IMDb';
+  icon.style.cssText = 'width:64px;height:64px;vertical-align:middle';
+  icon.src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="16" width="56" height="32" rx="4" fill="#f5c518"/><text x="32" y="39" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="900" font-size="22" fill="#111">IMDb</text></svg>')}`;
+  const value = document.createElement('span');
+  value.textContent = '暂无评分';
+  anchor.replaceChildren(icon, value);
+  // OMDb 与站内评分并行；只覆盖 OMDb 实际返回的字段。
+  let siteScore = 0;
+  let omdbScore = 0;
+  let omdbVotes = 0;
+  const render = () => {
+    const score = omdbScore || siteScore;
+    value.textContent = score ? `${score.toFixed(1)} / 10` : '暂无评分';
+    if (omdbVotes) value.append(document.createElement('br'), document.createTextNode(`(${omdbVotes.toLocaleString('en-US')} votes)`));
+  };
+  getOmdbRating(id).then(info => {
+    if (!info) return;
+    omdbScore = info.score;
+    omdbVotes = info.votes;
+    render();
+  });
+  const key = `bluebird_site_imdb_${id}`;
+  const cached = GM_getValue(key);
+  if (cached && Date.now() - cached.time < 30 * 24 * 60 * 60 * 1000) {
+    siteScore = Number(cached.score) || 0;
+    render();
+    return;
+  }
+  // 原始标题通常是英文片名，站内搜索后必须匹配同一个 IMDb 编号。
+  let title = '';
+  let node = originalLabel?.nextSibling;
+  while (node && !(node.nodeType === 1 && node.tagName === 'BR')) {
+    title += node.textContent || '';
+    node = node.nextSibling;
+  }
+  title = title.replace(/^\s*:\s*/, '').trim();
+  if (!title) return;
+  try {
+    const response = await window.fetch(`/browse.php?search=${encodeURIComponent(title)}`, { credentials: 'same-origin' });
+    if (!response.ok) return;
+    const html = await response.text();
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const links = Array.from(page.querySelectorAll('a[href*="imdb.com/title/"]'));
+    const matched = links.find(item => (item.getAttribute('href') || '').includes(`/title/${id}/`));
+    const score = Number(matched?.textContent.match(/IMDb\s*:\s*(\d+(?:\.\d+)?)/i)?.[1]);
+    if (score > 0 && score <= 10) {
+      GM_setValue(key, { score, time: Date.now() });
+      siteScore = score;
+      render();
+    }
+  } catch (error) { /* 搜索不可用时保持空评分 */ }
+};
 const getImdbId = () => {
   let imdbLink = '';
   const imdbConfig = CURRENT_SITE_INFO.imdb;
@@ -534,6 +847,8 @@ const getDoubanInfoByIMDB = async (imdbId) => {
     }
     const doubanInfo = {
       director: attrs.director?.join(' / '),
+      cast: attrs.cast?.join(' / ') || attrs.actor?.join(' / ') || '',
+      year: Array.isArray(attrs.year) ? attrs.year.join(' / ') : (attrs.year || ''),
       runtime: attrs.movie_duration?.join(' / '),
       language: attrs.language?.join(' / '),
       genre: attrs.movie_type?.join(' / ') ?? '',
@@ -573,10 +888,12 @@ const getDoubanInfoBySubject = async (doubanId) => {
     }
     const {
       title = '', aka = [], images = {}, summary = '', rating = {}, ratings_count: votes,
-      genres = [], countries = [], directors = [],
+      genres = [], countries = [], directors = [], casts = [], year = '',
     } = doubanData;
     return {
       director: directors.map(item => item.name).join(' / '),
+      cast: casts.map(item => item.name).join(' / '),
+      year,
       runtime: '',
       language: '',
       genre: genres.join(' / '),
@@ -660,6 +977,8 @@ const formatDoubanInfo = async (domString) => {
   }
   return {
     director: director.map(item => item.name),
+    cast: (jsonData.actor || []).map(item => item.name).join(' / '),
+    year: (jsonData.datePublished || '').slice(0, 4),
     runtime,
     language,
     genre: genre?.join(' / ') ?? '',
@@ -2265,7 +2584,7 @@ const insertListTitle = (titleLink, titleText, doubanLink, doubanId, imdbId = ''
   wrapper.style.setProperty('display', 'block', 'important');
   wrapper.style.setProperty('text-align', 'left', 'important');
   const anchor = document.createElement('a');
-  anchor.href = doubanLink;
+  anchor.href = CURRENT_SITE_NAME === 'BlueBird' ? titleLink.href : doubanLink;
   anchor.target = '_blank';
   anchor.rel = 'noreferrer';
   anchor.title = titleText;
@@ -2273,7 +2592,7 @@ const insertListTitle = (titleLink, titleText, doubanLink, doubanId, imdbId = ''
   // 字体样式逐个拷贝原标题的计算样式，直接设在链接元素上：
   // 站点样式表往往单独规定 a 的颜色与下划线，设在父容器上会被它盖掉，
   // 中文片名就会变成默认的链接蓝色，与原标题不一致
-  const titleStyle = getComputedStyle(titleLink);
+  const titleStyle = getComputedStyle(CURRENT_SITE_NAME === 'BlueBird' ? (titleLink.querySelector('span') || titleLink) : titleLink);
   ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecoration'].forEach(property => {
     anchor.style[property] = titleStyle[property];
   });
@@ -2519,6 +2838,11 @@ const resolveListEntry = async (release, imdbId) => {
 };
 const addDoubanTitleToList = async (item) => {
   const release = parseReleaseTitle(item.text);
+  if (CURRENT_SITE_NAME === 'BlueBird' && item.imdbId) {
+    const match = item.row?.querySelector('a[href*="imdb.com/title/"]')?.textContent.match(/IMDb\s*:\s*(\d+(?:\.\d+)?)/i);
+    const score = Number(match?.[1]);
+    if (score > 0 && score <= 10) GM_setValue(`bluebird_site_imdb_${item.imdbId}`, { score, time: Date.now() });
+  }
   item.links.forEach(({ link }) => {
     link.dataset.doubanListTitle = '1';
   });
@@ -2537,6 +2861,18 @@ const addDoubanTitleToList = async (item) => {
     ? merged.tmdbUrl
     : DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
   insertListTitle(item.link, formatListTitle(merged, release, episodeCount), titleLink, doubanId, item.imdbId, release);
+  if (CURRENT_SITE_NAME === 'BlueBird') {
+    const imdb = item.row?.querySelector('a[href*="imdb.com/title/"]');
+    const rating = getListRating(merged, doubanId);
+    if (imdb && rating && !item.row.querySelector('.bluebird-list-rating')) {
+      const anchor = imdb.cloneNode(false);
+      anchor.className = 'bluebird-list-rating';
+      anchor.href = rating.link;
+      anchor.textContent = `${rating.label}: ${rating.value}`;
+      anchor.style.marginLeft = '6px';
+      imdb.after(anchor);
+    }
+  }
 };
 // 列表可能由脚本异步渲染（筛选、翻页、无限滚动），监听 DOM 变化补插新增的种子
 const observeListTitles = () => {
@@ -3522,6 +3858,9 @@ export {
   addToPtpPage,
   addToANTPage,
   addToTlPage,
+  addToBluebirdPage,
+  registerOmdbMenu,
+  addOmdbMissingRating,
   normalizePtpRatingsTable,
   addPtpGroupNames,
   getDoubanId,

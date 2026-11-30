@@ -58,6 +58,8 @@ export default defineConfig({
           '*://eiga.moi/torrents/*',
           '*://eiga.moi/torrents',
           '*://eiga.moi/torrents?*',
+          '*://bluebird-hd.org/browse.php*',
+          '*://bluebird-hd.org/details.php*',
           '*://hdbits.org/browse.php*',
           '*://hdbits.org/details.php?id=*',
           '*://hdbits.org/requests/show_request?id=*',
@@ -100,6 +102,7 @@ export default defineConfig({
           '*.doubanio.com',
           // TMDB 兜底数据源；图片 CDN（image.tmdb.org）走 <img> 直连，不需要 connect
           'api.themoviedb.org',
+          'www.omdbapi.com',
         ],
       },
       build: {
