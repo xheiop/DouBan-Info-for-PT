@@ -40,6 +40,9 @@ export default defineConfig({
         },
         namespace: 'https://github.com/techmovie/DouBan-Info-for-PT',
         match: [
+          '*://passthepopcorn.me/',
+          '*://passthepopcorn.me/?*',
+          '*://passthepopcorn.me/index.php*',
           '*://passthepopcorn.me/torrents.php*',
           '*://passthepopcorn.me/torrents.php?id=*',
           '*://passthepopcorn.me/requests.php?action=view&id=*',

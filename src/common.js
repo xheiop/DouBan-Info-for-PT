@@ -506,9 +506,122 @@ const getOmdbRating = async (id, force = false) => {
     return null;
   }
 };
+// HDB 的 IMDb 链接位于影片标题，实际评分独立放在 #imdbinfo 表格中。
+// 标签改名不依赖豆瓣或 OMDb 是否有评分。
+const normalizeHdbImdbRating = () => {
+  if (CURRENT_SITE_NAME !== 'HDB') return null;
+  const row = Array.from(document.querySelectorAll('#imdbinfo tr')).find(row => {
+    const label = row.querySelector('th');
+    return label && /^(?:IMDB\s+)?Rating$/i.test(label.textContent.trim());
+  });
+  const label = row?.querySelector('th');
+  if (label) label.textContent = 'IMDB Rating';
+  return row?.querySelector('td') || null;
+};
+const addHdbOmdbMissingRating = async (imdbId, cell) => {
+  if (!cell || cell.dataset.omdbRatingChecked) return;
+  cell.dataset.omdbRatingChecked = '1';
+  const text = cell.textContent.trim();
+  const score = Number(text.match(/^(10(?:\.0)?|[0-9](?:\.\d+)?)\b/)?.[1]);
+  const hasScore = score > 0 && score <= 10;
+  const hasVotes = /[\d,]+\s+votes/i.test(text);
+  if (hasScore && hasVotes) return;
+  const info = await getOmdbRating(imdbId);
+  if (!info || !cell.isConnected) return;
+  const parts = [];
+  if (!hasScore && info.score) parts.push(`${info.score.toFixed(1)} / 10`);
+  if (!hasVotes && info.votes) parts.push(`(${info.votes.toLocaleString('en-US')} votes)`);
+  if (!parts.length || cell.querySelector('.omdb-imdb-supplement')) return;
+  const link = document.createElement('a');
+  link.className = 'omdb-imdb-supplement';
+  link.href = `https://www.imdb.com/title/${imdbId}/`;
+  link.target = '_blank';
+  link.rel = 'noreferrer';
+  link.style.cssText = 'color:inherit;text-decoration:none';
+  link.textContent = parts.join(' ');
+  cell.append(' ', link);
+};
+// iTS、HDS 的评分满分与人数统一放在评分值旁，保留原有星星和字体。
+const formatNativeTableImdb = async (imdbId) => {
+  const selector = CURRENT_SITE_NAME === 'iTS' ? '.IMDBtable tr' : '#imdb tr';
+  const rows = Array.from(document.querySelectorAll(selector));
+  const row = rows.find(row => /^(?:IMDB\s+)?Rating:$/i.test(row.querySelector('td, th')?.textContent.trim() || ''));
+  const target = row?.querySelectorAll('td')[1];
+  if (!target || target.dataset.omdbRatingChecked) return;
+  target.dataset.omdbRatingChecked = '1';
+  const label = row.querySelector('td, th');
+  (label.querySelector('b') || label).textContent = 'IMDB Rating:';
+  const votesRow = CURRENT_SITE_NAME === 'HDS'
+    ? rows.find(row => /^Votes:$/i.test(row.querySelector('td, th')?.textContent.trim() || ''))
+    : null;
+  const originalVotes = votesRow?.querySelectorAll('td')[1]?.textContent || '';
+  let votes = Number(originalVotes.replace(/[^\d]/g, '')) ||
+    Number(target.textContent.match(/[（(]([\d,]+)\s+votes/i)?.[1]?.replace(/,/g, '')) || 0;
+  if (votesRow) { votesRow.hidden = true; votesRow.style.display = 'none'; }
+  const walker = document.createTreeWalker(target, 4);
+  let scoreText;
+  while (walker.nextNode()) {
+    if (/^\s*(?:10(?:\.0)?|[0-9](?:\.\d+)?)\s*(?:\/\s*10)?(?:\s*[（(][\d,]+\s+votes[）)])?\s*$/.test(walker.currentNode.textContent)) {
+      scoreText = walker.currentNode;
+      break;
+    }
+  }
+  let score = Number(scoreText?.textContent.trim().match(/^\d+(?:\.\d+)?/)?.[0]) || 0;
+  if (!scoreText) {
+    scoreText = document.createTextNode('');
+    target.appendChild(scoreText);
+  }
+  const render = () => {
+    scoreText.textContent = score ? `${score.toFixed(1)}/10${votes ? `（${votes} votes）` : ''}` : '暂无评分';
+  };
+  render();
+  if ((!score || !votes) && GM_getValue('omdb_api_key')) {
+    const info = await getOmdbRating(imdbId);
+    if (info && target.isConnected) {
+      score = score || info.score;
+      votes = votes || info.votes;
+      render();
+    }
+  }
+};
+// 外链按钮不承担评分展示；仅向站点本来显示分数的位置补分。
+const addNativeOmdbRating = async (imdbId) => {
+  const site = CURRENT_SITE_NAME;
+  if (!['HDF', 'iTS', 'HDS', 'BHD', 'BLU', 'ACM', 'AR', 'FL'].includes(site)) return false;
+  if (['BLU', 'ACM', 'AR', 'FL'].includes(site)) return true;
+  if (site === 'iTS' || site === 'HDS') {
+    await formatNativeTableImdb(imdbId);
+    return true;
+  }
+  let target;
+  if (site === 'HDF') {
+    const imdb = document.querySelector('.torrent_description a[href*="imdb.com/title"]');
+    let node = imdb?.nextSibling;
+    while (node && !(node.nodeType === 1 && node.tagName === 'A')) {
+      if (node.nodeType === 1 && node.tagName === 'STRONG') { target = node; break; }
+      node = node.nextSibling;
+    }
+  } else target = document.querySelector('.badge-meta[title="IMDb Rating"] a');
+  if (!target || target.dataset.omdbRatingChecked) return true;
+  target.dataset.omdbRatingChecked = '1';
+  if (/(?:^|\s)(?:10(?:\.0+)?|[1-9](?:\.\d+)?)(?:\s|$)/.test(target.textContent.trim())) return true;
+  if (!GM_getValue('omdb_api_key')) return true;
+  const info = await getOmdbRating(imdbId);
+  if (info?.score && target.isConnected) {
+    if (site === 'HDF') target.textContent = info.score.toFixed(1);
+    else target.append(document.createTextNode(` ${info.score.toFixed(2)}`));
+  }
+  return true;
+};
 // 其他站点详情页只补 IMDb 评分区中缺失的字段；不从整页猜测其他平台的分数。
 const addOmdbMissingRating = async (imdbId) => {
+  const hdbCell = normalizeHdbImdbRating();
+  if (await addNativeOmdbRating(imdbId)) return;
   if (CURRENT_SITE_NAME === 'BlueBird' || !GM_getValue('omdb_api_key')) return;
+  if (CURRENT_SITE_NAME === 'HDB') {
+    await addHdbOmdbMissingRating(imdbId, hdbCell);
+    return;
+  }
   const links = Array.from(document.querySelectorAll('a[href*="imdb.com/title/"]'));
   const anchor = links.find(link => (link.getAttribute('href') || '').includes(imdbId));
   if (!anchor || anchor.dataset.omdbRatingChecked) return;
@@ -1459,7 +1572,8 @@ const replaceNativeInfo = (doubanData, doubanLink, titleLink = doubanLink) => {
         .replace(/\{score\}/g, score)
         .replace(/\{scorePercent\}/g, scorePercent)
         .replace(/\{scoreWidth\}/g, scoreWidth)
-        .replace(/\{votesComma\}/g, votesComma);
+        .replace(/\{votesComma\}/g, votesComma)
+        .replace(/\{votesText\}/g, Number(votes) > 0 ? `（${Number(votes)} votes）` : '');
       // 星星图标沿用站点自身的满星/空星片段（如 HDS 的盒式星级），按豆瓣分折算满星数
       if (starFullHtml && starEmptyHtml) {
         const fullStars = Math.max(0, Math.min(10, Math.round(parseFloat(score))));
@@ -2836,6 +2950,64 @@ const resolveListEntry = async (release, imdbId) => {
   cache.set(key, pending);
   return pending;
 };
+// HDF 列表的外链按钮使用现有豆瓣图标，并继承站点按钮和图片尺寸。
+const addHdfListDoubanLink = (item, doubanId) => {
+  if (!doubanId) return;
+  const imdb = item.row?.querySelector('.db-links-container a[href*="imdb.com/title"]');
+  if (!imdb || imdb.parentElement.querySelector('.douban-hdf-list-link')) return;
+  const template = document.createElement('template');
+  template.innerHTML = CURRENT_SITE_INFO.addLinkButtonHtml || '';
+  const source = template.content.querySelector('img');
+  if (!source) return;
+  const link = document.createElement('a');
+  link.className = `${imdb.className} douban-hdf-list-link`;
+  link.href = DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
+  link.target = '_blank';
+  link.rel = 'noreferrer noopener';
+  link.title = '豆瓣';
+  const image = source.cloneNode(false);
+  image.alt = '豆瓣';
+  const originalImage = imdb.querySelector('img');
+  if (originalImage) {
+    const style = getComputedStyle(originalImage);
+    ['width', 'height', 'objectFit', 'verticalAlign'].forEach(property => {
+      if (style[property] && style[property] !== 'auto') image.style[property] = style[property];
+    });
+  }
+  link.appendChild(image);
+  imdb.after(link);
+};
+// HDB 列表的检索结果没有评分，多个版本按豆瓣条目共用一次详情请求。
+const hdbRatingPending = new Map();
+const addHdbListRating = async (item, merged, release) => {
+  const imdb = item.row?.querySelector('a[data-imdb-link*="imdb.com/title/"]');
+  const doubanId = merged.id;
+  if (!imdb || !doubanId || item.row.querySelector('.douban-hdb-list-rating')) return;
+  let pending = hdbRatingPending.get(doubanId);
+  if (!pending) {
+    // 与常规列表查询共用闸门，避免批量评分请求叠加悬浮窗请求。
+    pending = getSubjectDetail(doubanId, item.imdbId, false, release);
+    hdbRatingPending.set(doubanId, pending);
+  }
+  const detail = await pending;
+  if (!imdb.isConnected || item.row.querySelector('.douban-hdb-list-rating')) return;
+  // 用户指定豆瓣评分：TMDB 评分和无评分均不显示，也不误链豆瓣。
+  const rating = detail && getListRating(detail, doubanId, false);
+  if (!rating) return;
+  const anchor = document.createElement('a');
+  anchor.className = 'douban-hdb-list-rating';
+  anchor.href = rating.link;
+  anchor.target = '_blank';
+  anchor.rel = 'noreferrer';
+  anchor.textContent = `${rating.label}: ${rating.value}`;
+  const style = getComputedStyle(imdb);
+  ['fontSize', 'color', 'fontWeight', 'fontFamily', 'fontStyle', 'lineHeight', 'letterSpacing', 'textDecoration'].forEach(property => {
+    anchor.style[property] = style[property];
+  });
+  anchor.style.marginLeft = '6px';
+  anchor.style.marginRight = '4px';
+  imdb.after(anchor);
+};
 const addDoubanTitleToList = async (item) => {
   const release = parseReleaseTitle(item.text);
   if (CURRENT_SITE_NAME === 'BlueBird' && item.imdbId) {
@@ -2861,6 +3033,10 @@ const addDoubanTitleToList = async (item) => {
     ? merged.tmdbUrl
     : DOUBAN_SUBJECT_URL.replace('{doubanId}', doubanId);
   insertListTitle(item.link, formatListTitle(merged, release, episodeCount), titleLink, doubanId, item.imdbId, release);
+  if (CURRENT_SITE_NAME === 'HDB') {
+    await addHdbListRating(item, merged, release);
+  }
+  if (CURRENT_SITE_NAME === 'HDF') addHdfListDoubanLink(item, doubanId);
   if (CURRENT_SITE_NAME === 'BlueBird') {
     const imdb = item.row?.querySelector('a[href*="imdb.com/title/"]');
     const rating = getListRating(merged, doubanId);
@@ -3255,8 +3431,11 @@ const renderTop10Movie = (movie, data) => {
     if (synopsis && data.summary) {
       synopsis.textContent = data.summary;
     }
-  } else {
+  } else if (movie.view === 'list') {
     addTop10ListRating(movie, data.rating);
+  } else if (movie.view === 'home') {
+    const title = movie.titleParent.querySelector('.douban-top10-title a');
+    if (title) title.style.fontWeight = getComputedStyle(movie.titleLink.querySelector('strong') || movie.titleLink).fontWeight;
   }
   refreshTop10Tooltips();
 };
@@ -3349,6 +3528,74 @@ const addDoubanTitlesToPtpTop10 = async () => {
   observeTop10Movies();
   observeTop10Tooltips();
   await processTop10Movies();
+};
+// 首页的三组最新资源共用 coverViewJsonData；只解析 JSON，绝不执行站点脚本。
+const collectPtpHomeMovies = () => {
+  const panel = document.querySelector('#last5t[data-coverviewindex]');
+  if (!panel) return [];
+  const index = panel.getAttribute('data-coverviewindex');
+  let entries = [];
+  const pattern = new RegExp(`coverViewJsonData\\s*\\[\\s*${index}\\s*\\]\\s*=\\s*(\\{[^\\n]*\\})\\s*;`);
+  for (const script of document.querySelectorAll('script:not([src])')) {
+    const match = script.textContent.match(pattern);
+    if (!match) continue;
+    try { entries = JSON.parse(match[1]).Movies || []; } catch (error) { /* 结构变化时使用页面标题 */ }
+    break;
+  }
+  const movies = [];
+  panel.querySelectorAll('table.last5-movies__table').forEach(table => {
+    const rows = table.querySelectorAll('tr');
+    const posters = rows[0]?.querySelectorAll('a.last5-movies__link') || [];
+    const titles = rows[1]?.querySelectorAll('a.l_movie[href*="torrents.php?id="]') || [];
+    titles.forEach((titleLink, i) => {
+      const node = titleLink.closest('td');
+      const poster = posters[i];
+      const groupId = getTop10GroupId(titleLink);
+      if (!node || node.dataset.doubanTop10 || !groupId) return;
+      const metadata = entries[Number(poster?.getAttribute('data-coverviewjsonindex'))];
+      const valid = metadata && String(metadata.GroupId) === groupId ? metadata : null;
+      const digits = String(valid?.ImdbId || '').match(/^(?:tt)?(\d+)$/i)?.[1];
+      const br = titleLink.nextElementSibling;
+      movies.push({
+        node,
+        view: 'home',
+        titleLink,
+        groupId,
+        title: valid?.Title || titleLink.textContent.trim(),
+        year: valid?.Year || getTop10Year(poster?.getAttribute('title')),
+        imdbId: digits ? `tt${digits.padStart(7, '0')}` : '',
+        titleParent: node,
+        titleRef: br?.tagName === 'BR' ? br.nextSibling : titleLink.nextSibling,
+      });
+    });
+  });
+  return movies;
+};
+let ptpHomeBatchRunning = false;
+const processPtpHomeMovies = async () => {
+  if (ptpHomeBatchRunning) return;
+  ptpHomeBatchRunning = true;
+  try {
+    let movies = collectPtpHomeMovies();
+    while (movies.length) {
+      const workers = Array.from({ length: Math.min(LIST_SEARCH_CONCURRENCY, movies.length) }, async () => {
+        while (movies.length) await addToPtpTop10Movie(movies.shift());
+      });
+      await Promise.all(workers);
+      movies = collectPtpHomeMovies();
+    }
+  } finally {
+    ptpHomeBatchRunning = false;
+  }
+};
+const addDoubanTitlesToPtpHome = async () => {
+  observeTop10Tooltips();
+  let timer;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(processPtpHomeMovies, 300);
+  }).observe(document.body, { childList: true, subtree: true });
+  await processPtpHomeMovies();
 };
 // ============================================================================
 // ANT（anthelion.me）的列表页：影片浏览页与 Top 10 / Top 100 / Top 250
@@ -3861,6 +4108,7 @@ export {
   addToBluebirdPage,
   registerOmdbMenu,
   addOmdbMissingRating,
+  normalizeHdbImdbRating,
   normalizePtpRatingsTable,
   addPtpGroupNames,
   getDoubanId,
@@ -3873,6 +4121,7 @@ export {
   addDarkLinkButton,
   addDoubanTitlesToList,
   addDoubanTitlesToPtpTop10,
+  addDoubanTitlesToPtpHome,
   addDoubanTitlesToAntList,
   addDoubanTitlesToAntTop10,
   setListTmdb,
