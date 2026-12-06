@@ -1,15 +1,15 @@
-import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
-import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
-import { isBracketListYear } from '../../list/config';
-import { bindListPopupWithDetail } from '../../list/popup';
-import { copyTextStyle, findImdbIdIn } from '../../list/dom';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '@/const';
+import { parseReleaseTitle, formatListTitle } from '@/release-name';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '@/list/data';
+import { isBracketListYear } from '@/list/config';
+import { bindListPopupWithDetail } from '@/list/popup';
+import { copyTextStyle, findImdbIdIn } from '@/list/dom';
 import { pickAntYear } from './list';
-import { createBatchRunner, observeDomChanges } from '../../core/batch';
-import { logError } from '../../core/log';
-import type { ListRating } from '../../list/data';
-import type { MediaInfo } from '../../media/model';
-import type { ReleaseInfo } from '../../release-name';
+import { createBatchRunner, observeDomChanges } from '@/core/batch';
+import { logError } from '@/core/log';
+import type { ListRating } from '@/list/data';
+import type { MediaInfo } from '@/media/model';
+import type { ReleaseInfo } from '@/release-name';
 
 // 榜单里的一格（td.top10main）
 interface AntTop10Movie {

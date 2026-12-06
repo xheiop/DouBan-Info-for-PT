@@ -1,4 +1,4 @@
-import { titleKey } from '../core/text';
+import { titleKey } from '@/core/text';
 import $ from 'jquery';
 
 // 片名末尾的年份，如 「Titanic (1997)」→ 1997

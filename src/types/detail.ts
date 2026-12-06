@@ -1,4 +1,4 @@
-import type { MediaInfo } from '../media/model';
+import type { MediaInfo } from '@/media/model';
 
 // 详情页的两个跳转地址
 export interface DetailLinks {

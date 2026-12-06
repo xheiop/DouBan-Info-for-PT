@@ -1,15 +1,15 @@
 // 详情页的整段流程：读缓存 → 取豆瓣 → 按字段合并 TMDB → 算链接 → 交给站点适配器渲染
-import { getDoubanSubjectUrl } from '../const';
-import { containsChinese } from '../core/text';
-import { logError } from '../core/log';
+import { getDoubanSubjectUrl } from '@/const';
+import { containsChinese } from '@/core/text';
+import { logError } from '@/core/log';
 import {
   fetchDoubanInfoByImdb, fetchDoubanInfoBySearch, doubanDetailCache, DOUBAN_DETAIL_CACHE_EXPIRE_TIME,
-} from '../douban/api';
+} from '@/douban/api';
 import { addDarkLinkButton } from './native';
-import { normalizeMediaInfo } from '../media/model';
-import { mergeTmdbInfo } from '../tmdb';
-import type { MediaInfo } from '../media/model';
-import type { SiteAdapter } from '../types/detail';
+import { normalizeMediaInfo } from '@/media/model';
+import { mergeTmdbInfo } from '@/tmdb';
+import type { MediaInfo } from '@/media/model';
+import type { SiteAdapter } from '@/types/detail';
 
 // 读取本地缓存的豆瓣数据，过期视为未命中。旧版本写入的缓存是另一种结构，读出来整理成统一结构；
 // 旧版本在豆瓣 API 没有中文别名时会把英文片名存进缓存，这类缓存同样视为未命中重新获取

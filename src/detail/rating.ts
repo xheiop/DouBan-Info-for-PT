@@ -1,5 +1,5 @@
-import { formatRating } from '../media/model';
-import type { MediaInfo } from '../media/model';
+import { formatRating } from '@/media/model';
+import type { MediaInfo } from '@/media/model';
 
 export interface DetailRating {
   source: 'douban' | 'tmdb';

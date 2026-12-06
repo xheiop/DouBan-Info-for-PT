@@ -1,13 +1,13 @@
-import { CURRENT_SITE_INFO } from '../const';
-import { hasChineseText, fillPlaceholder } from '../core/text';
+import { CURRENT_SITE_INFO } from '@/const';
+import { hasChineseText, fillPlaceholder } from '@/core/text';
 import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
 import { renderDoubanCard } from './card';
 import { formatThousands } from './rating';
-import { formatRating } from '../media/model';
+import { formatRating } from '@/media/model';
 import $ from 'jquery';
-import type { MediaInfo } from '../media/model';
-import type { DetailLinks } from '../types/detail';
-import type { SiteConfig } from '../types/site-config';
+import type { MediaInfo } from '@/media/model';
+import type { DetailLinks } from '@/types/detail';
+import type { SiteConfig } from '@/types/site-config';
 
 // BTN 横幅下方新增中文片名行：中文片名点击跳转片名数据的来源（豆瓣或 TMDB），其后保留站点原英文片名与年份，
 // 如「翠鸟谋杀案 Marble Hall Murders (2026)」，横幅本身保持站点原样

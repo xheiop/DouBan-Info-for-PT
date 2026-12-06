@@ -1,17 +1,17 @@
 // 站点适配器：站点配置里的 adapter 字段选择站点专属实现，没有配置的站点走通用实现。
 // 通用实现由 YAML 配置驱动（就地融合或豆瓣卡片），专属实现是整页结构都不一样的站点
-import { resolveSeason } from '../detail/season';
-import { renderGenericDetail } from '../detail/native';
-import { getDoubanSubjectUrl } from '../const';
-import { addDoubanTitlesToList } from '../list/generic';
+import { resolveSeason } from '@/detail/season';
+import { renderGenericDetail } from '@/detail/native';
+import { getDoubanSubjectUrl } from '@/const';
+import { addDoubanTitlesToList } from '@/list/generic';
 import { renderPtpDetail, addPtpGroupNames } from './ptp/detail';
 import { replacePtpTrailer } from './ptp/trailer';
 import { renderAntDetail } from './ant/detail';
 import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
-import type { MediaInfo } from '../media/model';
-import type { DetailLinks, SiteAdapter } from '../types/detail';
-import type { SiteConfig } from '../types/site-config';
+import type { MediaInfo } from '@/media/model';
+import type { DetailLinks, SiteAdapter } from '@/types/detail';
+import type { SiteConfig } from '@/types/site-config';
 
 // 剧集换到其他季后，片名、评分、豆瓣入口都要指向那一季的豆瓣条目，
 // 不能沿用入口按第一季算好的链接

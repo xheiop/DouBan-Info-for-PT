@@ -1,6 +1,6 @@
-import { numberToChinese, stripSeasonSuffix, normalizeTitle } from '../core/text';
-import type { MediaInfo } from '../media/model';
-import type { ReleaseInfo } from '../release-name';
+import { numberToChinese, stripSeasonSuffix, normalizeTitle } from '@/core/text';
+import type { MediaInfo } from '@/media/model';
+import type { ReleaseInfo } from '@/release-name';
 
 // 匹配只看这几个字段
 type Candidate = Pick<MediaInfo, 'title' | 'originalTitle' | 'year' | 'subtype'>;

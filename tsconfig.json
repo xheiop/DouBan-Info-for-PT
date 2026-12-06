@@ -11,7 +11,10 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     // vite/client：import './style.css' 等资源模块；vite-plugin-monkey/global：GM_* 全局 API
-    "types": ["vite/client", "vite-plugin-monkey/global"]
+    "types": ["vite/client", "vite-plugin-monkey/global"],
+    "paths": {
+      "@/*": ["./src/*"]
+    },
   },
   "include": ["src"]
 }

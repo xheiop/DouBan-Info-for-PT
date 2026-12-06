@@ -1,10 +1,10 @@
-import { escapeHtml, hasChineseText } from '../../core/text';
-import { dedupePrependedTitle } from '../../detail/title';
-import { getDetailRating, formatThousands } from '../../detail/rating';
-import { joinList } from '../../media/model';
+import { escapeHtml, hasChineseText } from '@/core/text';
+import { dedupePrependedTitle } from '@/detail/title';
+import { getDetailRating, formatThousands } from '@/detail/rating';
+import { joinList } from '@/media/model';
 import $ from 'jquery';
-import type { MediaInfo } from '../../media/model';
-import type { DetailLinks } from '../../types/detail';
+import type { MediaInfo } from '@/media/model';
+import type { DetailLinks } from '@/types/detail';
 
 // ANT 详情页评分栏的豆瓣图标：站点自带的几个外站评分都是 SVG 位图
 // （TMDb、IMDb 是 50px 宽的标标，烂番茄是 30px 高的图标），豆瓣按同一套规范做，

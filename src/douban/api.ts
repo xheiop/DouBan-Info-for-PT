@@ -1,11 +1,11 @@
-import { DOUBAN_API_URL, DOUBAN_SUGGEST_URL, DOUBAN_WEB_SEARCH_URL, getDoubanSubjectUrl } from '../const';
-import { containsChinese, stripSeasonSuffix } from '../core/text';
-import { gmFetch } from '../core/http';
-import { createStore } from '../core/storage';
-import { createMediaInfo, isSeries } from '../media/model';
-import type { LegacyMediaInfo, MediaInfo, MediaSubtype } from '../media/model';
+import { DOUBAN_API_URL, DOUBAN_SUGGEST_URL, DOUBAN_WEB_SEARCH_URL, getDoubanSubjectUrl } from '@/const';
+import { containsChinese, stripSeasonSuffix } from '@/core/text';
+import { gmFetch } from '@/core/http';
+import { createStore } from '@/core/storage';
+import { createMediaInfo, isSeries } from '@/media/model';
+import type { LegacyMediaInfo, MediaInfo, MediaSubtype } from '@/media/model';
 import $ from 'jquery';
-import { logError } from '../core/log';
+import { logError } from '@/core/log';
 
 // 豆瓣数据层。错误处理约定（列表页 list/data.ts、TMDB tmdb.ts 相同）：
 //   请求层（gmFetch、fetchDoubanApi）失败时抛出，错误上带 HTTP 状态码；

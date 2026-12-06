@@ -1,4 +1,4 @@
-import { CURRENT_SITE_INFO } from '../const';
+import { CURRENT_SITE_INFO } from '@/const';
 import $ from 'jquery';
 
 // 详情页的 IMDb 编号。imdb 配置可以是一个选择器，也可以按页面类型给多个

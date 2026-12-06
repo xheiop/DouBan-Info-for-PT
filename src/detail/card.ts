@@ -1,9 +1,9 @@
-import { CURRENT_SITE_INFO } from '../const';
-import { escapeHtml } from '../core/text';
-import { gmFetch } from '../core/http';
+import { CURRENT_SITE_INFO } from '@/const';
+import { escapeHtml } from '@/core/text';
+import { gmFetch } from '@/core/http';
 import $ from 'jquery';
-import { logError } from '../core/log';
-import type { MediaInfo } from '../media/model';
+import { logError } from '@/core/log';
+import type { MediaInfo } from '@/media/model';
 
 // 豆瓣卡片：取豆瓣的 output_card 页面，样式与结构嵌进站点页面，补上简介与海报。
 // 先请求、解析成功再插入容器：页面结构不对（如触发了豆瓣安全验证）时不在站点上留下空框

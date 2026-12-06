@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import path from 'path';
 import monkey, { cdn } from 'vite-plugin-monkey';
 import { siteConfigPlugin, loadSiteConfigs, collectMatches } from './scripts/site-config';
 
@@ -52,5 +53,10 @@ export default defineConfig({
     // 产物不进仓库，由发版 workflow 上传到 GitHub Release。
     // dist/ 只留着给老版本用户过渡（见 dist/README.md），构建不再写那里
     outDir: './build',
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+    },
   },
 });

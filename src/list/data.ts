@@ -1,16 +1,16 @@
-import { getDoubanSubjectUrl } from '../const';
-import { containsChinese, numberToChinese, stripSeasonSuffix, titleKey } from '../core/text';
-import { createRequestGate } from '../core/http';
-import { createStore } from '../core/storage';
-import { fetchDoubanApi, getLargePoster, fromDoubanSubject } from '../douban/api';
-import { createMediaInfo, normalizeMediaInfo } from '../media/model';
+import { getDoubanSubjectUrl } from '@/const';
+import { containsChinese, numberToChinese, stripSeasonSuffix, titleKey } from '@/core/text';
+import { createRequestGate } from '@/core/http';
+import { createStore } from '@/core/storage';
+import { fetchDoubanApi, getLargePoster, fromDoubanSubject } from '@/douban/api';
+import { createMediaInfo, normalizeMediaInfo } from '@/media/model';
 import { pickListSubject, isSameListSubject } from './match';
-import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '../tmdb';
-import { logError } from '../core/log';
-import type { HttpError } from '../core/http';
-import type { DoubanImdbResponse, DoubanSearchResponse, DoubanSubject } from '../douban/api';
-import type { MediaInfo } from '../media/model';
-import type { ReleaseInfo } from '../release-name';
+import { mergeTmdbInfo, getTmdbSeasonEpisodeCount } from '@/tmdb';
+import { logError } from '@/core/log';
+import type { HttpError } from '@/core/http';
+import type { DoubanImdbResponse, DoubanSearchResponse, DoubanSubject } from '@/douban/api';
+import type { MediaInfo } from '@/media/model';
+import type { ReleaseInfo } from '@/release-name';
 
 // 列表条目的匹配结果：合并过 TMDB 的影片信息，与剧集该季的总集数（电影、取不到时为 0）
 export interface ListEntry {

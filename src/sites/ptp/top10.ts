@@ -1,12 +1,12 @@
-import { containsChinese, hasChineseText } from '../../core/text';
-import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
-import { createBatchRunner, observeDomChanges } from '../../core/batch';
+import { containsChinese, hasChineseText } from '@/core/text';
+import { parseReleaseTitle, formatListTitle } from '@/release-name';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '@/list/data';
+import { createBatchRunner, observeDomChanges } from '@/core/batch';
 import { PTP_TOP10_DOUBAN_ICON, PTP_TMDB_ICON } from './icons';
-import { copyTextStyle, findImdbIdIn } from '../../list/dom';
-import { logError } from '../../core/log';
-import type { ListRating } from '../../list/data';
-import type { ReleaseInfo } from '../../release-name';
+import { copyTextStyle, findImdbIdIn } from '@/list/dom';
+import { logError } from '@/core/log';
+import type { ListRating } from '@/list/data';
+import type { ReleaseInfo } from '@/release-name';
 
 // 四种视图里的一部影片
 interface PtpTop10Movie {

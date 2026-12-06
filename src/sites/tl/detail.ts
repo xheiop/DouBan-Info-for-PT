@@ -1,7 +1,7 @@
-import { escapeHtml, hasChineseText } from '../../core/text';
-import { getDetailRating, formatThousands } from '../../detail/rating';
-import type { MediaInfo } from '../../media/model';
-import type { DetailLinks } from '../../types/detail';
+import { escapeHtml, hasChineseText } from '@/core/text';
+import { getDetailRating, formatThousands } from '@/detail/rating';
+import type { MediaInfo } from '@/media/model';
+import type { DetailLinks } from '@/types/detail';
 
 // TL 评分栏的豆瓣小图标：站点自带的 IMDb 图标高 20px（.imdb-info #imdbImg），
 // 豆瓣图标按同样高度做一块绿色圆角牌，40×20 与 IMDb 图标的宽高比协调

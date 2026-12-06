@@ -1,11 +1,11 @@
-import { escapeHtml } from '../core/text';
+import { escapeHtml } from '@/core/text';
 import { mergeListInfo, getSubjectDetail } from './data';
-import { getTmdbPoster } from '../tmdb';
+import { getTmdbPoster } from '@/tmdb';
 import { getListPageConfig, isCardListPopup } from './config';
 import { parseHoverPoster, getNativeListPoster, loadListPoster } from './poster';
-import { logError } from '../core/log';
-import type { MediaInfo } from '../media/model';
-import type { ReleaseInfo } from '../release-name';
+import { logError } from '@/core/log';
+import type { MediaInfo } from '@/media/model';
+import type { ReleaseInfo } from '@/release-name';
 
 // 悬浮时怎么拿到面板内容：现拉条目详情，或直接渲染扫页时已取到的
 type ShowPopup = (link: HTMLElement) => void | Promise<void>;

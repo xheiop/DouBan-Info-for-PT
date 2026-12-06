@@ -1,11 +1,11 @@
-import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../const';
-import { parseReleaseTitle, formatListTitle } from '../release-name';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '@/const';
+import { parseReleaseTitle, formatListTitle } from '@/release-name';
 import { BATCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
-import { createBatchRunner, observeDomChanges } from '../core/batch';
+import { createBatchRunner, observeDomChanges } from '@/core/batch';
 import { copyTextStyle } from './dom';
-import type { ListPageConfig } from '../types/site-config';
-import type { ReleaseInfo } from '../release-name';
+import type { ListPageConfig } from '@/types/site-config';
+import type { ReleaseInfo } from '@/release-name';
 
 // 列表页的一条种子：同一种子的多个链接（标题、做种数、评论数）按编号并成一条，
 // link / text 取文本最长的那个作为原标题

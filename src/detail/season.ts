@@ -1,13 +1,13 @@
 // 剧集详情页按种子标题定位对应季的条目。IMDb 编号只对应整部剧（豆瓣上是第一季），
 // 其他季没有对应的 IMDb 条目，只能按「中文片名 第N季」检索。
 // 匹配规则与列表页共用（list/data.ts 的 findSeasonSubject）
-import { parseReleaseTitle, parseSeasonNumber } from '../release-name';
-import { fetchDoubanInfoById, fetchDoubanInfoFromPage } from '../douban/api';
-import { findSeasonSubject } from '../list/data';
-import { isSeries } from '../media/model';
+import { parseReleaseTitle, parseSeasonNumber } from '@/release-name';
+import { fetchDoubanInfoById, fetchDoubanInfoFromPage } from '@/douban/api';
+import { findSeasonSubject } from '@/list/data';
+import { isSeries } from '@/media/model';
 import { getTorrentTitle } from './page';
-import type { MediaInfo } from '../media/model';
-import type { ReleaseInfo } from '../release-name';
+import type { MediaInfo } from '@/media/model';
+import type { ReleaseInfo } from '@/release-name';
 
 export interface SeasonResolution {
   doubanId: string;

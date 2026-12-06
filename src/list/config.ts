@@ -1,5 +1,5 @@
-import { CURRENT_SITE_INFO } from '../const';
-import { detectPage } from '../page-type';
+import { CURRENT_SITE_INFO } from '@/const';
+import { detectPage } from '@/page-type';
 
 // 站点可能同时有两套列表页：影片浏览页（listPage）与 Top 10 榜单（top10），
 // 结构与配置都不一样（如 ANT 的 torrents.php 与 top10.php）。按当前路径取对应

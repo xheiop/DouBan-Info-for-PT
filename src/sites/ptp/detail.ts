@@ -1,11 +1,11 @@
-import { escapeHtml, hasChineseText } from '../../core/text';
-import { dedupePrependedTitle } from '../../detail/title';
-import { getDetailRating, formatThousands } from '../../detail/rating';
-import { joinList } from '../../media/model';
+import { escapeHtml, hasChineseText } from '@/core/text';
+import { dedupePrependedTitle } from '@/detail/title';
+import { getDetailRating, formatThousands } from '@/detail/rating';
+import { joinList } from '@/media/model';
 import { PTP_DOUBAN_RATING_ICON, PTP_TMDB_ICON } from './icons';
 import $ from 'jquery';
-import type { MediaInfo } from '../../media/model';
-import type { DetailLinks } from '../../types/detail';
+import type { MediaInfo } from '@/media/model';
+import type { DetailLinks } from '@/types/detail';
 
 // link 是豆瓣条目页（豆瓣没有条目时是 TMDB 条目页），titleLink 是片名数据来源的条目页
 const renderPtpDetail = (data: MediaInfo, { link, titleLink = link }: DetailLinks) => {

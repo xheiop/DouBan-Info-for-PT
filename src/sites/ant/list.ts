@@ -1,13 +1,13 @@
-import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '../../const';
-import { hasChineseText } from '../../core/text';
-import { parseReleaseTitle, formatListTitle } from '../../release-name';
-import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '../../list/data';
-import { isBracketListYear } from '../../list/config';
-import { getListTitleImdbId } from '../../list/generic';
-import { createBatchRunner, observeDomChanges } from '../../core/batch';
-import { copyTextStyle } from '../../list/dom';
-import type { ListRating } from '../../list/data';
-import type { ReleaseInfo } from '../../release-name';
+import { CURRENT_SITE_INFO, getDoubanSubjectUrl } from '@/const';
+import { hasChineseText } from '@/core/text';
+import { parseReleaseTitle, formatListTitle } from '@/release-name';
+import { BATCH_CONCURRENCY, getSubjectDetail, resolveListEntry, getListRating } from '@/list/data';
+import { isBracketListYear } from '@/list/config';
+import { getListTitleImdbId } from '@/list/generic';
+import { createBatchRunner, observeDomChanges } from '@/core/batch';
+import { copyTextStyle } from '@/list/dom';
+import type { ListRating } from '@/list/data';
+import type { ReleaseInfo } from '@/release-name';
 
 // 浏览页的一部影片（一行 tr.group）
 interface AntListGroup {
