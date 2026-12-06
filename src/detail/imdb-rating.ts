@@ -136,11 +136,12 @@ const formatLabelTable = async (config: ImdbRatingConfig, imdbId: string) => {
 const hasScoreText = (node: Element) => new RegExp(`(?:^|\\s)${SCORE}(?:\\s|$)`).test((node.textContent || '').trim());
 const supplementBadge = async ({ target }: ImdbRatingConfig, imdbId: string) => {
   const node = queryFirst(target);
-  if (!node || isChecked(node)) {
+  // 没配 key 时什么都不会补，也不在页面上留标记
+  if (!node || isChecked(node) || !hasOmdbApiKey()) {
     return;
   }
   markChecked(node);
-  if (hasScoreText(node) || !hasOmdbApiKey()) {
+  if (hasScoreText(node)) {
     return;
   }
   const rating = await getOmdbRating(imdbId);
@@ -162,11 +163,12 @@ const findStrongAfter = (link: Element | null) => {
 };
 const supplementStrongAfterLink = async ({ target }: ImdbRatingConfig, imdbId: string) => {
   const node = findStrongAfter(queryFirst(target));
-  if (!node || isChecked(node)) {
+  // 没配 key 时什么都不会补，也不在页面上留标记
+  if (!node || isChecked(node) || !hasOmdbApiKey()) {
     return;
   }
   markChecked(node);
-  if (hasScoreText(node) || !hasOmdbApiKey()) {
+  if (hasScoreText(node)) {
     return;
   }
   const rating = await getOmdbRating(imdbId);
