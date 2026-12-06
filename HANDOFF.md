@@ -1,7 +1,7 @@
 # 重构交接
 
-分支：`t3/project-refactor-review`（基于 main `63510f3`，未推送；main 之后合入的 #25、#27 已按新架构移植进来，见第五轮，
-但分支还没有合并 main，开 PR 前要合并并处理冲突，见待办）。每个提交对应方案里的一个可单独回滚的步骤。
+分支：`t3/project-refactor-review`（基于 main `63510f3`，已合并 origin/main `2645e1c`）。main 上的 #25、#27 已按新架构移植，见第五轮；
+合并时冲突全部以本分支为准（`common.js`、`index.js`、`vite.config.js` 删除，README 与三份配置取本分支），合并后文件树不变。每个提交对应方案里的一个可单独回滚的步骤。
 
 ## 已完成
 
@@ -99,8 +99,6 @@ OMDb 失败原因作为返回值带出，不用模块级变量；列表行评分
 
 ## 待办
 
-0. 开 PR 前合并 origin/main（含 #25、#27）：`src/common.js`、`src/index.js`、`vite.config.js` 在本分支已删除或改名，
-   冲突一律以本分支为准（两个 PR 的功能已在第五轮移植），`README.md` 的 OMDb 一节也以本分支为准（补了连接检查与不补分的站点）。
 1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 首页 / 详情页 / Top10、BlueBird 列表与详情页、配了 OMDb key 的 HDB / HDF / HDS / iTS / BHD 详情页、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站，再挑一个剧集的非第一季种子。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常、剧集是否换到对应季、列表页悬浮面板海报。
 2. 拿到站点存档页后：把 `test/golden/pages.js` 里构造的页面换成真实页面，重新生成快照并逐一核对。
 3. 第一次按新流程发版后：在 Greasy Fork 后台把同步地址改成 `https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js`；确认 Release 附件与 `dist/` 过渡文件都已更新。
