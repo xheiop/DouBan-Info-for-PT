@@ -97,6 +97,7 @@ const SCHEMA = {
     path: REGEX,
     browsePath: REGEX,
     layout: 'enum:ptp|ant',
+    homePath: REGEX,
     row: STRING,
     titleLink: STRING,
     idPattern: REGEX,

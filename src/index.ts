@@ -2,6 +2,7 @@ import { CURRENT_SITE_INFO } from './const';
 import { getImdbId } from './detail/page';
 import { renderDetailPage } from './detail/page-flow';
 import { addDoubanTitlesToPtpTop10 } from './sites/ptp/top10';
+import { addDoubanTitlesToPtpHome } from './sites/ptp/home';
 import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
 import { getSiteAdapter } from './sites';
 import { detectPage } from './page-type';
@@ -37,6 +38,10 @@ const waitForImdbId = async (timeout = 15000) => {
   }
   if (type === 'ptpTop10') {
     addDoubanTitlesToPtpTop10();
+    return;
+  }
+  if (type === 'ptpHome') {
+    addDoubanTitlesToPtpHome();
     return;
   }
   // 站点专属逻辑由配置里的 adapter 字段选择，没有配置的站点走通用实现

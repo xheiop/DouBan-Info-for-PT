@@ -9,7 +9,7 @@
 //        一部影片一格，与它的影片浏览页（torrents.php）也不是一套结构
 import type { ListPageConfig, SiteConfig, Top10Config } from './types/site-config';
 
-export type PageType = 'antTop10' | 'ptpTop10' | 'list' | 'detail';
+export type PageType = 'antTop10' | 'ptpTop10' | 'ptpHome' | 'list' | 'detail';
 // 列表类页面用的那一套配置：listPage 或 top10，读字段前不知道是哪一套
 export type ListViewConfig = Partial<ListPageConfig> & Partial<Omit<Top10Config, 'idPattern'>>;
 interface PagePlace {
@@ -26,6 +26,8 @@ const isPtpTop10Page = ({ top10 }: SiteConfig, { pathname, search }: PagePlace) 
   return matches(top10.path, pathname) ||
     (matches(top10.browsePath, pathname) && !/(?:[?&])id=/.test(search));
 };
+// PTP 首页的最新资源与 Top 10 共用一套片名、悬浮窗与缓存
+const isPtpHomePage = ({ top10 }: SiteConfig, { pathname }: PagePlace) => top10?.layout === 'ptp' && matches(top10.homePath, pathname);
 const isAntTop10Page = ({ top10 }: SiteConfig, { pathname }: PagePlace) => top10?.layout === 'ant' && matches(top10.path, pathname);
 // 列表页（如 BHD 的 /torrents）与详情页（/torrents/{id}）是两套页面结构，走不同逻辑
 const isListPage = ({ listPage }: SiteConfig, { pathname, search }: PagePlace) => {
@@ -42,7 +44,7 @@ const isListPage = ({ listPage }: SiteConfig, { pathname, search }: PagePlace) =
   return !listPage.excludeQuery || !matches(listPage.excludeQuery, search);
 };
 
-// type：antTop10 / ptpTop10 / list / detail；不支持的站点为 null。
+// type：antTop10 / ptpTop10 / ptpHome / list / detail；不支持的站点为 null。
 // listConfig：列表类页面用的那一套配置。站点可能同时有影片浏览页（listPage）与
 // Top 10 榜单（top10）两套，结构与配置都不一样（如 ANT 的 torrents.php 与 top10.php），
 // 悬浮面板的取海报、定位、主题、宽度都靠它拿到正确的选择器
@@ -62,6 +64,8 @@ const detectPage = (
     type = 'antTop10';
   } else if (isPtpTop10Page(siteInfo, place)) {
     type = 'ptpTop10';
+  } else if (isPtpHomePage(siteInfo, place)) {
+    type = 'ptpHome';
   } else if (isListPage(siteInfo, place)) {
     type = 'list';
   }

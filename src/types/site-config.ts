@@ -52,6 +52,8 @@ export interface Top10Config {
   browsePath?: string;
   // 走哪一份实现，见 page-type.ts
   layout?: 'ptp' | 'ant';
+  // PTP 首页（最新资源）的路径，与 Top 10 共用片名、悬浮窗与缓存
+  homePath?: string;
   row?: string;
   titleLink?: string;
   idPattern?: string;

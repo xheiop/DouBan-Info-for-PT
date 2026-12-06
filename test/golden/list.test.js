@@ -33,6 +33,7 @@ vi.mock('../../src/douban/api', async (importOriginal) => {
 });
 const { addDoubanTitlesToList } = await import('../../src/list/generic');
 const { addDoubanTitlesToPtpTop10 } = await import('../../src/sites/ptp/top10');
+const { addDoubanTitlesToPtpHome } = await import('../../src/sites/ptp/home');
 const { addDoubanTitlesToAntList } = await import('../../src/sites/ant/list');
 const { addDoubanTitlesToAntTop10 } = await import('../../src/sites/ant/top10');
 const { getSiteAdapter } = await import('../../src/sites');
@@ -136,6 +137,21 @@ describe('列表页（快照）', () => {
       </tr></table>`);
     await addDoubanTitlesToPtpTop10();
     expect(snapshotBody()).toMatchSnapshot('页面');
+  }, 20000);
+
+  it('PTP 首页：最新资源补中文片名，元数据取自内联脚本', async () => {
+    // 第二部影片的脚本数据组编号对不上：不用它的元数据，按页面标题检索
+    await open('passthepopcorn.me', '/', `
+      <script>var coverViewJsonData = [];coverViewJsonData[0] = {"Movies":[{"GroupId":"11","Title":"Titanic","Year":"1997","ImdbId":"120338"},{"GroupId":"99","Title":"Wrong","Year":"2001","ImdbId":"1"}]};</script>
+      <div id="last5t" data-coverviewindex="0"><table class="last5-movies__table">
+        <tr><td><a class="last5-movies__link" data-coverviewjsonindex="0" title="Titanic [1997]"></a></td>
+            <td><a class="last5-movies__link" data-coverviewjsonindex="1" title="Totally Unknown Film [2025]"></a></td></tr>
+        <tr><td><a class="l_movie" href="torrents.php?id=11"><strong>Titanic</strong></a><br>by James Cameron</td>
+            <td><a class="l_movie" href="torrents.php?id=12"><strong>Totally Unknown Film</strong></a><br>by Nobody</td></tr>
+      </table></div>`);
+    await addDoubanTitlesToPtpHome();
+    expect(snapshotBody()).toMatchSnapshot('页面');
+    expect(document.querySelectorAll('.douban-top10-title')).toHaveLength(1);
   }, 20000);
 
   it('ANT 影片浏览页', async () => {

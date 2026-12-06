@@ -11,7 +11,8 @@ import type { ReleaseInfo } from '@/release-name';
 // 四种视图里的一部影片
 interface PtpTop10Movie {
   node: HTMLElement;
-  view: 'cover' | 'huge' | 'list';
+  // home：首页的最新资源（见 home.ts），只插片名，不插评分
+  view: 'cover' | 'huge' | 'list' | 'home';
   titleLink: HTMLAnchorElement;
   groupId: string;
   title: string;
@@ -19,7 +20,7 @@ interface PtpTop10Movie {
   imdbId: string;
   // 中文片名插进 titleParent，排在 titleRef 之前（没有时追加到末尾）
   titleParent: Element | null;
-  titleRef: Element | null;
+  titleRef: Node | null;
 }
 // 一部影片取到的中文信息，四种视图与悬浮窗共用
 interface PtpTop10Data {
@@ -41,7 +42,7 @@ const getTop10Year = (text: string | null | undefined) => (String(text || '').ma
 
 // 中文片名挂在原标题下方：块级、左对齐，字体样式逐个拷贝原标题的计算样式，
 // 与列表页的片名同一套做法；链接指向站点详情页，与原片名跳同一处
-const insertTop10Title = (titleLink: HTMLAnchorElement, text: string, parent: Element, ref: Element | null) => {
+const insertTop10Title = (titleLink: HTMLAnchorElement, text: string, parent: Element, ref: Node | null) => {
   parent.querySelectorAll(':scope > .douban-top10-title').forEach(node => node.remove());
   const anchor = document.createElement('a');
   anchor.href = titleLink.getAttribute('href') || '#';
@@ -313,8 +314,14 @@ const renderTop10Movie = (movie: PtpTop10Movie, data: PtpTop10Data) => {
     if (synopsis && data.summary) {
       synopsis.textContent = data.summary;
     }
-  } else {
+  } else if (movie.view === 'list') {
     addTop10ListRating(movie, data.rating);
+  } else if (movie.view === 'home') {
+    // 首页标题的粗细在链接里的 <strong> 上，拷样式时只拷到了链接本身的
+    const title = movie.titleParent?.querySelector<HTMLElement>('.douban-top10-title a');
+    if (title) {
+      title.style.fontWeight = getComputedStyle(movie.titleLink.querySelector('strong') || movie.titleLink).fontWeight;
+    }
   }
   refreshTop10Tooltips();
 };
@@ -390,4 +397,10 @@ const addDoubanTitlesToPtpTop10 = async () => {
 // ============================================================================
 export {
   addDoubanTitlesToPtpTop10,
+  // 首页（home.ts）复用
+  addToPtpTop10Movie,
+  getTop10GroupId,
+  getTop10Year,
+  observeTop10Tooltips,
 };
+export type { PtpTop10Movie };

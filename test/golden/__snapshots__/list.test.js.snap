@@ -74,3 +74,14 @@ exports[`列表页（快照） > PTP Top10：Cover 与 List 视图 > 页面 1`] 
 </div></td>
 </tr></tbody></table>"
 `;
+
+exports[`列表页（快照） > PTP 首页：最新资源补中文片名，元数据取自内联脚本 > 页面 1`] = `
+"
+<script>var coverViewJsonData = [];coverViewJsonData[0] = {"Movies":[{"GroupId":"11","Title":"Titanic","Year":"1997","ImdbId":"120338"},{"GroupId":"99","Title":"Wrong","Year":"2001","ImdbId":"1"}]};</script>
+<div id="last5t" data-coverviewindex="0"><table class="last5-movies__table">
+<tbody><tr><td><a class="last5-movies__link" data-coverviewjsonindex="0" title="Titanic [1997]"></a></td>
+<td><a class="last5-movies__link" data-coverviewjsonindex="1" title="Totally Unknown Film [2025]"></a></td></tr>
+<tr><td data-douban-top10="1"><a class="l_movie" href="torrents.php?id=11"><strong>Titanic</strong></a><br><div class="douban-top10-title" style="display: block !important; white-space: normal !important;"><a href="torrents.php?id=11" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 700; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: underline;">泰坦尼克号 (1997)</a></div>by James Cameron</td>
+<td data-douban-top10="1"><a class="l_movie" href="torrents.php?id=12"><strong>Totally Unknown Film</strong></a><br>by Nobody</td></tr>
+</tbody></table></div>"
+`;
