@@ -51,7 +51,10 @@
 
 ## 效果展示
 
-### 详情页
+> 点击展开查看截图。
+
+<details>
+<summary>详情页</summary>
 
 - **BHD**：标题行中文片名，外链按钮行增加 DOUBAN，简介替换为中文。
 
@@ -65,7 +68,10 @@
 
 ![](/assets/detail-ptp.jpg)
 
-### 种子列表页
+</details>
+
+<details>
+<summary>种子列表页</summary>
 
 每个资源的原标题下方增加中文片名。剧集会带上季集信息，例如：
 
@@ -89,7 +95,10 @@
 
 ![](/assets/list-ptp-compact.jpg)
 
-### 列表页悬浮窗
+</details>
+
+<details>
+<summary>列表页悬浮窗</summary>
 
 光标停在标题上，弹出豆瓣简介面板，替代站点原有的悬浮简介。
 
@@ -99,11 +108,16 @@ PTP 的悬浮窗在换成中文的同时，保留站点原有的清晰度等信�
 
 ![](/assets/popup-ptp.jpg)
 
-### PTP / ANT 榜单页
+</details>
+
+<details>
+<summary>PTP / ANT 榜单页</summary>
 
 PTP 的 Top 10 / Top 100 / Top 250 与浏览页（Cover、Huge、List、Compact list 四种视图），以及 ANT 的 Top 10 / Top 100 / Top 250 海报网格，都会补上中文片名与豆瓣评分，悬浮时显示中文简介。
 
 ![](/assets/ptp-top10.jpg)
+
+</details>
 
 ### PTP 预告片
 
