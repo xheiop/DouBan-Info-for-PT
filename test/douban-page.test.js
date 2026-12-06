@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseDoubanSubjectPage, fetchDoubanInfoFromPage, doubanDetailCache } from '../src/douban/api';
+import {
+  parseDoubanSubjectPage, fetchDoubanInfoFromPage, fetchDoubanInfoByImdb, fromDoubanSubject, doubanDetailCache,
+} from '../src/douban/api';
 
 // 豆瓣条目页面的最小结构：ld+json 与 #info 栏
 const subjectPage = ({ title = '泰坦尼克号 (豆瓣)', episodes = '' } = {}) => `<html><head><title>${title}</title>
 <script type="application/ld+json">{"name":"泰坦尼克号","url":"/subject/1292722/","image":"https://img3.doubanio.com/view/photo/s_ratio_poster/public/p1.jpg",
-"director":[{"name":"詹姆斯·卡梅隆"}],"aggregateRating":{"ratingValue":"9.5","ratingCount":"2000000"}}</script></head>
+"director":[{"name":"詹姆斯·卡梅隆"}],"actor":[{"name":"莱昂纳多·迪卡普里奥"},{"name":"凯特·温丝莱特"}],"datePublished":"1997-11-01","aggregateRating":{"ratingValue":"9.5","ratingCount":"2000000"}}</script></head>
 <body><div id="info">
 <span class="pl">制片国家/地区:</span> 美国<br>
 <span class="pl">语言:</span> 英语<br>
@@ -26,6 +28,8 @@ describe('parseDoubanSubjectPage', () => {
       title: '泰坦尼克号',
       subtype: 'movie',
       directors: ['詹姆斯·卡梅隆'],
+      casts: ['莱昂纳多·迪卡普里奥', '凯特·温丝莱特'],
+      year: '1997',
       genres: ['剧情', '爱情'],
       countries: ['美国'],
       languages: ['英语'],
@@ -62,5 +66,24 @@ describe('fetchDoubanInfoFromPage 的缓存', () => {
     respondWith(subjectPage());
     await fetchDoubanInfoFromPage('2');
     expect(GM_listValues().filter(key => key.startsWith('ids_v2/'))).toEqual([]);
+  });
+});
+
+describe('主演', () => {
+  it('条目接口（列表页检索、按编号取详情）取 casts 的名字', () => {
+    expect(fromDoubanSubject({ id: '1', title: '某片', casts: [{ name: '甲' }, {}, { name: '乙' }] }).casts)
+      .toEqual(['甲', '乙']);
+  });
+
+  it('按 IMDb 编号取详情取 attrs.cast', async () => {
+    respondWith({
+      title: '泰坦尼克号',
+      mobile_link: 'https://m.douban.com/movie/subject/1292722/',
+      attrs: { cast: ['莱昂纳多·迪卡普里奥', '凯特·温丝莱特'], year: ['1997'] },
+    });
+    expect(await fetchDoubanInfoByImdb('tt0120338')).toMatchObject({
+      casts: ['莱昂纳多·迪卡普里奥', '凯特·温丝莱特'],
+      year: '1997',
+    });
   });
 });

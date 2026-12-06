@@ -28,6 +28,8 @@ export interface MediaInfo {
   directors: string[];
   languages: string[];
   aka: string[];
+  // 主演
+  casts: string[];
   // 片长（文本，如「194分钟」）
   runtime: string;
   // 剧集的集数，电影为 0
@@ -57,6 +59,7 @@ const EMPTY_MEDIA_INFO: MediaInfo = {
   directors: [],
   languages: [],
   aka: [],
+  casts: [],
   runtime: '',
   episodesCount: 0,
   tmdbId: '',
@@ -98,6 +101,8 @@ export interface LegacyMediaInfo {
   languages?: ListField;
   language?: ListField;
   aka?: ListField;
+  casts?: ListField;
+  cast?: ListField;
   runtime?: string;
   episodesCount?: number | string;
   episodes?: number | string;
@@ -147,6 +152,7 @@ const normalizeMediaInfo = (data: unknown): MediaInfo | null => {
     directors: toList(raw.directors ?? raw.director),
     languages: toList(raw.languages ?? raw.language),
     aka: toList(raw.aka),
+    casts: toList(raw.casts ?? raw.cast),
     runtime: raw.runtime || '',
     episodesCount,
     tmdbId: raw.tmdbId || '',

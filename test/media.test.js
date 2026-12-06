@@ -59,6 +59,12 @@ describe('normalizeMediaInfo', () => {
       .toMatchObject({ doubanId: '7', directors: ['甲', '乙'], episodesCount: 10, subtype: 'tv', rating: 0, ratingSource: '' });
   });
 
+  it('主演：拼好的文本或数组都整理成数组', () => {
+    expect(normalizeMediaInfo({ cast: '甲 / 乙' }).casts).toEqual(['甲', '乙']);
+    expect(normalizeMediaInfo({ casts: ['丙'] }).casts).toEqual(['丙']);
+    expect(normalizeMediaInfo({}).casts).toEqual([]);
+  });
+
   it('列表页旧缓存', () => {
     expect(normalizeMediaInfo({
       id: '1',

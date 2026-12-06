@@ -27,6 +27,7 @@ export interface DoubanSubject {
   genres?: string[];
   countries?: string[];
   directors?: { name?: string }[];
+  casts?: { name?: string }[];
   aka?: string[];
   episodes_count?: number | string;
   // 条目下架或编号失效时只有它（movie_not_found）
@@ -51,6 +52,7 @@ export interface DoubanImdbResponse {
     movie_type?: string[];
     country?: string[];
     director?: string[];
+    cast?: string[];
     language?: string[];
     movie_duration?: string[];
   };
@@ -60,6 +62,8 @@ interface DoubanLdJson {
   url?: string;
   image?: string;
   director?: { name: string }[];
+  actor?: { name: string }[];
+  datePublished?: string;
   aggregateRating?: { ratingValue?: string; ratingCount?: string };
 }
 
@@ -130,6 +134,7 @@ const fromDoubanSubject = (data: DoubanSubject): MediaInfo => {
     countries: (data.countries || []).filter(Boolean),
     directors: (data.directors || []).map(item => item?.name || '').filter(Boolean),
     aka: (data.aka || []).filter(Boolean),
+    casts: (data.casts || []).map(item => item?.name || '').filter(Boolean),
     episodesCount: parseInt(String(data.episodes_count), 10) || 0,
   });
 };
@@ -201,6 +206,7 @@ const fetchDoubanInfoByImdb = async (imdbId: string): Promise<MediaInfo | null> 
       directors: attrs.director || [],
       languages: attrs.language || [],
       aka: altTitle.split('/').map(item => item.trim()).filter(Boolean),
+      casts: attrs.cast || [],
       runtime: (attrs.movie_duration || []).join(' / '),
       episodesCount,
     });
@@ -260,6 +266,7 @@ const parseDoubanSubjectPage = (domString: string): MediaInfo => {
   return createMediaInfo({
     doubanId: jsonData.url?.match(/subject\/(\d+)/)?.[1] || '',
     title: chineseTitle,
+    year: (jsonData.datePublished || '').slice(0, 4),
     subtype: episodesCount ? 'tv' : 'movie',
     summary,
     poster: getLargePoster(posterUrl),
@@ -271,6 +278,7 @@ const parseDoubanSubjectPage = (domString: string): MediaInfo => {
     // 「美国 / 墨西哥」这类文本拆成数组
     countries: textAfterLabel('制片国家/地区').split(' / ').map(item => item.trim()).filter(Boolean),
     directors: (jsonData.director || []).map(item => item.name).filter(Boolean),
+    casts: (jsonData.actor || []).map(item => item.name).filter(Boolean),
     languages: textAfterLabel('语言').split(' / ').map(item => item.trim()).filter(Boolean),
     // 又名按首字（母）排序
     aka: textAfterLabel('又名').split(' / ').map(item => item.trim()).filter(Boolean)
