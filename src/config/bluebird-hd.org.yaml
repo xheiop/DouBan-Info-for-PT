@@ -1,0 +1,25 @@
+url: 'https://bluebird-hd.org'
+host: bluebird-hd.org
+siteName: BlueBird
+# 站点专属实现（src/sites/index.ts）：详情页是一格俄文描述，按行换成中文
+adapter: bluebird
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://bluebird-hd.org/browse.php*'
+  - '*://bluebird-hd.org/details.php*'
+imdb: 'a[href*="imdb.com/title/"]'
+titleDom: '.share42init'
+# 评分栏由站点实现自己画（IMDb 分数取 OMDb 与站内列表），通用的补分不碰
+imdbRating:
+  layout: 'none'
+listPage:
+  path: '^/browse\.php$'
+  titleLink: 'td[valign="top"] > table > tbody > tr > td > a[href*="details.php?id="][href*="hit=1"]'
+  row: 'td[valign="top"]'
+  idPattern: 'details\.php\?id=(\d+)'
+  popupTheme: 'card'
+  # 中文片名跳站内详情页；标题的字体样式在链接里的 span 上
+  titleLinkTo: 'site'
+  titleStyleFrom: 'span'
+  # 豆瓣评分跟在行内 IMDb 链接右侧
+  ratingAfter: 'a[href*="imdb.com/title/"]'

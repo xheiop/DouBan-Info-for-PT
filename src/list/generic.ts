@@ -4,6 +4,7 @@ import { BATCH_CONCURRENCY, resolveListEntry } from './data';
 import { bindListPopup } from './popup';
 import { createBatchRunner, observeDomChanges } from '@/core/batch';
 import { copyTextStyle } from './dom';
+import { addListLinkButton, addListRating } from './row-extras';
 import type { ListPageConfig } from '@/types/site-config';
 import type { ReleaseInfo } from '@/release-name';
 
@@ -42,14 +43,16 @@ const insertListTitle = (
   // （如 .torrent .torrent-title 的居中对齐）
   wrapper.style.setProperty('display', 'block', 'important');
   wrapper.style.setProperty('text-align', 'left', 'important');
+  const { titleLinkTo, titleStyleFrom } = CURRENT_SITE_INFO!.listPage || {};
   const anchor = document.createElement('a');
-  anchor.href = doubanLink;
+  // 跳站内详情页时与原标题同一处；悬浮面板不受影响，仍是 doubanLink 的条目
+  anchor.href = titleLinkTo === 'site' ? titleLink.href : doubanLink;
   anchor.target = '_blank';
   anchor.rel = 'noreferrer';
   anchor.title = titleText;
   anchor.textContent = titleText;
   // 字体样式拷贝原标题的，否则中文片名会变成默认的链接蓝色
-  copyTextStyle(titleLink, anchor);
+  copyTextStyle((titleStyleFrom && titleLink.querySelector(titleStyleFrom)) || titleLink, anchor);
   wrapper.appendChild(anchor);
   const parent = titleLink.parentElement as HTMLElement;
   // 原标题在弹性/网格容器里时包一层纵向容器，否则中文片名会排到原标题右边
@@ -251,6 +254,10 @@ const addDoubanTitleToList = async (item: ListTitleItem) => {
     ? merged.tmdbUrl
     : getDoubanSubjectUrl(doubanId);
   insertListTitle(item.link, formatListTitle(merged, release, episodeCount), titleLink, doubanId, item.imdbId, release);
+  if (item.row) {
+    addListLinkButton(item.row, doubanId);
+    await addListRating(item.row, merged, item.imdbId, release);
+  }
 };
 // 首屏与 DOM 变化后的补扫共用一个批处理：批次不重入，跑完再扫一轮。
 // 原先监听回调另起一条串行处理，与首屏的 worker 同时在跑，排队中还没打上标记的

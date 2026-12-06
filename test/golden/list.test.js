@@ -2,7 +2,7 @@
 // 列表页、Top10 的快照测试：mock 豆瓣接口返回固定数据，在构造的最小页面上跑完整条流程
 // （检索 → 匹配 → 合并 → 插入片名与评分 → 悬浮面板），记录插入后的 DOM。
 // 页面不是站点的真实存档，只保证「同样的页面 + 同样的接口数据，重构前后输出一致」
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadSiteConfigs } from '../../scripts/site-config';
 import { DOUBAN_API } from './douban-api.js';
 
@@ -35,6 +35,7 @@ const { addDoubanTitlesToList } = await import('../../src/list/generic');
 const { addDoubanTitlesToPtpTop10 } = await import('../../src/sites/ptp/top10');
 const { addDoubanTitlesToAntList } = await import('../../src/sites/ant/list');
 const { addDoubanTitlesToAntTop10 } = await import('../../src/sites/ant/top10');
+const { getSiteAdapter } = await import('../../src/sites');
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const snapshotBody = () => document.body.innerHTML
@@ -61,6 +62,9 @@ const open = async (host, path, html) => {
 beforeEach(() => {
   currentSite = null;
 });
+// 插入内容触发的 DOM 监听带 300ms 防抖：等补扫在这一页、用这一页的配置跑完再进下一个用例，
+// 否则它会拿着下一页的配置处理下一页（或在配置清空后读到 null）
+afterEach(() => sleep(400));
 
 describe('列表页（快照）', () => {
   it('BHD 列表页：电影与整季剧集', async () => {
@@ -81,6 +85,37 @@ describe('列表页（快照）', () => {
     await addDoubanTitlesToList();
     expect(snapshotBody()).toMatchSnapshot('页面');
     expect(await hover(document.querySelector('.douban-list-title a'))).toMatchSnapshot('悬浮面板');
+  }, 20000);
+
+  it('BlueBird 列表页：中文片名跳站内，IMDb 旁放评分，记下站内 IMDb 分数', async () => {
+    await open('bluebird-hd.org', '/browse.php', `<table><tr><td valign="top"><table><tbody><tr><td>
+      <a href="details.php?id=31&hit=1"><span style="font-weight: bold">Titanic 1997 1080p BluRay</span></a>
+      <a href="https://www.imdb.com/title/tt0120338/">IMDb: 7.9</a>
+    </td></tr></tbody></table></td></tr></table>`);
+    await getSiteAdapter(currentSite).renderList();
+    expect(snapshotBody()).toMatchSnapshot('页面');
+    expect(document.querySelector('.douban-list-title a').href).toBe(document.querySelector('a[href*="hit=1"]').href);
+    // 字体样式取自链接里的 span（计算样式里 bold 是 700）
+    expect(document.querySelector('.douban-list-title a').style.fontWeight).toBe('700');
+    expect(GM_getValue('bluebird_imdb/tt0120338')).toMatchObject({ score: 7.9 });
+  }, 20000);
+
+  it('HDB 列表页：IMDb 旁只放豆瓣评分', async () => {
+    await open('hdbits.org', '/browse.php', `<table><tr>
+      <td class="browse_td_name_cell"><b><a href="/details.php?id=41">Titanic 1997 1080p BluRay</a></b>
+        <a data-imdb-link="https://www.imdb.com/title/tt0120338/">film info</a></td>
+    </tr></table>`);
+    await addDoubanTitlesToList();
+    expect(snapshotBody()).toMatchSnapshot('页面');
+  }, 20000);
+
+  it('HDF 列表页：外链按钮栏加豆瓣按钮', async () => {
+    await open('hdf.world', '/torrents.php', `<table><tr class="group"><td>
+      <div class="group_info"><a href="torrents.php?id=51">Titanic</a> [1997] 1080p BluRay</div>
+      <span class="db-links-container"><a class="tooltip db-link" href="https://www.imdb.com/title/tt0120338/"><img src="imdb.png"></a></span>
+    </td></tr></table>`);
+    await addDoubanTitlesToList();
+    expect(snapshotBody()).toMatchSnapshot('页面');
   }, 20000);
 
   it('PTP Top10：Cover 与 List 视图', async () => {

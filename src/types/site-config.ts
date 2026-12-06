@@ -33,6 +33,16 @@ export interface ListPageConfig {
   titleYear?: 'bracket';
   // card：悬浮面板用自包含的暗色卡片（默认复刻 BHD 的悬浮面板）
   popupTheme?: 'card';
+  // site：中文片名跳站内详情页（与原标题同一处），悬浮面板仍是豆瓣的；默认跳片名来源（豆瓣或 TMDB）
+  titleLinkTo?: 'site';
+  // 原标题里实际带字体样式的子元素（BlueBird 的标题样式在链接里的 span 上），中文片名照它拷样式
+  titleStyleFrom?: string;
+  // 行内元素选择器：评分插在它后面，字体样式照它（HDB、BlueBird 的 IMDb 链接）
+  ratingAfter?: string;
+  // 只放豆瓣评分，豆瓣没有评分时不拿 TMDB 的顶上（HDB）
+  ratingDoubanOnly?: boolean;
+  // 行内元素选择器：豆瓣按钮插在它后面，图标取自 addLinkButtonHtml 里的 img，尺寸照它（HDF 的 IMDb 按钮）
+  linkButtonAfter?: string;
 }
 
 // Top 10 榜单页
@@ -75,7 +85,7 @@ export interface SiteConfig {
   siteName: string;
   siteType?: string;
   // 站点专属实现，见 sites/index.ts；不配走通用实现
-  adapter?: 'ptp' | 'ant' | 'tl';
+  adapter?: 'ptp' | 'ant' | 'tl' | 'bluebird';
   imdb: string | ImdbSelectors;
   // 详情页的种子标题（剧集按它定位季）：标题元素的选择器，
   // 或从 document.title 里去掉站点名那段的正则

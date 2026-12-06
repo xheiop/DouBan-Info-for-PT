@@ -28,6 +28,27 @@ exports[`列表页（快照） > BHD 列表页：电影与整季剧集 > 页面 
 </tbody></table>"
 `;
 
+exports[`列表页（快照） > BlueBird 列表页：中文片名跳站内，IMDb 旁放评分，记下站内 IMDb 分数 > 页面 1`] = `
+"<table><tbody><tr><td valign="top"><table><tbody><tr><td>
+<a href="details.php?id=31&amp;hit=1" data-douban-list-title="1"><span style="font-weight: bold">Titanic 1997 1080p BluRay</span></a>
+<a href="https://www.imdb.com/title/tt0120338/">IMDb: 7.9</a><a class="douban-list-rating" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer">豆瓣: 9.5</a>
+<div class="douban-list-title" style="display: block !important; text-align: left !important;"><a href="http://localhost:3000/details.php?id=31&amp;hit=1" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 700; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: none;">泰坦尼克号 (1997)</a></div></td></tr></tbody></table></td></tr></tbody></table>"
+`;
+
+exports[`列表页（快照） > HDB 列表页：IMDb 旁只放豆瓣评分 > 页面 1`] = `
+"<table><tbody><tr>
+<td class="browse_td_name_cell"><b><a href="/details.php?id=41" data-douban-list-title="1">Titanic 1997 1080p BluRay</a><div class="douban-list-title" style="display: block !important; text-align: left !important;"><a href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 700; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: underline;">泰坦尼克号 (1997)</a></div></b>
+<a data-imdb-link="https://www.imdb.com/title/tt0120338/">film info</a><a class="douban-list-rating" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer">豆瓣: 9.5</a></td>
+</tr></tbody></table>"
+`;
+
+exports[`列表页（快照） > HDF 列表页：外链按钮栏加豆瓣按钮 > 页面 1`] = `
+"<table><tbody><tr class="group"><td>
+<div class="group_info"><a href="torrents.php?id=51" data-douban-list-title="1">Titanic</a> [1997] 1080p BluRay<div class="douban-list-title" style="display: block !important; text-align: left !important;"><a href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 400; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: underline;">泰坦尼克号 (1997)</a></div></div>
+<span class="db-links-container"><a class="tooltip db-link" href="https://www.imdb.com/title/tt0120338/"><img src="imdb.png"></a><a class="tooltip db-link douban-list-link" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer noopener" title="豆瓣"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgNjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIHJ4PSIxMiIgZmlsbD0iIzAwNzcyMiIvPjx0ZXh0IHg9IjYwIiB5PSI0MyIgZm9udC1mYW1pbHk9IlBpbmdGYW5nIFNDLEhpcmFnaW5vIFNhbnMgR0IsTWljcm9zb2Z0IFlhSGVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7osYbnk6M8L3RleHQ+PC9zdmc+" alt="豆瓣" style="object-fit: fill; vertical-align: baseline;"></a></span>
+</td></tr></tbody></table>"
+`;
+
 exports[`列表页（快照） > HDS 列表页：卡片主题的悬浮面板 > 悬浮面板 1`] = `"<div class="douban-list-popup-inner douban-card-inner" style="width: 680px; position: absolute; height: 290px; box-sizing: border-box; padding: 0; overflow: hidden; background: var(--torrent-card-bg, #272727); border: 1px solid #3c3c3c; border-radius: 6px; color: var(--torrent-row-fg, #ccc); font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.46667;"><div class="douban-card-head"><span class="douban-card-rating" title="豆瓣评分"><span class="douban-card-star">★</span> 9.5</span></div><div class="douban-card-body"><div class="douban-list-poster-cell douban-card-poster-cell"><a href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer"><img class="douban-list-poster" src="https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg" referrerpolicy="unsafe-url" style="width: 110px !important; height: 164px !important; object-fit: cover; border-radius: 5px;"></a></div><div class="douban-card-info"><div class="douban-card-title-line"><a class="douban-card-title" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer">泰坦尼克号</a><span class="douban-card-year">(1997)</span></div><div class="douban-card-rule"></div><div class="douban-card-summary">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</div><div class="douban-card-countries">美国<span class="douban-card-sep">|</span>墨西哥</div><div class="douban-card-genres"><span class="douban-card-genre">剧情</span><span class="douban-card-genre">爱情</span><span class="douban-card-genre">灾难</span></div></div></div></div>"`;
 
 exports[`列表页（快照） > HDS 列表页：卡片主题的悬浮面板 > 页面 1`] = `

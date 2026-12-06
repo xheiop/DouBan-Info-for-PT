@@ -29,7 +29,7 @@ const SCHEMA = {
   host: STRING,
   siteName: STRING,
   siteType: STRING,
-  adapter: 'enum:ptp|ant|tl',
+  adapter: 'enum:ptp|ant|tl|bluebird',
   matches: 'string[]',
   imdb: {
     $or: STRING,
@@ -87,6 +87,11 @@ const SCHEMA = {
     titleTextStrip: STRING,
     titleYear: 'enum:bracket',
     popupTheme: 'enum:card',
+    titleLinkTo: 'enum:site',
+    titleStyleFrom: STRING,
+    ratingAfter: STRING,
+    ratingDoubanOnly: 'boolean',
+    linkButtonAfter: STRING,
   },
   top10: {
     path: REGEX,

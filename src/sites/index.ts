@@ -9,6 +9,8 @@ import { replacePtpTrailer } from './ptp/trailer';
 import { renderAntDetail } from './ant/detail';
 import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
+import { renderBluebirdDetail } from './bluebird/detail';
+import { watchListImdbScores } from './bluebird/imdb';
 import type { MediaInfo } from '@/media/model';
 import type { DetailLinks, SiteAdapter } from '@/types/detail';
 import type { SiteConfig } from '@/types/site-config';
@@ -60,6 +62,18 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
     renderDetail: async (info, { link, titleLink }) => {
       const season = await resolveSeasonDetail(info, { link, titleLink });
       renderTlDetail(season.info, season.links);
+    },
+  },
+  // BlueBird 详情页是一格俄文描述，按行换成中文；列表页走通用实现，另外记下每行的 IMDb 分数给详情页用。
+  // 剧集同样先按种子标题定位对应季的条目
+  bluebird: {
+    renderList: () => {
+      watchListImdbScores();
+      return addDoubanTitlesToList();
+    },
+    renderDetail: async (info, { link, titleLink }) => {
+      const season = await resolveSeasonDetail(info, { link, titleLink });
+      renderBluebirdDetail(season.info, season.links);
     },
   },
 };

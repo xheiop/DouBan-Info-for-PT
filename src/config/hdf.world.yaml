@@ -27,4 +27,6 @@ listPage:
   row: 'tr.group'
   idPattern: '[?&]id=(\d+)'
   releaseName: '.group_info'
+  # 外链按钮栏里 IMDb 按钮右侧加豆瓣按钮
+  linkButtonAfter: '.db-links-container a[href*="imdb.com/title"]'
   popupTheme: 'card'
