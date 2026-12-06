@@ -11,21 +11,43 @@ concurrency:
 
 jobs:
   check:
-    name: Lint & Build
+    name: Lint, Test & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # PR 检查需要拿到目标分支的提交来比对改动
+          fetch-depth: 0
+
+      # 构建产物从 GitHub Release 分发，dist/ 下的脚本只留给老版本用户过渡，不接受 PR 修改
+      - name: Reject changes to dist/ script
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- dist/douban-info-for-pt.user.js)
+          if [ -n "$changed" ]; then
+            echo "::error::PR 不应修改 dist/ 下的脚本（构建产物由发版 workflow 上传到 GitHub Release）：$changed"
+            exit 1
+          fi
+
+      # pnpm 版本取 package.json 的 packageManager 字段，不依赖 corepack
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: yarn
+          cache: pnpm
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: yarn lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
 
       - name: Build
-        run: yarn build
+        run: pnpm build

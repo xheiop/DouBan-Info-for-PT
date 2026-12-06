@@ -1,6 +1,9 @@
 url: https://aither.cc
 host: aither.cc
 siteName: Aither
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://aither.cc/torrents/*'
 poster: '#meta-poster'
 imdb: '.badge-user a[href*="imdb.com/title"]:nth-child(1)'
 insertDomSelector: '.torrent-buttons'

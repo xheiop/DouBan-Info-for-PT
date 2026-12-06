@@ -1,6 +1,9 @@
 url: 'https://karagarga.in'
 host: karagarga.in
 siteName: KG
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://karagarga.in/details.php?id=*'
 imdb: 'td a[href*="imdb.com/title"]:first'
 insertDomSelector: '.outer h1~table:first'
 doubanContainerDom: '<div class="douban-dom kg" style="width:1100px;padding-top:20px;"></div>'

@@ -1,6 +1,10 @@
 url: 'http://shadowthein.net'
 host: shadowthein.net
 siteName: iTS
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://shadowthein.net/browse.php*'
+  - '*://shadowthein.net/details.php?id=*'
 imdb: '.IMDBtable a[href*="imdb.com/title"]:first'
 titleDom: 'h1:first'
 addTitleAfter: '.IMDBtable tr:has(td:contains("Title:")) b'
@@ -10,6 +14,9 @@ replaceRating: '.IMDBtable tr:has(td:contains("Rating:"))'
 replaceRatingPosition: 'after'
 renameRatingLabel: 'IMDB Rating:'
 replaceRatingHtml: '<tr><td>DouBan Rating:</td><td><a href="{link}" target="_blank" rel="noreferrer" title="豆瓣评分 {votes}人评价" style="color:darkorange">{score}/10{votesText}</a></td></tr>'
+imdbRating:
+  layout: 'labelTable'
+  target: '.IMDBtable tr'
 replaceOverview: '.IMDBtable tr:has(td:contains("Plot:")) > td + td'
 addLinkButtonAfter: '.IMDBtable tr:has(td:contains("Link:")) a'
 addLinkButtonHtml: ' <a href="redir.php?{link}" style="color:darkorange">{link}</a>'

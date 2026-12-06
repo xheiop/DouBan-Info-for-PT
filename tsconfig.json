@@ -1,0 +1,20 @@
+{
+  // 浏览器端源码（userscript）。只做类型检查，转译与打包由 Vite 完成
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    // vite/client：import './style.css' 等资源模块；vite-plugin-monkey/global：GM_* 全局 API
+    "types": ["vite/client", "vite-plugin-monkey/global"],
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+  },
+  "include": ["src"]
+}

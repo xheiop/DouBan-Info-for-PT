@@ -10,50 +10,47 @@
     "build": "vite build",
     "dev": "vite dev",
     "lint": "eslint --max-warnings 0 .",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "commit": "git-cz",
     "release": "node scripts/release.js",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
-    "postinstall": "husky install"
+    "postinstall": "husky install",
+    "test": "vitest run"
   },
   "config": {
     "commitizen": {
       "path": "node_modules/cz-conventional-changelog"
     }
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged",
-      "pre-push": "lint-staged"
-    }
-  },
   "lint-staged": {
-    "src/**/*.js": "eslint --max-warnings 0"
+    "*.{js,mjs,ts}": "eslint --max-warnings 0 --no-warn-ignored"
   },
   "devDependencies": {
     "@commitlint/cli": "^12.1.1",
     "@commitlint/config-conventional": "^12.1.1",
     "@jsdevtools/version-bump-prompt": "^6.1.0",
     "@types/jquery": "^3.5.5",
+    "@types/node": "^22.20.7",
     "chalk": "^4.1.0",
-    "chokidar": "^3.5.1",
     "commitizen": "^4.2.3",
     "conventional-changelog-cli": "^2.1.1",
     "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^7.18.0",
-    "eslint-config-standard": "^16.0.2",
-    "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-promise": "^4.2.1",
+    "eslint": "9.39.1",
     "execa": "^5.0.0",
+    "globals": "16.5.0",
+    "happy-dom": "18.0.1",
     "husky": "^6.0.0",
+    "jsdom": "31.0.0",
     "lint-staged": "^10.5.3",
-    "node-notifier": "^9.0.1",
+    "neostandard": "0.12.2",
     "ora": "^5.4.0",
+    "typescript": "6.0.3",
     "vite": "^7.0.0",
     "vite-plugin-monkey": "^5.0.9",
+    "vitest": "3.2.4",
     "yaml": "^1.10.0"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
+  "packageManager": "pnpm@12.21.0",
   "dependencies": {
     "jquery": "^3.7.1"
   }

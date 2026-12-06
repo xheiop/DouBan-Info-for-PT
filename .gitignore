@@ -1,5 +1,5 @@
 node_modules
 .vscode/
 .cache
-src/config.json
 .DS_Store
+build/

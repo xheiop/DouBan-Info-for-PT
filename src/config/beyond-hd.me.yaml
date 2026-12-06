@@ -1,12 +1,23 @@
 url: 'https://beyond-hd.me'
 host: beyond-hd.me
 siteName: BHD
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://beyond-hd.me/torrents'
+  - '*://beyond-hd.me/torrents?*'
+  - '*://beyond-hd.me/torrents/*'
+  - '*://beyond-hd.me/library/title/*'
 imdb: '.movie-details a[href*="imdb.com/title"]:nth-child(1)'
+# 种子标题在信息表 Name 一行的右侧单元格
+titleDom: '.dotborder td:contains(Name) + td'
 addTitleAfter: 'h1.bhd-title-h1 a.beta-link-blend'
 addTitleHtml: '<a class="douban-title-link douban-title-bhd" href="{link}" target="_blank" rel="noreferrer" title="{title}">{title}</a>'
 replaceOverview: '.movie-overview'
 replaceRating: '.badge-meta[title="IMDb Rating"]'
 replaceRatingHtml: '<span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="{link}" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> {score}</a></span>'
+imdbRating:
+  layout: 'badge'
+  target: '.badge-meta[title="IMDb Rating"] a'
 addLinkButtonAfter: '.badge-meta:has(.fa-tv-retro)'
 addLinkButtonHtml: '<span class="badge-meta"><a rel="noreferrer" href="{link}" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>'
 addDarkLinkButtonAfter: '.badge-meta:has(.fa-tv-retro)'

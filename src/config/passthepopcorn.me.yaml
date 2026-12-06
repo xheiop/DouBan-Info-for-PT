@@ -1,6 +1,17 @@
 url: 'https://passthepopcorn.me'
 host: passthepopcorn.me
 siteName: PTP
+# 站点专属实现（src/sites/index.ts），整页结构与通用配置驱动的实现不一样
+adapter: ptp
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://passthepopcorn.me/'
+  - '*://passthepopcorn.me/?*'
+  - '*://passthepopcorn.me/index.php*'
+  - '*://passthepopcorn.me/torrents.php*'
+  - '*://passthepopcorn.me/torrents.php?id=*'
+  - '*://passthepopcorn.me/requests.php?action=view&id=*'
+  - '*://passthepopcorn.me/top10.php*'
 siteType: gazelle
 imdb: 
   request: '#request-table a[href*="imdb.com/title"]:first'
@@ -11,3 +22,5 @@ top10:
   # 站点自己的 Top10 布局（Cover / Huge / List 四种视图），
   # 与 ANT 的 Top10（海报网格）不是一套，按这个字段区分走哪份实现
   layout: 'ptp'
+  # 首页的三组最新资源（Last 5 movies 一类），与 Top 10 共用片名、悬浮窗与缓存
+  homePath: '^/(?:index\.php)?$'

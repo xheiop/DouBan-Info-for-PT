@@ -1,0 +1,399 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`详情页流程（快照） > bhd：两个数据源都没有 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a></h1>
+<div class="movie-overview">English overview</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta class-base"><span class="class-base">DOUBAN</span></span>"
+`;
+
+exports[`详情页流程（快照） > ptp：两个数据源都没有 1`] = `
+"<div class="linkbox"><a class="linkbox__link">[Subscribe]</a> <a id="ptp-trailer-link" class="linkbox__link" href="https://www.youtube.com/watch?v=abcdefg1234" target="_blank" rel="noreferrer">[Trailer]</a></div>
+<h2 class="page__title">Titanic (1997)</h2>
+<div class="main-column"><div><table id="movie-ratings-table"><tbody><tr>
+<td style="width:75px"><a class="rating"><img src="i.png"></a></td><td style="width:116px"><span class="rating">7.9</span></td>
+</tr></tbody></table></div>
+<div id="synopsis-and-trailer"><div id="synopsis">English</div>
+</div>
+<div id="movieinfo"></div>
+<table id="torrent-table" data-group-observer="1"><tbody><tr data-releasegroup="GRP"><td><a class="torrent-info-link" data-group-name="GRP">1080p / x264 / <span style="font-weight:bold">GRP</span></a></td></tr></tbody></table></div>"
+`;
+
+exports[`详情页流程（快照） > 剧集：按种子标题换到第四季（BHD） 1`] = `
+"<table class="dotborder"><tbody><tr><td>Name</td><td>The Boys 2019 S04 2160p AMZN WEB-DL</td></tr></tbody></table>
+<h1 class="bhd-title-h1"><a class="beta-link-blend">The Boys</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="黑袍纠察队 第四季">黑袍纠察队 第四季</a></h1>
+<div class="movie-overview" title="English overview">超级英雄与纠察队的对决进入第四季。</div>
+<span class="badge-meta" title="IMDb Rating">8.7</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/35643765" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 8.1</a></span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/35643765" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;
+
+exports[`详情页流程（快照） > 剧集：按种子标题换到第四季（TL） 1`] = `
+"<div id="torrentnameid">The Boys 2019 S04 1080p WEB-DL</div>
+<div class="torrent-info-details"><h3><a class="douban-title-link" href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="黑袍纠察队 第四季" style="color:inherit;text-decoration:none">黑袍纠察队 第四季</a></h3></div>
+<div class="torrent-summary"><p title="English summary">超级英雄与纠察队的对决进入第四季。</p></div>
+<div class="imdb-info"><p style="margin:0"><span class="description">Rating: </span> <a href="https://www.imdb.com/title/tt0120338/"><img id="imdbImg"></a> <span id="tenBaseRating">7.9</span> (<span id="numVotes">1,234</span>) <a href="https://movie.douban.com/subject/35643765" target="_blank" rel="noreferrer" title="豆瓣评分 50,000人评价" style="text-decoration:none;margin-left:6px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2060%22%20width%3D%2240%22%20height%3D%2220%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23007722%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Douban" style="height:20px;vertical-align:middle"></a> <span style="font-weight:bold">8.1</span>/10 (50,000 Votes)</p></div>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ant > 缓存 1`] = `
+{
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "casts": [],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
+  "doubanId": "1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
+  "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
+  "runtime": "194分钟",
+  "subtype": "movie",
+  "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
+  "votes": 2000000,
+  "year": "",
+}
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ant 1`] = `
+"<div class="header"><h2><a target="_blank" href="https://movie.douban.com/subject/1292722">[泰坦尼克号] </a>Titanic [1997]</h2></div><div class="main_column"><div class="box torrent_ratings"><div class="body"><table><tbody><tr><td colspan="1">
+<a target="_blank" href="https://movie.douban.com/subject/1292722" rel="noreferrer">
+<img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20100%22%20width%3D%22120%22%20height%3D%22100%22%3E%3Cg%20transform%3D%22translate(6%20-7)%20rotate(12%2060%2050)%22%3E%3Crect%20x%3D%2216%22%20y%3D%2222%22%20width%3D%2288%22%20height%3D%2256%22%20rx%3D%225%22%20fill%3D%22%23009845%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23007722%22%20d%3D%22M16%2022h88a5%205%200%200%201%205%205v17.5a5.5%205.5%200%200%200%200%2011v17.5a5%205%200%200%201-5%205H16a5%205%200%200%201-5-5v-17.5a5.5%205.5%200%200%200%200-11v-17.5a5%205%200%200%201%205-5z%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2258.8%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2225%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%221%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fsvg%3E" style="width:50px;" title="Douban">
+</a>
+</td>
+<td>
+<div id="doubanrating" style="display:inline">9.5</div> / 10 <br>
+(<div id="doubanratingvotecount" style="display:inline">2,000,000</div>
+votes)
+</td><td>TMDb</td><td>7.9</td></tr></tbody></table></div></div>
+<div class="box box_details">
+<div class="head"><strong></strong>电影信息</div>
+<div class="pad">
+<ul class="stats nobullet">
+<li><strong>导演:</strong> 詹姆斯·卡梅隆 James Cameron</li>
+<li><strong>类型:</strong> 剧情 / 爱情 / 灾难</li>
+<li><strong>制片国家/地区:</strong> 美国 / 墨西哥</li>
+<li><strong>语言:</strong> 英语 / 意大利语</li>
+<li><strong>时长:</strong> 194分钟</li>
+<li><strong>又名:</strong>  泰坦尼克号 / 铁达尼号</li>
+</ul>
+</div>
+</div><div class="box box_details"></div>
+<div class="torrent_description"><div class="body">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</div></div>
+</div>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > bhd > 缓存 1`] = `
+{
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "casts": [],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
+  "doubanId": "1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
+  "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
+  "runtime": "194分钟",
+  "subtype": "movie",
+  "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
+  "votes": 2000000,
+  "year": "",
+}
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > bhd 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号">泰坦尼克号</a></h1>
+<div class="movie-overview" title="English overview">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/1292722" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 9.5</a></span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/1292722" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > kg > 缓存 1`] = `
+{
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "casts": [],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
+  "doubanId": "1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
+  "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
+  "runtime": "194分钟",
+  "subtype": "movie",
+  "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
+  "votes": 2000000,
+  "year": "",
+}
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > kg 1`] = `
+"<div class="outer"><h1>Titanic</h1><div class="douban-dom kg" style="width:1100px;padding-top:20px;" douban-link="https://movie.douban.com/subject/1292722"><div><style>html,.douban-wrapper{color:red}</style><div class="douban-wrapper">
+<div class="grid-col4">卡片正文</div>
+<div class="fix-col grid-col3">
+<div class="line-wrap">
+</div>
+</div>
+<div class="fix-col grid-col5"><div class="summary">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</div></div><div class="picture-douban-wrapper" style="background-image:url(https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg)"></div></div></div></div><table><tbody><tr><td>torrent info</td></tr></tbody></table><img id="site-poster" src="kg.jpg"></div>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ptp > 缓存 1`] = `
+{
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "casts": [],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
+  "doubanId": "1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
+  "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
+  "runtime": "194分钟",
+  "subtype": "movie",
+  "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
+  "votes": 2000000,
+  "year": "",
+}
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > ptp 1`] = `
+"<div class="linkbox"><a class="linkbox__link">[Subscribe]</a> <a id="ptp-trailer-link" class="linkbox__link" href="https://www.youtube.com/watch?v=abcdefg1234" target="_blank" rel="noreferrer">[Trailer]</a></div>
+<h2 class="page__title"><a target="_blank" href="https://movie.douban.com/subject/1292722">[泰坦尼克号] </a>Titanic (1997)</h2>
+<div class="main-column"><div><table id="movie-ratings-table"><tbody><tr><td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="https://movie.douban.com/subject/1292722" rel="noreferrer"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cg%20transform%3D%22translate(32%2032)%20scale(0.74)%20translate(-32%20-32)%22%3E%3Cg%20transform%3D%22translate(5%20-5)%20rotate(13%2032%2032)%22%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2244%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23009845%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23007722%22%20d%3D%22M12%2020h40a4%204%200%200%201%204%204v6a3.6%203.6%200%200%200%200%207.2v6a4%204%200%200%201-4%204H12a4%204%200%200%201-4-4v-6a3.6%203.6%200%200%200%200-7.2v-6a4%204%200%200%201%204-4z%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2241.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%221%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E" style="height:64px !important;width:64px !important;padding:0 !important;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cg%20transform%3D%22translate(32%2032)%20scale(0.74)%20translate(-32%20-32)%22%3E%3Cg%20transform%3D%22translate(5%20-5)%20rotate(13%2032%2032)%22%3E%3Crect%20x%3D%2210%22%20y%3D%2217%22%20width%3D%2244%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23009845%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23007722%22%20d%3D%22M12%2020h40a4%204%200%200%201%204%204v6a3.6%203.6%200%200%200%200%207.2v6a4%204%200%200%201-4%204H12a4%204%200%200%201-4-4v-6a3.6%203.6%200%200%200%200-7.2v-6a4%204%200%200%201%204-4z%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2241.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20letter-spacing%3D%221%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E') center / contain no-repeat;" title="Douban"></a></center></td>
+<td style="width: 90px;"><span class="rating">9.5</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(2,000,000 votes)</td>
+<td style="width:75px"><a class="rating"><img src="i.png"></a></td><td style="width:116px"><span class="rating">7.9</span></td>
+</tr></tbody></table></div>
+<div id="synopsis-and-trailer"><div id="synopsis">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</div>
+</div>
+<div class="panel">
+<div class="panel__heading"><span class="panel__heading__title">电影信息</span></div>
+<div class="panel__body">
+<div><strong>导演:</strong> 詹姆斯·卡梅隆 James Cameron</div>
+<div><strong>类型:</strong> 剧情 / 爱情 / 灾难</div>
+<div><strong>制片国家/地区:</strong> 美国 / 墨西哥</div>
+<div><strong>语言:</strong> 英语 / 意大利语</div>
+<div><strong>时长:</strong> 194分钟</div>
+<div><strong>又名:</strong>  泰坦尼克号 / 铁达尼号</div>
+</div>
+</div><div id="movieinfo"></div>
+<table id="torrent-table" data-group-observer="1"><tbody><tr data-releasegroup="GRP"><td><a class="torrent-info-link" data-group-name="GRP">1080p / x264 / <span style="font-weight:bold">GRP</span></a></td></tr></tbody></table></div>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > tl > 缓存 1`] = `
+{
+  "aka": [
+    "泰坦尼克号",
+    "铁达尼号",
+  ],
+  "casts": [],
+  "countries": [
+    "美国",
+    "墨西哥",
+  ],
+  "directors": [
+    "詹姆斯·卡梅隆 James Cameron",
+  ],
+  "doubanId": "1292722",
+  "episodesCount": 0,
+  "genres": [
+    "剧情",
+    "爱情",
+    "灾难",
+  ],
+  "languages": [
+    "英语",
+    "意大利语",
+  ],
+  "mediaType": "",
+  "originalTitle": "Titanic",
+  "poster": "https://img9.doubanio.com/view/photo/l_ratio_poster/public/p457760035.jpg",
+  "posterFallback": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p457760035.jpg",
+  "rating": 9.5,
+  "ratingSource": "douban",
+  "runtime": "194分钟",
+  "subtype": "movie",
+  "summary": "1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。",
+  "title": "泰坦尼克号",
+  "titleSource": "",
+  "tmdbId": "",
+  "tmdbUrl": "",
+  "votes": 2000000,
+  "year": "",
+}
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 命中的电影 > tl 1`] = `
+"<div id="torrentnameid">The Boys 2019 S04 1080p WEB-DL</div>
+<div class="torrent-info-details"><h3><a class="douban-title-link" href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号" style="color:inherit;text-decoration:none">泰坦尼克号</a></h3></div>
+<div class="torrent-summary"><p title="English summary">1912年4月10日，号称“世界工业史上的奇迹”的豪华客轮泰坦尼克号开始了自己的处女航。</p></div>
+<div class="imdb-info"><p style="margin:0"><span class="description">Rating: </span> <a href="https://www.imdb.com/title/tt0120338/"><img id="imdbImg"></a> <span id="tenBaseRating">7.9</span> (<span id="numVotes">1,234</span>) <a href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="豆瓣评分 2,000,000人评价" style="text-decoration:none;margin-left:6px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2060%22%20width%3D%2240%22%20height%3D%2220%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%23007722%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3E%E8%B1%86%E7%93%A3%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Douban" style="height:20px;vertical-align:middle"></a> <span style="font-weight:bold">9.5</span>/10 (2,000,000 Votes)</p></div>"
+`;
+
+exports[`详情页流程（快照） > 豆瓣 API 没有、靠搜索 + 解析页面找到 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/9000002" target="_blank" rel="noreferrer" title="搜索才找得到">搜索才找得到</a></h1>
+<div class="movie-overview" title="English overview">解析页面拿到的简介。</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span><span class="badge-meta" title="豆瓣评分"><a rel="noreferrer" href="https://movie.douban.com/subject/9000002" target="_blank"><span class="movie-rating-stars"><span class="douban-badge-icon">豆</span></span> 7.0</a></span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/9000002" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;
+
+exports[`详情页流程（快照） > 配了 TMDB key > bhd：豆瓣没开分，TMDB 补评分 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a><a class="douban-title-link douban-title-bhd" href="https://movie.douban.com/subject/9000001" target="_blank" rel="noreferrer" title="新片">新片</a></h1>
+<div class="movie-overview" title="English overview">一部还没开分的新片。</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://movie.douban.com/subject/9000001" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;
+
+exports[`详情页流程（快照） > 配了 TMDB key > bhd：豆瓣没有条目，整份数据来自 TMDB 1`] = `
+"<h1 class="bhd-title-h1"><a class="beta-link-blend">Titanic</a><a class="douban-title-link douban-title-bhd" href="https://www.themoviedb.org/movie/597" target="_blank" rel="noreferrer" title="泰坦尼克号">泰坦尼克号</a></h1>
+<div class="movie-overview" title="English overview">一艘豪华客轮的处女航。</div>
+<span class="badge-meta" title="IMDb Rating">7.9</span>
+<span class="badge-meta"><i class="fa-tv-retro"></i>TV</span><span class="badge-meta"><a rel="noreferrer" href="https://www.themoviedb.org/movie/597" title="Douban" target="_blank" class="beta-link-blend"> DOUBAN</a></span>"
+`;
+
+exports[`详情页流程（快照） > 配了 TMDB key > ptp：豆瓣没开分，TMDB 补评分 1`] = `
+"<div class="linkbox"><a class="linkbox__link">[Subscribe]</a> <a id="ptp-trailer-link" class="linkbox__link" href="https://www.youtube.com/watch?v=abcdefg1234" target="_blank" rel="noreferrer">[Trailer]</a></div>
+<h2 class="page__title"><a target="_blank" href="https://movie.douban.com/subject/9000001">[新片] </a>Titanic (1997)</h2>
+<div class="main-column"><div><table id="movie-ratings-table"><tbody><tr><td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="https://www.themoviedb.org/movie/9001" rel="noreferrer"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2226%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%2301b4e4%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2218.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%227.6%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETMDB%3C%2Ftext%3E%3C%2Fsvg%3E" style="height:64px !important;width:64px !important;padding:0 !important;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2226%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%2301b4e4%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2218.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%227.6%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETMDB%3C%2Ftext%3E%3C%2Fsvg%3E') center / contain no-repeat;" title="TMDB"></a></center></td>
+<td style="width: 90px;"><span class="rating">6.8</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(321 votes)</td>
+<td style="width:75px"><a class="rating"><img src="i.png"></a></td><td style="width:116px"><span class="rating">7.9</span></td>
+</tr></tbody></table></div>
+<div id="synopsis-and-trailer"><div id="synopsis">一部还没开分的新片。</div>
+</div>
+<div class="panel">
+<div class="panel__heading"><span class="panel__heading__title">电影信息</span></div>
+<div class="panel__body">
+<div><strong>导演:</strong> </div>
+<div><strong>类型:</strong> 剧情</div>
+<div><strong>制片国家/地区:</strong> 中国大陆</div>
+<div><strong>语言:</strong> </div>
+<div><strong>时长:</strong> </div>
+<div><strong>又名:</strong>  </div>
+</div>
+</div><div id="movieinfo"></div>
+<table id="torrent-table" data-group-observer="1"><tbody><tr data-releasegroup="GRP"><td><a class="torrent-info-link" data-group-name="GRP">1080p / x264 / <span style="font-weight:bold">GRP</span></a></td></tr></tbody></table></div>"
+`;
+
+exports[`详情页流程（快照） > 配了 TMDB key > ptp：豆瓣没有条目，整份数据来自 TMDB 1`] = `
+"<div class="linkbox"><a class="linkbox__link">[Subscribe]</a> <a id="ptp-trailer-link" class="linkbox__link" href="https://www.youtube.com/watch?v=abcdefg1234" target="_blank" rel="noreferrer">[Trailer]</a></div>
+<h2 class="page__title"><a target="_blank" href="https://www.themoviedb.org/movie/597">[泰坦尼克号] </a>Titanic (1997)</h2>
+<div class="main-column"><div><table id="movie-ratings-table"><tbody><tr><td colspan="1" style="width: 63px;"><center><a target="_blank" class="rating" href="https://www.themoviedb.org/movie/597" rel="noreferrer"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2226%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%2301b4e4%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2218.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%227.6%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETMDB%3C%2Ftext%3E%3C%2Fsvg%3E" style="height:64px !important;width:64px !important;padding:0 !important;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2226%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%2301b4e4%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2218.2%22%20text-anchor%3D%22middle%22%20font-family%3D%22PingFang%20SC%2CHiragino%20Sans%20GB%2CMicrosoft%20YaHei%2CNoto%20Sans%20CJK%20SC%2Csans-serif%22%20font-size%3D%227.6%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETMDB%3C%2Ftext%3E%3C%2Fsvg%3E') center / contain no-repeat;" title="TMDB"></a></center></td>
+<td style="width: 90px;"><span class="rating">7.9</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(25,000 votes)</td>
+<td style="width:75px"><a class="rating"><img src="i.png"></a></td><td style="width:116px"><span class="rating">7.9</span></td>
+</tr></tbody></table></div>
+<div id="synopsis-and-trailer"><div id="synopsis">一艘豪华客轮的处女航。</div>
+</div>
+<div class="panel">
+<div class="panel__heading"><span class="panel__heading__title">电影信息</span></div>
+<div class="panel__body">
+<div><strong>导演:</strong> </div>
+<div><strong>类型:</strong> </div>
+<div><strong>制片国家/地区:</strong> </div>
+<div><strong>语言:</strong> </div>
+<div><strong>时长:</strong> </div>
+<div><strong>又名:</strong>  </div>
+</div>
+</div><div id="movieinfo"></div>
+<table id="torrent-table" data-group-observer="1"><tbody><tr data-releasegroup="GRP"><td><a class="torrent-info-link" data-group-name="GRP">1080p / x264 / <span style="font-weight:bold">GRP</span></a></td></tr></tbody></table></div>"
+`;
+
+exports[`详情页流程（快照） > 配了 TMDB key > tl：豆瓣没开分，TMDB 补评分 1`] = `
+"<div id="torrentnameid">The Boys 2019 S04 1080p WEB-DL</div>
+<div class="torrent-info-details"><h3><a class="douban-title-link" href="https://movie.douban.com/subject/9000001" target="_blank" rel="noreferrer" title="新片" style="color:inherit;text-decoration:none">新片</a></h3></div>
+<div class="torrent-summary"><p title="English summary">一部还没开分的新片。</p></div>
+<div class="imdb-info"><p style="margin:0"><span class="description">Rating: </span> <a href="https://www.imdb.com/title/tt0120338/"><img id="imdbImg"></a> <span id="tenBaseRating">7.9</span> (<span id="numVotes">1,234</span>) <a href="https://www.themoviedb.org/movie/9001" target="_blank" rel="noreferrer" title="TMDB评分 321人评价" style="text-decoration:none;margin-left:6px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2060%22%20width%3D%2240%22%20height%3D%2220%22%3E%3Crect%20width%3D%22120%22%20height%3D%2260%22%20rx%3D%2212%22%20fill%3D%22%2301b4e4%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2241%22%20text-anchor%3D%22middle%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETMDB%3C%2Ftext%3E%3C%2Fsvg%3E" alt="TMDB" style="height:20px;vertical-align:middle"></a> <span style="font-weight:bold">6.8</span>/10 (321 Votes)</p></div>"
+`;

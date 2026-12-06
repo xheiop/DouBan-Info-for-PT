@@ -14,12 +14,14 @@
 - **ANT Top 10 / Top 100 / Top 250**：海报网格每格补中文片名、评分栏加豆瓣评分，光标停留弹暗色卡片简介面板。
 - **PTP 种子组名**：详情页种子表给每个资源追加上传组名（加粗、「 / 」分隔），组名读行上的 `data-releasegroup`，为空时从种子文件名里补取。
 - **PTP 预告片**：Synopsis 栏内嵌的 YouTube 播放器整个撤掉（国内播放不了，还会因站点的 `no-referrer` 报 153），只在片名下方功能菜单栏 `[Subscribe]` 右侧加 `[Trailer]` 链接，点击跳转 YouTube 预告片页面。
-- **豆瓣卡片站点**：Aither / AvistaZ / KG / PHD / SC / TGX 用统一的豆瓣信息卡片。
+- **豆瓣卡片站点**：Aither / AvistaZ / KG / PHD / SC 用统一的豆瓣信息卡片。
 - **TMDB 兜底**：豆瓣缺中文片名 / 简介 / 海报时按优先级从 TMDB 补齐。
 
 ## 安装
 
 [Greasy Fork 安装地址](https://greasyfork.org/zh-CN/scripts/410851-douban-info-for-pt)
+
+也可以从 [GitHub Release](https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js) 直接安装最新版本。
 
 ## 站点 × 功能适配
 
@@ -48,7 +50,6 @@
 | KG | 豆瓣卡片 | — | 卡片内 | — | — |
 | PHD | 豆瓣卡片 | — | 卡片内 | — | — |
 | SC | 豆瓣卡片 | — | 卡片内 | — | — |
-| TGX | 豆瓣卡片 | — | 卡片内 | — | — |
 | **专属定制** | | | | | |
 | ANT | 专属 | ✓ | ✓ | — | ✓ |
 | PTP | 专属 | ✓ | ✓ | ✓ | ✓ |
@@ -142,9 +143,9 @@ Synopsis 栏里内嵌的 YouTube 播放器国内网络播放不了，页面 head
 
 ## OMDb IMDb 评分
 
-支持的站点详情页可使用 OMDb 补充缺少的 IMDb 评分和投票人数。在 [OMDb](https://www.omdbapi.com/apikey.aspx) 申请 API Key，然后在用户脚本管理器菜单中选择 **设置 OMDb API Key（IMDb 评分）**，填入密钥并刷新页面。留空保存可清除密钥。
+支持的站点详情页可使用 OMDb 补充缺少的 IMDb 评分和投票人数。在 [OMDb](https://www.omdbapi.com/apikey.aspx) 申请 API Key，然后在用户脚本管理器菜单中选择 **设置 OMDb API Key（IMDb 评分）**，填入密钥并刷新页面。留空保存可清除密钥。菜单里的 **检查 OMDb 连接与评分** 可在详情页上检查密钥是否可用。
 
-密钥保存在本地脚本管理器中。未配置密钥或 OMDb 未返回数据时，继续使用站点提供的信息；成功获取的数据缓存 30 天。
+密钥保存在本地脚本管理器中。未配置密钥或 OMDb 未返回数据时，继续使用站点提供的信息；成功获取的数据缓存 30 天。补充只写在站点自己的 IMDb 评分区里，外链按钮（如 BLU、ACM、AR、FL）不追加评分文字。
 
 ## TMDB 兜底
 

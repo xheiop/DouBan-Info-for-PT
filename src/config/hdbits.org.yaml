@@ -1,6 +1,11 @@
 url: 'https://hdbits.org'
 host: hdbits.org
 siteName: HDB
+# 脚本生效的页面，构建时汇总成 userscript 头部的 @match
+matches:
+  - '*://hdbits.org/browse.php*'
+  - '*://hdbits.org/details.php?id=*'
+  - '*://hdbits.org/requests/show_request?id=*'
 imdb:
   movie: '.contentlayout h1 a'
   tv: '#details .showlinks li:nth-child(2) a'
@@ -13,8 +18,15 @@ replaceRating: '#imdbinfo tr:has(th:contains("Rating"))'
 renameRatingLabel: 'IMDB Rating'
 replaceRatingHtml: '<tr><th>DouBan Rating</th><td>{score} ({votesComma} votes)</td></tr>'
 replaceRatingPosition: 'after'
+# IMDb 链接在影片标题上，评分单独在 #imdbinfo 表格里
+imdbRating:
+  layout: 'thTable'
+  target: '#imdbinfo tr'
 listPage:
   path: '^/browse\.php$'
   titleLink: 'td.browse_td_name_cell b a'
   idPattern: '[?&]id=(\d+)'
+  # 豆瓣评分跟在行内 IMDb 链接（film info 的 data-imdb-link）右侧，只放豆瓣的
+  ratingAfter: 'a[data-imdb-link*="imdb.com/title/"]'
+  ratingDoubanOnly: true
   popupTheme: 'card'
