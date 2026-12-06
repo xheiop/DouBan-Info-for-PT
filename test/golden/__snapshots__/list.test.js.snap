@@ -42,7 +42,7 @@ exports[`列表页（快照） > PTP Top10：Cover 与 List 视图 > 页面 1`] 
 <a class="cover-movie-list__movie__title" href="torrents.php?id=11">Titanic</a>
 <span class="cover-movie-list__movie__year">1997</span>
 <div class="cover-movie-list__movie__rating-and-tags">
-<a class="cover-movie-list__movie__rating" href="https://www.imdb.com/title/tt0120338/" data-douban-top10-imdb-label="1">IMDB7.9</a><a target="_blank" rel="noreferrer" class="cover-movie-list__movie__rating douban-top10-rating" href="https://movie.douban.com/subject/1292722">豆瓣9.5</a>
+<a class="cover-movie-list__movie__rating" href="https://www.imdb.com/title/tt0120338/" data-douban-top10-imdb-label="1">IMDb 7.9</a><a target="_blank" rel="noreferrer" class="cover-movie-list__movie__rating douban-top10-rating" href="https://movie.douban.com/subject/1292722">豆瓣 9.5</a>
 </div>
 <div class="douban-top10-title" style="display: block !important; white-space: normal !important;"><a href="torrents.php?id=11" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 400; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: underline;">泰坦尼克号 (1997)</a></div></div>
 <table><tbody><tr class="basic-movie-list__details-row" data-douban-top10="1">

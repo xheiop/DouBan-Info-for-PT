@@ -35,8 +35,10 @@ interface PtpTop10Data {
 const ptpTop10Infos = new Map<string, PtpTop10Data>();
 // 标题链接与悬浮窗片名链接都是 torrents.php?id={GroupId}
 const getTop10GroupId = (link: Element | null) => (link?.getAttribute('href')?.match(/torrents\.php\?id=(\d+)/) || [])[1] || '';
+
 // 年份在单独的元素里：Cover 与 List 是 [2026]，Huge 是 (2026)
 const getTop10Year = (text: string | null | undefined) => (String(text || '').match(/((?:19|20)\d{2})/) || [])[1] || '';
+
 // 中文片名挂在原标题下方：块级、左对齐，字体样式逐个拷贝原标题的计算样式，
 // 与列表页的片名同一套做法；链接指向站点详情页，与原片名跳同一处
 const insertTop10Title = (titleLink: HTMLAnchorElement, text: string, parent: Element, ref: Element | null) => {
@@ -69,7 +71,7 @@ const addTop10CoverRating = (movie: PtpTop10Movie, rating: ListRating | null) =>
   const imdbLink = host.querySelector<HTMLElement>('a.cover-movie-list__movie__rating');
   if (imdbLink && !imdbLink.dataset.doubanTop10ImdbLabel) {
     imdbLink.dataset.doubanTop10ImdbLabel = '1';
-    imdbLink.textContent = `IMDB${imdbLink.textContent}`;
+    imdbLink.textContent = `IMDb ${imdbLink.textContent}`;
   }
   if (!rating) {
     return;
@@ -82,7 +84,7 @@ const addTop10CoverRating = (movie: PtpTop10Movie, rating: ListRating | null) =>
   anchor.rel = 'noreferrer';
   anchor.className = 'cover-movie-list__movie__rating douban-top10-rating';
   anchor.href = rating.link;
-  anchor.textContent = `${rating.label}${rating.value}`;
+  anchor.textContent = `${rating.label} ${rating.value}`;
   if (imdbLink) {
     imdbLink.after(anchor);
   } else {
