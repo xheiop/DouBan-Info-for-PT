@@ -6,6 +6,8 @@ import { addDoubanTitlesToAntTop10 } from './sites/ant/top10';
 import { getSiteAdapter } from './sites';
 import { detectPage } from './page-type';
 import { registerTmdbMenu } from './tmdb';
+import { registerOmdbMenu } from './omdb';
+import { prepareImdbRating, supplementImdbRating } from './detail/imdb-rating';
 import './style.css';
 
 // 部分站点的 IMDB 信息由页面脚本异步注入（如 HDS 的 #imdb 链接由 imdb.js 延迟填充），
@@ -26,6 +28,8 @@ const waitForImdbId = async (timeout = 15000) => {
   }
   // TMDB API Key 设置入口。没配 key 时兜底整体关闭，脚本行为与之前一致
   registerTmdbMenu();
+  // OMDb API Key 设置入口：给详情页补站点缺的 IMDb 评分与人数，没配 key 时不发请求
+  registerOmdbMenu();
   const { type } = detectPage(CURRENT_SITE_INFO, location);
   if (type === 'antTop10') {
     addDoubanTitlesToAntTop10();
@@ -45,5 +49,8 @@ const waitForImdbId = async (timeout = 15000) => {
   if (!imdbId) {
     return;
   }
+  // 站点 IMDb 评分区的标签改名不依赖豆瓣，先做；补分放在豆瓣信息插完之后
+  prepareImdbRating();
   await renderDetailPage(imdbId, adapter);
+  await supplementImdbRating(imdbId);
 })();

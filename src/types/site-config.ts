@@ -54,6 +54,20 @@ export interface Top10Config {
   popupWidth?: number;
 }
 
+// 详情页站点自己的 IMDb 评分区。各站评分写的位置不同，标签改名与 OMDb 补分按这里的布局找落点
+// （见 detail/imdb-rating.ts）；不配时按 IMDb 链接附近的结构推测
+export interface ImdbRatingConfig {
+  // none：不补（评分区只有外链按钮，或由站点适配器自己处理）
+  // badge：target 是分数所在元素，没有分数时在末尾追加（BHD）
+  // strongAfterLink：target 是 IMDb 链接，分数在它之后、下一个链接之前的第一个 <strong> 里（HDF）
+  // thTable：target 是评分表的行，标签在 th、值在 td，缺分数或人数时补在 td 末尾（HDB）
+  // labelTable：target 是评分表的行，标签在第一格、值在第二格，统一写成「7.5/10（12345 votes）」（iTS、HDS）
+  layout: 'none' | 'badge' | 'strongAfterLink' | 'thTable' | 'labelTable';
+  target?: string;
+  // labelTable：人数单独占一行（Votes:）时并进评分行，隐藏原行（HDS）
+  mergeVotesRow?: boolean;
+}
+
 // 运行时拿到的站点配置（不含 @match）
 export interface SiteConfig {
   url?: string;
@@ -87,7 +101,7 @@ export interface SiteConfig {
   // 简介：整个元素替换 / 替换标签后的文本节点
   replaceOverview?: string;
   replaceOverviewLabel?: string;
-  // 评分（{link} {score} {scorePercent} {scoreWidth} {votes} {votesComma} {stars}）
+  // 评分（{link} {score} {scorePercent} {scoreWidth} {votes} {votesComma} {votesText} {stars}）
   replaceRating?: string;
   replaceRatingHtml?: string;
   replaceRatingPosition?: 'before' | 'after';
@@ -96,6 +110,7 @@ export interface SiteConfig {
   // 站点评分重写（{siteScore} {siteVotes} {siteVotesComma}）
   ratingRewriteHtml?: string;
   removeRatingVotes?: string;
+  imdbRating?: ImdbRatingConfig;
   starFullHtml?: string;
   starEmptyHtml?: string;
   groupRating?: boolean;

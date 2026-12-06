@@ -141,6 +141,12 @@ Synopsis 栏里内嵌的 YouTube 播放器国内网络播放不了，页面 head
 - 视频 ID 从播放器地址里取，`youtube.com/embed/<id>`、`youtu.be/<id>` 都认；页面没有预告片时不加链接。
 - 评论区的 YouTube 播放器属于评论内容，不动。
 
+## OMDb IMDb 评分
+
+支持的站点详情页可使用 OMDb 补充缺少的 IMDb 评分和投票人数。在 [OMDb](https://www.omdbapi.com/apikey.aspx) 申请 API Key，然后在用户脚本管理器菜单中选择 **设置 OMDb API Key（IMDb 评分）**，填入密钥并刷新页面。留空保存可清除密钥。菜单里的 **检查 OMDb 连接与评分** 可在详情页上检查密钥是否可用。
+
+密钥保存在本地脚本管理器中。未配置密钥或 OMDb 未返回数据时，继续使用站点提供的信息；成功获取的数据缓存 30 天。补充只写在站点自己的 IMDb 评分区里，外链按钮（如 BLU、ACM、AR、FL）不追加评分文字。
+
 ## TMDB 兜底
 
 豆瓣偶尔拿不到中文片名、剧情或海报（条目刚建好还没有中文翻译、图床把海报拦下、条目本身没有海报等），这时由 [TMDB](https://www.themoviedb.org/) 补齐。三个字段各自独立回退，互不影响：

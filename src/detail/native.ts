@@ -330,6 +330,8 @@ const buildRatingHtml = (score: string, votes: number, doubanLink: string) => {
   // 供直接复用站点星级条元素的站点使用（如 IPT 的 .imdb-rating）
   ratingHtml = fillPlaceholder(ratingHtml, 'scoreWidth', `${Math.round(numericScore * 20)}px`);
   ratingHtml = fillPlaceholder(ratingHtml, 'votesComma', formatThousands(votes));
+  // 人数括注，与站点 IMDb 评分行的「7.5/10（12345 votes）」写法一致（见 detail/imdb-rating.ts 的 labelTable）
+  ratingHtml = fillPlaceholder(ratingHtml, 'votesText', votes > 0 ? `（${votes} votes）` : '');
   // 星星图标沿用站点自身的满星/空星片段（如 HDS 的盒式星级），按豆瓣分折算满星数
   if (starFullHtml && starEmptyHtml) {
     const fullStars = Math.max(0, Math.min(10, Math.round(parseFloat(score))));

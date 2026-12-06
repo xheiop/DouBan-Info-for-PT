@@ -62,6 +62,11 @@ const SCHEMA = {
   ratingSourceLabel: STRING,
   ratingRewriteHtml: STRING,
   removeRatingVotes: STRING,
+  imdbRating: {
+    layout: 'enum:none|badge|strongAfterLink|thTable|labelTable',
+    target: STRING,
+    mergeVotesRow: 'boolean',
+  },
   starFullHtml: STRING,
   starEmptyHtml: STRING,
   groupRating: 'boolean',
@@ -178,6 +183,10 @@ const loadSiteConfigs = (dir = CONFIG_DIR): Record<string, SiteConfigFile> => {
       errors.push(`${file}: host（${config.host}）与文件名不一致`);
     }
     validate(config, SCHEMA, file, errors);
+    // 除了 none，其余布局都要知道评分区在哪
+    if (config.imdbRating && config.imdbRating.layout !== 'none' && !config.imdbRating.target) {
+      errors.push(`${file}.imdbRating: 布局 ${config.imdbRating.layout} 需要 target`);
+    }
     ((config.matches || []) as unknown[]).forEach((pattern) => {
       const matchedHost = String(pattern).match(/^\*:\/\/([^/]+)\//)?.[1];
       if (!matchedHost || matchedHost.replace(/^www\./, '') !== host.replace(/^www\./, '')) {

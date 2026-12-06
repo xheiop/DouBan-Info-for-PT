@@ -35,6 +35,8 @@ export default defineConfig({
           '*.doubanio.com',
           // TMDB 兜底数据源；图片 CDN（image.tmdb.org）走 <img> 直连，不需要 connect
           'api.themoviedb.org',
+          // OMDb：补详情页缺的 IMDb 评分与人数（用户自己配 key 才会请求）
+          'www.omdbapi.com',
         ],
       },
       build: {
