@@ -1,6 +1,7 @@
 # 重构交接
 
-分支：`t3/project-refactor-review`（基于 main `63510f3`，未推送）。每个提交对应方案里的一个可单独回滚的步骤。
+分支：`t3/project-refactor-review`（基于 main `63510f3`，未推送；main 之后合入的 #25、#27 已按新架构移植进来，见第五轮，
+但分支还没有合并 main，开 PR 前要合并并处理冲突，见待办）。每个提交对应方案里的一个可单独回滚的步骤。
 
 ## 已完成
 
@@ -65,6 +66,22 @@
 
 测试（`test/`）仍是 JS：夹具故意用残缺对象和旧缓存形状，写成 TS 要么到处断言，要么失去意义。
 
+### 第五轮：移植 main 上的 #25、#27
+
+两个 PR 改在旧的 `src/common.js` 上（按站点名分支），按新架构重写，没有 cherry-pick。
+
+| 提交 | 内容 | 验证 |
+|---|---|---|
+| `feat(douban)` | `MediaInfo` 加 `casts`；条目页面解析补年份 | 单测 |
+| `feat(omdb)` | `src/omdb.ts`（菜单、连接检查、`omdb_v1` 缓存、并发去重）；站点配置 `imdbRating` 决定补分落点（none / badge / strongAfterLink / thTable / labelTable）；模板 `{votesText}` | 13 个 OMDb 单测 + 13 个落点单测；HDS、iTS 快照只变了评分行 |
+| `feat(bluebird)` | `adapter: bluebird`（俄文描述按行换中文、评分栏、站内 IMDb 分数缓存）；列表配置 `titleLinkTo` / `titleStyleFrom` / `ratingAfter` / `ratingDoubanOnly` / `linkButtonAfter`（HDB、HDF 用） | 单测 + 列表快照新增 BlueBird、HDB、HDF |
+| `feat(ptp)` | 页面类型 `ptpHome`（`top10.homePath`），`sites/ptp/home.ts` 复用 Top 10 流程 | 列表快照新增 PTP 首页；路由单测 |
+| `fix(omdb)` | 没配 key 时不给 BHD、HDF 的评分元素打标记 | 打包产物在模拟 PTP/BHD 页面上输出与移植前逐字节相同 |
+
+与原 PR 的差异：原 PR 漏了 ACM（eiga.moi），这里同样配 `none`；BlueBird 标签改名保留原有冒号；
+OMDb 失败原因作为返回值带出，不用模块级变量；列表行评分优先用检索结果里的，没有才取条目详情。
+原 PR 的验证用的是作者保存的页面样本，这里没有，同样只有构造页面上的离线验证。
+
 ## 卡点
 
 - **没有在真实站点上运行过**：所有验证都是离线的。快照里的页面是按配置构造的，不是站点真实结构；
@@ -82,6 +99,8 @@
 
 ## 待办
 
-1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 详情页 / Top10、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站，再挑一个剧集的非第一季种子。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常、剧集是否换到对应季、列表页悬浮面板海报。
+0. 开 PR 前合并 origin/main（含 #25、#27）：`src/common.js`、`src/index.js`、`vite.config.js` 在本分支已删除或改名，
+   冲突一律以本分支为准（两个 PR 的功能已在第五轮移植），`README.md` 的 OMDb 一节也以本分支为准（补了连接检查与不补分的站点）。
+1. 在 Tampermonkey 里装 `pnpm build` 的产物，手测：PTP 首页 / 详情页 / Top10、BlueBird 列表与详情页、配了 OMDb key 的 HDB / HDF / HDS / iTS / BHD 详情页、ANT 详情 / 浏览页 / Top10、TL、BHD 列表页，各一个就地融合站和一个卡片站，再挑一个剧集的非第一季种子。重点看：老缓存是否被迁移（存储里 `ids_v2` 等大对象消失、出现 `ids_v2/tt…` 键）、片名和评分显示是否正常、剧集是否换到对应季、列表页悬浮面板海报。
 2. 拿到站点存档页后：把 `test/golden/pages.js` 里构造的页面换成真实页面，重新生成快照并逐一核对。
 3. 第一次按新流程发版后：在 Greasy Fork 后台把同步地址改成 `https://github.com/techmovie/DouBan-Info-for-PT/releases/latest/download/douban-info-for-pt.user.js`；确认 Release 附件与 `dist/` 过渡文件都已更新。
