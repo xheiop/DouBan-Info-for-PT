@@ -1,3 +1,14 @@
+# [1.12.0](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.11.2...1.12.0) (2026-12-08)
+
+
+### Features
+
+* **doc:** simplify readme ([99f8955](https://github.com/techmovie/DouBan-Info-for-PT/commit/99f8955dfa4ceb0917fbf19a90e651344f09994a))
+* 优化 PTP 首页与多站评分展示 ([#27](https://github.com/techmovie/DouBan-Info-for-PT/issues/27)) ([2645e1c](https://github.com/techmovie/DouBan-Info-for-PT/commit/2645e1cd8712f87743a19ac30da56bd43cfe9dc4))
+* 适配 BlueBird 并支持 OMDb 评分补充 ([#25](https://github.com/techmovie/DouBan-Info-for-PT/issues/25)) ([252e1b7](https://github.com/techmovie/DouBan-Info-for-PT/commit/252e1b7398e6cd508b47e1fb0bf6c2fb39fc2c33))
+
+
+
 ## [1.11.2](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.11.1...1.11.2) (2026-11-11)
 
 
@@ -48,8 +59,8 @@
 
 ### Bug Fixes
 
-* 豆瓣API未返回中文别名时从条目接口获取中文片名 ([3cced6f](https://github.com/techmovie/DouBan-Info-for-PT/commit/3cced6f2e259f297d2cdab13f9918c0a1d7e4d7c))
 * 缓存中片名不是中文时重新获取豆瓣数据 ([1f0d6cb](https://github.com/techmovie/DouBan-Info-for-PT/commit/1f0d6cb8a69c2691723dc86815c7f952c4769f16))
+* 豆瓣API未返回中文别名时从条目接口获取中文片名 ([3cced6f](https://github.com/techmovie/DouBan-Info-for-PT/commit/3cced6f2e259f297d2cdab13f9918c0a1d7e4d7c))
 
 
 ### Features
@@ -396,14 +407,14 @@
 
 ### Bug Fixes
 
-* 修改UHD BHD的插入节点 ([3a73903](https://github.com/techmovie/DouBan-Info-for-PT/commit/3a73903df5d326e20c7dc943b364bde1249d7b01))
 * add hdt fl match ([79b877e](https://github.com/techmovie/DouBan-Info-for-PT/commit/79b877e73633c7811949914f28695cec81a6cb92))
+* 修改UHD BHD的插入节点 ([3a73903](https://github.com/techmovie/DouBan-Info-for-PT/commit/3a73903df5d326e20c7dc943b364bde1249d7b01))
 
 
 ### Features
 
-* 插入节点改为从iframe替换为div ([67a5fcd](https://github.com/techmovie/DouBan-Info-for-PT/commit/67a5fcdd64680db9dc921e96d3a51d378bdda6ef))
 * 增加poster配置 ([cd706a9](https://github.com/techmovie/DouBan-Info-for-PT/commit/cd706a9a0f87db8c79bddd2a5c25572c2530a8ce))
+* 插入节点改为从iframe替换为div ([67a5fcd](https://github.com/techmovie/DouBan-Info-for-PT/commit/67a5fcdd64680db9dc921e96d3a51d378bdda6ef))
 * **newsite:** 支持ACM KG PHD ([70d7a51](https://github.com/techmovie/DouBan-Info-for-PT/commit/70d7a51647d5219ca4ff46083f7d1723695b80c8))
 * 支持PTP HDB BLU HDT BHD FL ([1bd1bc8](https://github.com/techmovie/DouBan-Info-for-PT/commit/1bd1bc861f6de6fb08eaa42daa5b3d339b2496a6))
 
