@@ -1,3 +1,12 @@
+## [1.12.1](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.12.0...1.12.1) (2026-12-17)
+
+
+### Features
+
+* **bluebird:** 适配 Premiere 新主题并修复 PTP OMDb 评分占位符叠加 ([#29](https://github.com/techmovie/DouBan-Info-for-PT/issues/29)) ([24e85fd](https://github.com/techmovie/DouBan-Info-for-PT/commit/24e85fd0c68856e410cc020ac684b17f9e4e73cd))
+
+
+
 # [1.12.0](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.11.2...1.12.0) (2026-12-08)
 
 
