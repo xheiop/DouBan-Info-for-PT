@@ -204,13 +204,38 @@ const supplementNearLink = async (imdbId: string) => {
   const hasScore = /\d+(?:\.\d+)?/.test(scoreNode?.textContent || '') ||
     new RegExp(`(?:imdb\\s*:?\\s*|\\b)${SCORE}\\s*\\/\\s*10\\b`, 'i').test(text) ||
     /imdb\s*:?\s*(?:10(?:\.0)?|[0-9]\.\d+)\b/i.test(text);
-  const hasVotes = /\d/.test(votesNode?.textContent || '') || /[\d,.]+\s*(?:votes|ratings|人评价|人評價)/i.test(text);
+  // 「(awaiting 5 votes)」是站点暂无有效评分时的占位提示，不算已有投票数
+  const realVoteText = text.replace(/\(\s*awaiting\s+[\d,]+\s+votes?\s*\)/gi, '');
+  const hasVotes = /\d/.test(votesNode?.textContent || '') || /[\d,.]+\s*(?:votes|ratings|人评价|人評價)/i.test(realVoteText);
   if (hasScore && hasVotes) {
     return;
   }
   const rating = await getOmdbRating(imdbId);
-  const parts = rating ? missingParts(rating, hasScore, hasVotes) : [];
-  if (!parts.length || !anchor.isConnected || anchor.parentElement?.querySelector('.omdb-imdb-supplement')) {
+  if (!rating || !anchor.isConnected) {
+    return;
+  }
+  // PTP 一类的双格评分表，数值格里有 .rating 时直接替换占位符，避免与原「- / 10 (awaiting 5 votes)」叠在一起
+  if (pairedCell && scoreNode) {
+    if (!hasScore && rating.score) {
+      scoreNode.textContent = rating.score.toFixed(1);
+    }
+    if (!hasVotes && rating.votes) {
+      const votesText = `(${formatVotes(rating.votes)} votes)`;
+      const awaitingNode = Array.from(pairedCell.childNodes)
+        .find(node => node.nodeType === 3 && /\(\s*awaiting\s+[\d,]+\s+votes?\s*\)/i.test(node.textContent || ''));
+      if (awaitingNode) {
+        awaitingNode.textContent = (awaitingNode.textContent || '')
+          .replace(/\(\s*awaiting\s+[\d,]+\s+votes?\s*\)/i, votesText);
+      } else if (!pairedCell.querySelector('.omdb-imdb-supplement')) {
+        const supplement = createSupplement(anchor.href, votesText);
+        supplement.style.marginLeft = '6px';
+        pairedCell.append(' ', supplement);
+      }
+    }
+    return;
+  }
+  const parts = missingParts(rating, hasScore, hasVotes);
+  if (!parts.length || anchor.parentElement?.querySelector('.omdb-imdb-supplement')) {
     return;
   }
   const supplement = createSupplement(anchor.href, `${hasScore ? '' : 'IMDb '}${parts.join(' ')}`);

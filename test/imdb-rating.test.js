@@ -134,6 +134,16 @@ describe('其他', () => {
     expect(document.querySelectorAll('td')[1].textContent).toBe('7.9 / 10 (1,234 votes)');
   });
 
+  it('不配置时：PTP 占位符「- / 10 (awaiting 5 votes)」直接替换为分数与人数', async () => {
+    omdbReturns(FOUND);
+    setup({}, `<table><tr><td><a href="https://www.imdb.com/title/${IMDB_ID}/"><img></a></td><td><span class="rating">-</span> <span class="mid">/</span> <span class="outof"> 10</span><br>(awaiting 5 votes)</td></tr></table>`);
+    await supplementImdbRating(IMDB_ID);
+    const cell = document.querySelectorAll('td')[1];
+    expect(cell.querySelector('.rating').textContent).toBe('7.9');
+    expect(cell.textContent).toBe('7.9 /  10(1,234 votes)');
+    expect(cell.querySelector('.omdb-imdb-supplement')).toBeNull();
+  });
+
   it('不配置时：链接旁边只有链接，分数人数都补', async () => {
     omdbReturns(FOUND);
     setup({}, `<div><a href="https://www.imdb.com/title/${IMDB_ID}/">IMDb</a></div>`);
