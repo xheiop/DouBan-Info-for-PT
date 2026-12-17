@@ -30,6 +30,7 @@ const SCHEMA = {
   siteName: STRING,
   siteType: STRING,
   adapter: 'enum:ptp|ant|tl|bluebird',
+  homePath: REGEX,
   matches: 'string[]',
   imdb: {
     $or: STRING,

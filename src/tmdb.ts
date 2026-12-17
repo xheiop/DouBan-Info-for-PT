@@ -20,11 +20,12 @@ import { logError } from './core/log';
 interface TmdbTranslation {
   iso_639_1: string;
   iso_3166_1: string;
-  data?: { title?: string; name?: string; overview?: string };
+  data?: { title?: string; name?: string; overview?: string; tagline?: string };
 }
 interface TmdbDetailBase {
   id: number;
   overview?: string;
+  tagline?: string;
   poster_path?: string | null;
   vote_average?: number;
   vote_count?: number;
@@ -80,6 +81,8 @@ export interface TmdbInfo extends TmdbRef {
   poster: string;
   rating: number;
   votes: number;
+  // 中文标语，TMDB 没有或没有中文时为空串
+  tagline: string;
   webUrl: string;
 }
 // 缓存条目：详情（imdb: / title: 键）或某一季的集数（season: 键）
@@ -194,6 +197,7 @@ const normalizeTmdbMovie = (data: TmdbMovieDetail): TmdbInfo => {
     title: chineseFrom(zh?.title, data.title),
     year: (data.release_date || '').slice(0, 4),
     summary: chineseFrom(zh?.overview, data.overview),
+    tagline: chineseFrom(zh?.tagline, data.tagline),
     poster: data.poster_path ? `${TMDB_IMAGE_URL}/${TMDB_POSTER_SIZE}${data.poster_path}` : '',
     rating: parseFloat(String(data.vote_average)) || 0,
     votes: parseInt(String(data.vote_count), 10) || 0,
@@ -208,6 +212,7 @@ const normalizeTmdbTv = (data: TmdbTvDetail): TmdbInfo => {
     title: chineseFrom(zh?.name, data.name),
     year: (data.first_air_date || '').slice(0, 4),
     summary: chineseFrom(zh?.overview, data.overview),
+    tagline: chineseFrom(zh?.tagline, data.tagline),
     poster: data.poster_path ? `${TMDB_IMAGE_URL}/${TMDB_POSTER_SIZE}${data.poster_path}` : '',
     rating: parseFloat(String(data.vote_average)) || 0,
     votes: parseInt(String(data.vote_count), 10) || 0,
@@ -385,6 +390,31 @@ const getTmdbPoster = async (imdbId: string, title = '', year = '', mediaType: M
     (title ? await getTmdbInfoByTitle(title, year, mediaType) : null);
   return info?.poster || '';
 };
+// 一句话标语只有 TMDB 有（豆瓣没有这个字段），按 IMDb 编号取中文标语。
+// 旧缓存没有 tagline 字段时重取一次详情；取不到或没有中文标语返回空串，调用方保留站点原文
+const getTmdbTagline = async (imdbId: string) => {
+  if (!hasTmdbApiKey() || !imdbId) {
+    return '';
+  }
+  const cacheKey = `imdb:${imdbId}`;
+  const cached = tmdbCache.get(cacheKey);
+  if (cached?.info && 'tagline' in cached.info && Date.now() - cached.updateTime < TMDB_CACHE_EXPIRE_TIME) {
+    return cached.info.tagline || '';
+  }
+  const cachedRef = cached?.info?.tmdbId && (cached.info.mediaType === 'movie' || cached.info.mediaType === 'tv')
+    ? { mediaType: cached.info.mediaType, tmdbId: cached.info.tmdbId }
+    : null;
+  const found = cachedRef || await findTmdbId(imdbId);
+  if (!found) {
+    return '';
+  }
+  const info = await getTmdbDetail(found.mediaType, found.tmdbId);
+  if (!info) {
+    return '';
+  }
+  tmdbCache.set(cacheKey, { info, updateTime: Date.now() });
+  return info.tagline || '';
+};
 // 逐字段合并（info 是统一结构，见 media/model.ts）。豆瓣的片名、简介、海报、评分都齐时直接返回，
 // 一个 TMDB 请求都不打；缺哪个补哪个，TMDB 也没有的字段留空，由站点展示自己的原始内容。
 // 片名与简介：谁有中文就用谁的（豆瓣中文 → TMDB 中文 → 豆瓣原文）；
@@ -461,6 +491,7 @@ const registerTmdbMenu = () => {
 };
 export {
   getTmdbPoster,
+  getTmdbTagline,
   getTmdbSeasonEpisodeCount,
   mergeTmdbInfo,
   registerTmdbMenu,

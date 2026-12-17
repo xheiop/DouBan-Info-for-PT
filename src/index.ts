@@ -46,6 +46,10 @@ const waitForImdbId = async (timeout = 15000) => {
   }
   // 站点专属逻辑由配置里的 adapter 字段选择，没有配置的站点走通用实现
   const adapter = getSiteAdapter(CURRENT_SITE_INFO);
+  if (type === 'home') {
+    await adapter.renderHome();
+    return;
+  }
   if (type === 'list') {
     adapter.renderList();
     return;

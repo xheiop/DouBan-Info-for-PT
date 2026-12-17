@@ -15,6 +15,8 @@ export interface DetailContext extends DetailLinks {
 
 // 站点适配器：站点配置的 adapter 字段选择站点专属实现，没配的走通用实现（见 sites/index.ts）
 export interface SiteAdapter {
+  // 首页（站点配置了 homePath 时）
+  renderHome: () => void | Promise<void>;
   // 列表页
   renderList: () => void | Promise<void>;
   // 详情页：info 是已经合并过 TMDB 的影片信息
