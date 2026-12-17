@@ -35,6 +35,16 @@ exports[`列表页（快照） > BlueBird 列表页：中文片名跳站内，IM
 <div class="douban-list-title" style="display: block !important; text-align: left !important;"><a href="http://localhost:3000/details.php?id=31&amp;hit=1" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 700; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: none;">泰坦尼克号 (1997)</a></div></td></tr></tbody></table></td></tr></tbody></table>"
 `;
 
+exports[`列表页（快照） > BlueBird 新主题列表页：俄文片名就地替换，IMDb 旁放豆瓣评分 > 页面 1`] = `
+"<div class="tt-r" data-bb-localized="1">
+<div class="tn"><a class="ttl" href="details.php?id=19111&amp;hit=1" data-douban-list-title="1" title="Титаник / Titanic (1997) BDRip 1080p -BLUEBIRD" data-bb-title="1">泰坦尼克号 / Titanic (1997) BDRip 1080p -BLUEBIRD</a>
+<div class="rmeta"><span class="pill new">新片</span><span class="tp sm"><span>BDRip</span></span></div>
+<div class="rsub"><a href="https://www.imdb.com/title/tt0120338/" class="imdb">IMDb <b>7,9</b></a><a href="https://movie.douban.com/subject/1292722" class="imdb bluebird-list-rating" title="豆瓣评分 9.5" aria-label="豆瓣评分 9.5">豆瓣 <b>9.5</b></a></div></div>
+<div class="num sd"><a>10</a><span class="nl"> 做种</span></div>
+<div class="num sz"><span>8.7&nbsp;GB</span><span class="sub">1 个文件</span></div>
+</div>"
+`;
+
 exports[`列表页（快照） > HDB 列表页：IMDb 旁只放豆瓣评分 > 页面 1`] = `
 "<table><tbody><tr>
 <td class="browse_td_name_cell"><b><a href="/details.php?id=41" data-douban-list-title="1">Titanic 1997 1080p BluRay</a><div class="douban-list-title" style="display: block !important; text-align: left !important;"><a href="https://movie.douban.com/subject/1292722" target="_blank" rel="noreferrer" title="泰坦尼克号 (1997)" style="font-size: 16px; color: rgb(0, 0, 255); font-weight: 700; font-family: monospace; font-style: normal; line-height: normal; letter-spacing: normal; text-transform: none; text-decoration: underline;">泰坦尼克号 (1997)</a></div></b>

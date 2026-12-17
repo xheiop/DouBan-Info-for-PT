@@ -5,8 +5,13 @@ siteName: BlueBird
 adapter: bluebird
 # 脚本生效的页面，构建时汇总成 userscript 头部的 @match
 matches:
+  - '*://bluebird-hd.org/'
+  - '*://bluebird-hd.org/?*'
+  - '*://bluebird-hd.org/index.php*'
   - '*://bluebird-hd.org/browse.php*'
   - '*://bluebird-hd.org/details.php*'
+# 新主题（Premiere）首页：轮播、排行榜与最新资源区
+homePath: '^/(?:index\.php)?$'
 imdb: 'a[href*="imdb.com/title/"]'
 titleDom: '.share42init'
 # 评分栏由站点实现自己画（IMDb 分数取 OMDb 与站内列表），通用的补分不碰

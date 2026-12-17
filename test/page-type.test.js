@@ -20,6 +20,8 @@ describe('detectPage', () => {
     ['passthepopcorn.me', '/forums.php', 'detail'],
     ['bluebird-hd.org', '/browse.php', 'list'],
     ['bluebird-hd.org', '/details.php?id=1', 'detail'],
+    ['bluebird-hd.org', '/', 'home'],
+    ['bluebird-hd.org', '/index.php', 'home'],
     ['anthelion.me', '/top10.php', 'antTop10'],
     ['anthelion.me', '/torrents.php', 'list'],
     ['anthelion.me', '/torrents.php?id=5', 'detail'],

@@ -121,6 +121,7 @@ describe('TMDB 纯函数', () => {
       title: '盗梦空间',
       year: '2010',
       summary: '',
+      tagline: '',
       poster: 'https://image.tmdb.org/t/p/w500/p.jpg',
       rating: 8.4,
       votes: 100,

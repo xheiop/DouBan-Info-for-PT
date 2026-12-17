@@ -32,6 +32,8 @@ export interface MediaInfo {
   casts: string[];
   // 片长（文本，如「194分钟」）
   runtime: string;
+  // 一句话标语（只有 TMDB 有，没有时为空串）
+  tagline: string;
   // 剧集的集数，电影为 0
   episodesCount: number;
   // TMDB 兜底到时的条目信息
@@ -61,6 +63,7 @@ const EMPTY_MEDIA_INFO: MediaInfo = {
   aka: [],
   casts: [],
   runtime: '',
+  tagline: '',
   episodesCount: 0,
   tmdbId: '',
   tmdbUrl: '',

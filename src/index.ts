@@ -46,12 +46,18 @@ const waitForImdbId = async (timeout = 15000) => {
   }
   // 站点专属逻辑由配置里的 adapter 字段选择，没有配置的站点走通用实现
   const adapter = getSiteAdapter(CURRENT_SITE_INFO);
+  if (type === 'home') {
+    await adapter.renderHome();
+    return;
+  }
   if (type === 'list') {
     adapter.renderList();
     return;
   }
   const imdbId = await waitForImdbId();
   if (!imdbId) {
+    // 没有 IMDb 链接时也触发站点缺失兜底（如 BlueBird 新主题翻译固定标签与单位）
+    adapter.onDetailMissing();
     return;
   }
   // 站点 IMDb 评分区的标签改名不依赖豆瓣，先做；补分放在豆瓣信息插完之后

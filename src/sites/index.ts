@@ -4,12 +4,16 @@ import { resolveSeason } from '@/detail/season';
 import { renderGenericDetail } from '@/detail/native';
 import { getDoubanSubjectUrl } from '@/const';
 import { addDoubanTitlesToList } from '@/list/generic';
+import { createMediaInfo } from '@/media/model';
 import { renderPtpDetail, addPtpGroupNames } from './ptp/detail';
 import { replacePtpTrailer } from './ptp/trailer';
 import { renderAntDetail } from './ant/detail';
 import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
 import { renderBluebirdDetail } from './bluebird/detail';
+import { renderBluebirdPremiereDetail } from './bluebird/premiere-detail';
+import { addDoubanTitlesToBluebirdPremiereList } from './bluebird/premiere-list';
+import { addDoubanTitlesToBluebirdHome } from './bluebird/home';
 import { watchListImdbScores } from './bluebird/imdb';
 import type { MediaInfo } from '@/media/model';
 import type { DetailLinks, SiteAdapter } from '@/types/detail';
@@ -27,6 +31,7 @@ const resolveSeasonDetail = async (info: MediaInfo, links: DetailLinks): Promise
 };
 
 const defaultAdapter: SiteAdapter = {
+  renderHome: () => {},
   renderList: addDoubanTitlesToList,
   // 剧集先按种子标题定位对应季的条目，再按配置就地融合或插入豆瓣卡片。
   // renderGenericDetail 不等待：它的异常不走「没有影片条目」的兜底
@@ -67,13 +72,31 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
   // BlueBird 详情页是一格俄文描述，按行换成中文；列表页走通用实现，另外记下每行的 IMDb 分数给详情页用。
   // 剧集同样先按种子标题定位对应季的条目
   bluebird: {
-    renderList: () => {
+    renderHome: addDoubanTitlesToBluebirdHome,
+    renderList: async () => {
       watchListImdbScores();
-      return addDoubanTitlesToList();
+      // 新主题（Premiere）的列表行是 .tt-r + a.ttl，结构与旧主题不同，走站点专属实现
+      if (document.querySelector('.tt-r a.ttl')) {
+        await addDoubanTitlesToBluebirdPremiereList();
+        return;
+      }
+      await addDoubanTitlesToList();
     },
-    renderDetail: async (info, { link, titleLink }) => {
+    renderDetail: async (info, context) => {
+      const { link, titleLink } = context;
       const season = await resolveSeasonDetail(info, { link, titleLink });
+      // 新主题（Premiere）详情页是 .hero 预览区 + #ds-card 卡片，结构与旧主题不同
+      if (document.querySelector('#pr-main .hero')) {
+        await renderBluebirdPremiereDetail(season.info, { ...context, ...season.links });
+        return;
+      }
       renderBluebirdDetail(season.info, season.links);
+    },
+    // 新主题没有影片条目时，标签与固定文字照样换成中文
+    onDetailMissing: () => {
+      if (document.querySelector('#pr-main .hero')) {
+        renderBluebirdPremiereDetail(createMediaInfo(), { imdbId: '', link: '', titleLink: '' });
+      }
     },
   },
 };

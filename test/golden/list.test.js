@@ -35,6 +35,7 @@ const { addDoubanTitlesToList } = await import('../../src/list/generic');
 const { addDoubanTitlesToPtpTop10 } = await import('../../src/sites/ptp/top10');
 const { addDoubanTitlesToPtpHome } = await import('../../src/sites/ptp/home');
 const { addDoubanTitlesToAntList } = await import('../../src/sites/ant/list');
+const { addDoubanTitlesToBluebirdPremiereList } = await import('../../src/sites/bluebird/premiere-list');
 const { addDoubanTitlesToAntTop10 } = await import('../../src/sites/ant/top10');
 const { getSiteAdapter } = await import('../../src/sites');
 
@@ -54,6 +55,7 @@ const open = async (host, path, html) => {
   window.history.replaceState({}, '', path);
   document.documentElement.removeAttribute('data-douban-list-observer');
   document.documentElement.removeAttribute('data-douban-ant-list-observer');
+  document.documentElement.removeAttribute('data-douban-bluebird-list-observer');
   // 换一个新的 body：前面用例挂在旧 body 上的 DOM 监听不会跑到这个页面上
   const body = document.createElement('body');
   body.innerHTML = html;
@@ -99,6 +101,18 @@ describe('列表页（快照）', () => {
     // 字体样式取自链接里的 span（计算样式里 bold 是 700）
     expect(document.querySelector('.douban-list-title a').style.fontWeight).toBe('700');
     expect(GM_getValue('bluebird_imdb/tt0120338')).toMatchObject({ score: 7.9 });
+  }, 20000);
+
+  it('BlueBird 新主题列表页：俄文片名就地替换，IMDb 旁放豆瓣评分', async () => {
+    await open('bluebird-hd.org', '/browse.php', `<div class="tt-r">
+      <div class="tn"><a class="ttl" href="details.php?id=19111&amp;hit=1">Титаник / Titanic (1997) BDRip 1080p -BLUEBIRD</a>
+        <div class="rmeta"><span class="pill new">Новинка</span><span class="tp sm"><span>BDRip</span></span></div>
+        <div class="rsub"><a href="https://www.imdb.com/title/tt0120338/" class="imdb">IMDb <b>7,9</b></a></div></div>
+      <div class="num sd"><a>10</a><span class="nl"> сидов</span></div>
+      <div class="num sz"><span>8,7 ГБ</span><span class="sub">1 файл</span></div>
+    </div>`);
+    await addDoubanTitlesToBluebirdPremiereList();
+    expect(snapshotBody()).toMatchSnapshot('页面');
   }, 20000);
 
   it('HDB 列表页：IMDb 旁只放豆瓣评分', async () => {

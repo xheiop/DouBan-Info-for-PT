@@ -88,6 +88,9 @@ export interface SiteConfig {
   siteType?: string;
   // 站点专属实现，见 sites/index.ts；不配走通用实现
   adapter?: 'ptp' | 'ant' | 'tl' | 'bluebird';
+  // 站点首页的路径（正则在 src/page-type.ts 里判断），走站点适配器的 renderHome。
+  // 目前只有采用新主题的 BlueBird 用得到：首页轮播与排行榜要单独取详情页数据
+  homePath?: string;
   imdb: string | ImdbSelectors;
   // 详情页的种子标题（剧集按它定位季）：标题元素的选择器，
   // 或从 document.title 里去掉站点名那段的正则
