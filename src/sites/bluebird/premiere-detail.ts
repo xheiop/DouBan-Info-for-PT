@@ -6,7 +6,7 @@ import { hasChineseText } from '@/core/text';
 import { getListRating } from '@/list/data';
 import { getTmdbTagline } from '@/tmdb';
 import {
-  bbCountries, bbGenres, bbTranslatePhrases, bbNorm, bbTranslateTree, bbTranslateList, bbRetitle,
+  bbCountries, bbGenres, bbTranslatePhrases, bbNorm, bbTranslateTree, bbTranslateList, bbRetitleNode,
 } from './text';
 import type { MediaInfo } from '@/media/model';
 import type { DetailContext } from '@/types/detail';
@@ -43,8 +43,8 @@ const renderBluebirdPremiereDetail = async (info: MediaInfo, { link, imdbId }: D
     }
     const fullname = document.querySelector('.fullname');
     const fullnameText = Array.from(fullname?.childNodes || []).reverse().find(node => node.nodeType === 3 && node.nodeValue?.trim());
-    if (fullnameText) {
-      fullnameText.nodeValue = bbRetitle(fullnameText.nodeValue, zhTitle);
+    if (fullnameText && fullnameText.nodeType === 3) {
+      bbRetitleNode(fullnameText as Text, zhTitle);
     }
     document.querySelector('#pr-trf')?.setAttribute('data-title', zhTitle);
     bbSetDd(card, /^Название$/i, zhTitle);

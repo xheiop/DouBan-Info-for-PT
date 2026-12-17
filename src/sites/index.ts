@@ -84,12 +84,12 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
     },
     renderDetail: async (info, context) => {
       const { link, titleLink } = context;
+      const season = await resolveSeasonDetail(info, { link, titleLink });
       // 新主题（Premiere）详情页是 .hero 预览区 + #ds-card 卡片，结构与旧主题不同
       if (document.querySelector('#pr-main .hero')) {
-        await renderBluebirdPremiereDetail(info, context);
+        await renderBluebirdPremiereDetail(season.info, { ...context, ...season.links });
         return;
       }
-      const season = await resolveSeasonDetail(info, { link, titleLink });
       renderBluebirdDetail(season.info, season.links);
     },
     // 新主题没有影片条目时，标签与固定文字照样换成中文

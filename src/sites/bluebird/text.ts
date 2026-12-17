@@ -307,6 +307,11 @@ const bbRetitle = (text: string | null | undefined, zhTitle: string) => {
   const year = value.match(/\s\((?:19|20)\d{2}\)/);
   return year ? `${zhTitle}${value.slice(year.index)}` : value;
 };
+// 写回文本节点时保留原有的首尾空白，避免前置元素与片名粘在一起
+const bbRetitleNode = (node: Text, zhTitle: string) => {
+  const [, head = '', tail = ''] = (node.nodeValue || '').match(/^(\s*).*?(\s*)$/s) || [];
+  node.nodeValue = `${head}${bbRetitle(node.nodeValue, zhTitle)}${tail}`;
+};
 
 export {
   bbGenres,
@@ -322,4 +327,5 @@ export {
   bbTranslateList,
   bbReleaseText,
   bbRetitle,
+  bbRetitleNode,
 };

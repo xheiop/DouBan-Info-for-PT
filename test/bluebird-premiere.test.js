@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMediaInfo } from '../src/media/model';
-import { bbNorm, bbReleaseText, bbRetitle, bbTranslateText, bbTranslateTree } from '../src/sites/bluebird/text';
+import { bbNorm, bbReleaseText, bbRetitle, bbRetitleNode, bbTranslateText, bbTranslateTree } from '../src/sites/bluebird/text';
 import { renderBluebirdPremiereDetail } from '../src/sites/bluebird/premiere-detail';
 
 // 只替换 v2 接口这一层，检索、匹配、缓存、合并都走真实代码
@@ -133,6 +133,11 @@ describe('BlueBird 新主题文本工具', () => {
     expect(bbRetitle('Вечера на хуторе (1961) BDRip 1080p', '夜地')).toBe('夜地 (1961) BDRip 1080p');
     // 既没有斜杠也没有年份时保持原文
     expect(bbRetitle('Без года', '无年份')).toBe('Без года');
+    // 写回文本节点时保留原有的首尾空白
+    const span = document.createElement('span');
+    span.textContent = '  Не пойман – не вор / Inside Man (2006)  ';
+    bbRetitleNode(span.firstChild, '局内人');
+    expect(span.textContent).toBe('  局内人 / Inside Man (2006)  ');
   });
 
   it('数量、大小、时间与评分人数的翻译', () => {

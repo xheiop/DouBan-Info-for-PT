@@ -8,7 +8,7 @@ import { logError } from '@/core/log';
 import { hasChineseText } from '@/core/text';
 import { parseReleaseTitle, formatListTitle } from '@/release-name';
 import { resolveListEntry, getSubjectDetail } from '@/list/data';
-import { bbNorm, bbRetitle, bbReleaseText, bbTranslateTree } from './text';
+import { bbNorm, bbRetitleNode, bbReleaseText, bbTranslateTree } from './text';
 import type { MediaInfo } from '@/media/model';
 
 interface TorrentMeta {
@@ -18,9 +18,21 @@ interface TorrentMeta {
 type ApplyTitle = (title: { zh: string; summary: string }) => void;
 
 const TORRENT_META_EXPIRE_TIME = 30 * 24 * 60 * 60 * 1000;
-const torrentMetaStore = createStore<TorrentMeta & { updateTime: number }>('bluebird_torrent_meta', TORRENT_META_EXPIRE_TIME);
+const TORRENT_META_MISS_EXPIRE_TIME = 10 * 60 * 1000;
+const torrentMetaStore = createStore<TorrentMeta & { updateTime: number; miss?: boolean }>('bluebird_torrent_meta', TORRENT_META_EXPIRE_TIME);
 const waitTorrentMetaSlot = createRequestGate(250);
 const HOME_CONCURRENCY = 3;
+
+const decodeResponseHtml = async (response: Response): Promise<string> => {
+  const buffer = await response.arrayBuffer();
+  const contentType = response.headers?.get?.('content-type') || '';
+  const charset = (contentType.match(/charset=([^\s;]+)/i) || [])[1]?.replace(/["']/g, '') || 'windows-1251';
+  try {
+    return new TextDecoder(charset).decode(buffer);
+  } catch {
+    return new TextDecoder('windows-1251').decode(buffer);
+  }
+};
 
 const bbReplaceText = (el: Element | null | undefined, value: string) => {
   if (!el || !value) {
@@ -35,23 +47,30 @@ const bbReplaceText = (el: Element | null | undefined, value: string) => {
 };
 const getTorrentMeta = async (id: string): Promise<TorrentMeta | null> => {
   const cached = torrentMetaStore.get(id);
-  if (cached?.name) {
+  if (cached?.miss) {
+    // 失败结果短期负缓存（10 分钟），避免每次刷新都重复请求同一批详情页
+    if (Date.now() - cached.updateTime < TORRENT_META_MISS_EXPIRE_TIME) {
+      return null;
+    }
+  } else if (cached?.name) {
     return cached;
   }
   await waitTorrentMetaSlot();
   try {
-    // 站内页面，带着登录态同源请求；页面编码是 windows-1251
+    // 站内页面，带着登录态同源请求；优先按响应头编码解码，取不到回落 windows-1251
     const response = await window.fetch(`/details.php?id=${id}`, { credentials: 'same-origin' });
     if (!response.ok) {
+      torrentMetaStore.set(id, { name: '', imdbId: '', miss: true, updateTime: Date.now() });
       return null;
     }
-    const html = new TextDecoder('windows-1251').decode(await response.arrayBuffer());
+    const html = await decodeResponseHtml(response);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const full = doc.querySelector('.fullname');
     full?.querySelectorAll('.sr').forEach(node => node.remove());
     const name = bbNorm(full?.textContent || '') || bbNorm((doc.title.match(/"(.*)"/) || [])[1] || '');
     const imdbId = (doc.querySelector('a[href*="imdb.com/title/"]')?.getAttribute('href')?.match(/imdb\.com\/title\/(tt\d+)/) || [])[1] || '';
     if (!name) {
+      torrentMetaStore.set(id, { name: '', imdbId: '', miss: true, updateTime: Date.now() });
       return null;
     }
     const meta = { name, imdbId, updateTime: Date.now() };
@@ -59,6 +78,7 @@ const getTorrentMeta = async (id: string): Promise<TorrentMeta | null> => {
     return meta;
   } catch (error) {
     logError(error);
+    torrentMetaStore.set(id, { name: '', imdbId: '', miss: true, updateTime: Date.now() });
     return null;
   }
 };
@@ -96,8 +116,8 @@ const addDoubanTitlesToBluebirdHome = async () => {
     const anchor = li.querySelector('.rc-t a');
     add(getId(anchor), ({ zh, summary }) => {
       const textNode = Array.from(anchor?.childNodes || []).reverse().find(node => node.nodeType === 3 && node.nodeValue?.trim());
-      if (textNode) {
-        textNode.nodeValue = bbRetitle(textNode.nodeValue, zh);
+      if (textNode && textNode.nodeType === 3) {
+        bbRetitleNode(textNode as Text, zh);
       }
       const about = li.querySelector('p.about');
       if (about && summary) {

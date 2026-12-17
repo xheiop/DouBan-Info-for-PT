@@ -401,15 +401,20 @@ const getTmdbTagline = async (imdbId: string) => {
   if (cached?.info && 'tagline' in cached.info && Date.now() - cached.updateTime < TMDB_CACHE_EXPIRE_TIME) {
     return cached.info.tagline || '';
   }
+  if (tmdbMissKeys.has(cacheKey)) {
+    return '';
+  }
   const cachedRef = cached?.info?.tmdbId && (cached.info.mediaType === 'movie' || cached.info.mediaType === 'tv')
     ? { mediaType: cached.info.mediaType, tmdbId: cached.info.tmdbId }
     : null;
   const found = cachedRef || await findTmdbId(imdbId);
   if (!found) {
+    tmdbMissKeys.add(cacheKey);
     return '';
   }
   const info = await getTmdbDetail(found.mediaType, found.tmdbId);
   if (!info) {
+    tmdbMissKeys.add(cacheKey);
     return '';
   }
   tmdbCache.set(cacheKey, { info, updateTime: Date.now() });
@@ -461,6 +466,9 @@ const mergeTmdbInfo = async (
     merged.votes = tmdb.votes || 0;
     // 评分来自 TMDB：调用方据此把评分标成 TMDB、链接指向 TMDB 条目页
     merged.ratingSource = 'tmdb';
+  }
+  if (tmdb.tagline) {
+    merged.tagline = tmdb.tagline;
   }
   merged.tmdbUrl = tmdb.webUrl;
   // 编号与媒体类型留给列表页取该季总集数（整季资源显示「全N集」）
