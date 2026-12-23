@@ -41,7 +41,8 @@ beforeEach(() => {
 describe('就地融合（快照）', () => {
   it('每个就地融合站点都有页面', () => {
     const fusionSites = Object.entries(sites)
-      .filter(([, site]) => !site.adapter && !site.doubanContainerDom)
+      // HDT 新版详情页切到 adapter: hdt，但旧版 .imdbnew2 仍走通用就地融合，保留快照覆盖
+      .filter(([host, site]) => (!site.adapter || host === 'hd-torrents.org') && !site.doubanContainerDom)
       .map(([host]) => host)
       .sort();
     expect(Object.keys(PAGES).sort()).toEqual(fusionSites);

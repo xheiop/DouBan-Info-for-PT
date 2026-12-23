@@ -1,11 +1,15 @@
 url: 'https://hd-torrents.org'
 host: hd-torrents.org
 siteName: HDT
+adapter: hdt
 # 脚本生效的页面，构建时汇总成 userscript 头部的 @match
 matches:
   - '*://hd-torrents.org/torrents.php*'
   - '*://hd-torrents.org/details.php?id=*'
-imdb: '.imdbnew2 a[href*="imdb.com/title"]:first'
+imdb: '.imdbnew2 a[href*="imdb.com/title"]:first, #tmdbinfo a[href*="imdb.com/title"]:first, a[href*="wishlist.php?do=wait"][href*="imdb=tt"]:first'
+# 新版 #tmdbinfo 评分行由 hdt 适配器自己用 OMDb 替换成 IMDb，禁止通用补分往 Links 行追加
+imdbRating:
+  layout: 'none'
 # 种子标题只在页面标题里（「HD-Torrents.org - 标题」），去掉站点名那段
 documentTitleStrip: 'HD-Torrents\.org\s*-'
 addTitleAfter: '.imdbnew2 a[href*="imdb.com/title"]'

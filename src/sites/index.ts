@@ -11,6 +11,7 @@ import { renderAntDetail } from './ant/detail';
 import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
 import { renderBluebirdDetail } from './bluebird/detail';
+import { renderHdtTmdbDetail, waitForHdtInfo } from './hdt/detail';
 import { renderBluebirdPremiereDetail } from './bluebird/premiere-detail';
 import { addDoubanTitlesToBluebirdPremiereList } from './bluebird/premiere-list';
 import { addDoubanTitlesToBluebirdHome } from './bluebird/home';
@@ -97,6 +98,18 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
       if (document.querySelector('#pr-main .hero')) {
         renderBluebirdPremiereDetail(createMediaInfo(), { imdbId: '', link: '', titleLink: '' });
       }
+    },
+  },
+  // HD-Torrents 新版详情页是异步加载的 #tmdbinfo 卡片；旧版 .imdbnew2 继续走通用实现
+  hdt: {
+    renderDetail: async (info, { imdbId, link, titleLink }) => {
+      const season = await resolveSeasonDetail(info, { link, titleLink });
+      await waitForHdtInfo();
+      if (document.querySelector('#tmdbinfo table')) {
+        await renderHdtTmdbDetail(season.info, { ...season.links, imdbId });
+        return;
+      }
+      renderGenericDetail(season.info, season.links);
     },
   },
 };

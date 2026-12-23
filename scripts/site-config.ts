@@ -29,7 +29,7 @@ const SCHEMA = {
   host: STRING,
   siteName: STRING,
   siteType: STRING,
-  adapter: 'enum:ptp|ant|tl|bluebird',
+  adapter: 'enum:ptp|ant|tl|bluebird|hdt',
   homePath: REGEX,
   matches: 'string[]',
   imdb: {
