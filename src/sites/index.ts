@@ -1,5 +1,6 @@
 // 站点适配器：站点配置里的 adapter 字段选择站点专属实现，没有配置的站点走通用实现。
 // 通用实现由 YAML 配置驱动（就地融合或豆瓣卡片），专属实现是整页结构都不一样的站点
+import { getImdbId } from '@/detail/page';
 import { resolveSeason } from '@/detail/season';
 import { renderGenericDetail } from '@/detail/native';
 import { getDoubanSubjectUrl } from '@/const';
@@ -11,6 +12,8 @@ import { renderAntDetail } from './ant/detail';
 import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
 import { renderBluebirdDetail } from './bluebird/detail';
+import { renderHdtTmdbDetail, supplementHdtRating, waitForHdtInfo } from './hdt/detail';
+import { addDoubanInfoToHdtHome } from './hdt/home';
 import { renderBluebirdPremiereDetail } from './bluebird/premiere-detail';
 import { addDoubanTitlesToBluebirdPremiereList } from './bluebird/premiere-list';
 import { addDoubanTitlesToBluebirdHome } from './bluebird/home';
@@ -97,6 +100,25 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
       if (document.querySelector('#pr-main .hero')) {
         renderBluebirdPremiereDetail(createMediaInfo(), { imdbId: '', link: '', titleLink: '' });
       }
+    },
+  },
+  // HD-Torrents 新版详情页是异步加载的 #tmdbinfo 卡片；旧版 .imdbnew2 继续走通用实现
+  hdt: {
+    renderHome: addDoubanInfoToHdtHome,
+    renderDetail: async (info, { imdbId, link, titleLink }) => {
+      const season = await resolveSeasonDetail(info, { link, titleLink });
+      await waitForHdtInfo();
+      if (document.querySelector('#tmdbinfo table')) {
+        await renderHdtTmdbDetail(season.info, { ...season.links, imdbId });
+        return;
+      }
+      renderGenericDetail(season.info, season.links);
+      await supplementHdtRating(imdbId);
+    },
+    // 没有影片条目时，用 OMDb 补 IMDb 评分照常做
+    onDetailMissing: async () => {
+      await waitForHdtInfo();
+      await supplementHdtRating(getImdbId());
     },
   },
 };

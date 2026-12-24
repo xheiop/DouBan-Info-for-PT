@@ -41,7 +41,8 @@ beforeEach(() => {
 describe('就地融合（快照）', () => {
   it('每个就地融合站点都有页面', () => {
     const fusionSites = Object.entries(sites)
-      .filter(([, site]) => !site.adapter && !site.doubanContainerDom)
+      // HDT 新版详情页切到 adapter: hdt，但旧版 .imdbnew2 仍走通用就地融合，保留快照覆盖
+      .filter(([host, site]) => (!site.adapter || host === 'hd-torrents.org') && !site.doubanContainerDom)
       .map(([host]) => host)
       .sort();
     expect(Object.keys(PAGES).sort()).toEqual(fusionSites);
@@ -53,5 +54,14 @@ describe('就地融合（快照）', () => {
 
   it.each(Object.keys(PAGES))('%s：只有 TMDB 数据', async (host) => {
     expect(await render(host, TMDB_ONLY_INFO)).toMatchSnapshot();
+  });
+
+  it('hd-space.org：站点评分来源是 TMDB 时，插豆瓣评分不把标签改成 IMDb', async () => {
+    currentSite = sites['hd-space.org'];
+    document.documentElement.removeAttribute('data-douban-inserted');
+    document.body.innerHTML = '<table id="imdb"><tr><td><b>Rating:</b></td><td>7/10 (4341 votes, TMDB)</td></tr></table>';
+    await renderGenericDetail(SAMPLE_INFO, SAMPLE_LINKS);
+    const labels = Array.from(document.querySelectorAll('#imdb tr'), row => row.querySelector('td').textContent);
+    expect(labels).toEqual(['Rating:', 'DouBan:']);
   });
 });

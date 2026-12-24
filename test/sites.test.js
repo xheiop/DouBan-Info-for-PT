@@ -26,9 +26,10 @@ describe('getSiteAdapter', () => {
     expect(adapters.ANT).toBe('ant');
     expect(adapters.TL).toBe('tl');
     expect(adapters.BlueBird).toBe('bluebird');
+    expect(adapters.HDT).toBe('hdt');
     // 原先按 /PTP/、/ANT/、=== 'TL'、=== 'BlueBird' 判断，其余站点都不带 adapter
     expect(Object.entries(adapters).filter(([, adapter]) => adapter).map(([name]) => name).sort())
-      .toEqual(['ANT', 'BlueBird', 'PTP', 'TL']);
-    expect(Object.keys(SITE_ADAPTERS).sort()).toEqual(['ant', 'bluebird', 'ptp', 'tl']);
+      .toEqual(['ANT', 'BlueBird', 'HDT', 'PTP', 'TL']);
+    expect(Object.keys(SITE_ADAPTERS).sort()).toEqual(['ant', 'bluebird', 'hdt', 'ptp', 'tl']);
   });
 });

@@ -38,8 +38,11 @@ const formatThousands = (value: string | number | null | undefined) => {
   const number = Number(text);
   return Number.isFinite(number) ? number.toLocaleString('en-US') : text;
 };
+// 站点评分写明来源是 TMDB（如新版 HD-Space 的「7/10 (4341 votes, TMDB)」），不能把标签改名成 IMDb
+const isTmdbRatingText = (text: string | null | undefined) => /,\s*TMDB\s*\)/i.test(text || '');
 
 export {
   getDetailRating,
   formatThousands,
+  isTmdbRatingText,
 };

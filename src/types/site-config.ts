@@ -87,7 +87,7 @@ export interface SiteConfig {
   siteName: string;
   siteType?: string;
   // 站点专属实现，见 sites/index.ts；不配走通用实现
-  adapter?: 'ptp' | 'ant' | 'tl' | 'bluebird';
+  adapter?: 'ptp' | 'ant' | 'tl' | 'bluebird' | 'hdt';
   // 站点首页的路径（正则在 src/page-type.ts 里判断），走站点适配器的 renderHome。
   // 目前只有采用新主题的 BlueBird 用得到：首页轮播与排行榜要单独取详情页数据
   homePath?: string;
