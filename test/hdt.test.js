@@ -3,6 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMediaInfo } from '../src/media/model';
 import { renderHdtTmdbDetail } from '../src/sites/hdt/detail';
 
+// 适配器按站点配置取 IMDb 编号、决定融合位置
+vi.mock('../src/const', async (importOriginal) => {
+  const { loadSiteConfigs } = await import('../scripts/site-config');
+  return { ...(await importOriginal()), CURRENT_SITE_INFO: loadSiteConfigs()['hd-torrents.org'] };
+});
+
 vi.mock('../src/douban/api', async (importOriginal) => {
   const original = await importOriginal();
   return {
@@ -28,6 +34,7 @@ vi.mock('../src/douban/api', async (importOriginal) => {
   };
 });
 const { addDoubanInfoToHdtHome } = await import('../src/sites/hdt/home');
+const { SITE_ADAPTERS } = await import('../src/sites');
 
 const tmdbPage = () => `
   <div id="tmdbinfo">
@@ -117,6 +124,44 @@ describe('HD-Torrents 新版详情页（#tmdbinfo）', () => {
       .find(row => row.querySelector('td')?.textContent === 'Plot:')
       ?.querySelector('td + td');
     expect(plotCell.textContent).toBe('A former soldier is thrown into a brutal race against time.');
+  });
+});
+
+describe('HD-Torrents 不经过新版融合的页面也用 OMDb 补 IMDb 评分', () => {
+  const omdbReturns = () => {
+    GM_setValue('omdb_api_key', 'k');
+    GM_xmlhttpRequest.mockImplementation((options) => options.onload({
+      status: 200,
+      response: { Response: 'True', imdbID: 'tt31349844', imdbRating: '6.9', imdbVotes: '4,367' },
+    }));
+  };
+  const oldPage = '<div class="imdbnew2"><a href="https://www.imdb.com/title/tt31349844/">Runner</a></div>';
+
+  it('新版页面、豆瓣与 TMDB 都没有条目：替换 Rating 行，不往 Links 行追加', async () => {
+    omdbReturns();
+    document.body.innerHTML = tmdbPage();
+    await SITE_ADAPTERS.hdt.onDetailMissing();
+    const rows = Array.from(document.querySelectorAll('#tmdbinfo table table tr'), row => row.textContent.replace(/★/g, '').trim());
+    expect(rows[0]).toBe('IMDB: 6.9/10 (4,367 votes)');
+    expect(rows[2]).toBe('Links:IMDb · TMDB');
+  });
+
+  it('旧版页面、没有条目：补在 IMDb 链接旁', async () => {
+    omdbReturns();
+    document.body.innerHTML = oldPage;
+    await SITE_ADAPTERS.hdt.onDetailMissing();
+    expect(document.querySelector('.omdb-imdb-supplement').textContent).toBe('IMDb 6.9 / 10 (4,367 votes)');
+  });
+
+  it('旧版页面、有豆瓣条目：融合后仍补分', async () => {
+    omdbReturns();
+    document.body.innerHTML = oldPage;
+    const link = 'https://movie.douban.com/subject/36806351';
+    await SITE_ADAPTERS.hdt.renderDetail(
+      createMediaInfo({ doubanId: '36806351', title: '送货员', subtype: 'movie' }),
+      { imdbId: 'tt31349844', link, titleLink: link },
+    );
+    expect(document.querySelector('.omdb-imdb-supplement').textContent).toBe('IMDb 6.9 / 10 (4,367 votes)');
   });
 });
 

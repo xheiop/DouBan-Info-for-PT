@@ -298,4 +298,5 @@ const supplementImdbRating = async (imdbId: string) => {
 export {
   prepareImdbRating,
   supplementImdbRating,
+  supplementNearLink,
 };

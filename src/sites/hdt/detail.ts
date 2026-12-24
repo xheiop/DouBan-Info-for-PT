@@ -2,6 +2,7 @@
 // 就地融合中文片名、中文简介、豆瓣评分行（保留站点原有的 TMDB 评分行）与 Links 栏豆瓣入口
 import { hasChineseText } from '@/core/text';
 import { getDetailRating, formatThousands } from '@/detail/rating';
+import { supplementNearLink } from '@/detail/imdb-rating';
 import { getOmdbRating, hasOmdbApiKey } from '@/omdb';
 import type { MediaInfo } from '@/media/model';
 import type { DetailContext } from '@/types/detail';
@@ -23,10 +24,40 @@ const buildStars = (score: number) => {
   return [filled, empty];
 };
 
+const findInfoCell = () => document.querySelector('#tmdbinfo')
+  ?.querySelector(':scope > table > tbody > tr, :scope > table > tr')
+  ?.querySelector(':scope > td + td');
+
+// 站点 Rating 行数据来源是 TMDB：配了 OMDb Key 且拿到 IMDb 数据时，就地改成 IMDB: 分数与人数（去掉 , TMDB）
+const replaceRatingWithImdb = async (imdbId: string) => {
+  const metaTable = findInfoCell()?.querySelector(':scope > table');
+  const ratingRow = metaTable && findMetaRow(metaTable, 'Rating');
+  if (!ratingRow || !imdbId || !hasOmdbApiKey()) {
+    return;
+  }
+  const omdb = await getOmdbRating(imdbId);
+  const labelCell = ratingRow.querySelector('td');
+  const valueCell = ratingRow.querySelector('td + td');
+  if (omdb?.score && labelCell && valueCell && ratingRow.isConnected) {
+    const bold = labelCell.querySelector('b') || labelCell;
+    bold.textContent = 'IMDB:';
+    const [filled, empty] = buildStars(omdb.score);
+    const votes = omdb.votes > 0 ? ` (${formatThousands(omdb.votes)} votes)` : '';
+    valueCell.replaceChildren(filled, empty, document.createTextNode(` ${omdb.score.toFixed(1)}/10${votes}`));
+  }
+};
+
+// 不经过 renderHdtTmdbDetail 的页面也要补分：没有影片条目的新版页、旧版 .imdbnew2 页
+const supplementHdtRating = async (imdbId: string) => {
+  if (document.querySelector('#tmdbinfo table')) {
+    await replaceRatingWithImdb(imdbId);
+  } else if (imdbId) {
+    await supplementNearLink(imdbId);
+  }
+};
+
 const renderHdtTmdbDetail = async (info: MediaInfo, { link, titleLink = link, imdbId = '' }: Partial<DetailContext> & { link: string; titleLink?: string }) => {
-  const root = document.querySelector('#tmdbinfo');
-  const outerRow = root?.querySelector(':scope > table > tbody > tr, :scope > table > tr');
-  const infoCell = outerRow?.querySelector(':scope > td + td');
+  const infoCell = findInfoCell();
   const metaTable = infoCell?.querySelector(':scope > table');
   if (!infoCell || !metaTable) {
     return;
@@ -96,19 +127,7 @@ const renderHdtTmdbDetail = async (info: MediaInfo, { link, titleLink = link, im
     linksCell.append(document.createTextNode(' · '), anchor);
   }
 
-  // 站点 Rating 行数据来源是 TMDB：配了 OMDb Key 且拿到 IMDb 数据时，就地改成 IMDB: 分数与人数（去掉 , TMDB）
-  if (ratingRow && imdbId && hasOmdbApiKey()) {
-    const omdb = await getOmdbRating(imdbId);
-    const labelCell = ratingRow.querySelector('td');
-    const valueCell = ratingRow.querySelector('td + td');
-    if (omdb?.score && labelCell && valueCell && ratingRow.isConnected) {
-      const bold = labelCell.querySelector('b') || labelCell;
-      bold.textContent = 'IMDB:';
-      const [filled, empty] = buildStars(omdb.score);
-      const votes = omdb.votes > 0 ? ` (${formatThousands(omdb.votes)} votes)` : '';
-      valueCell.replaceChildren(filled, empty, document.createTextNode(` ${omdb.score.toFixed(1)}/10${votes}`));
-    }
-  }
+  await replaceRatingWithImdb(imdbId);
 };
 
 const waitForHdtInfo = async (timeout = 10000) => {
@@ -120,5 +139,6 @@ const waitForHdtInfo = async (timeout = 10000) => {
 
 export {
   renderHdtTmdbDetail,
+  supplementHdtRating,
   waitForHdtInfo,
 };
