@@ -102,6 +102,22 @@ const formatLabelTable = async (config: ImdbRatingConfig, imdbId: string) => {
     return;
   }
   markChecked(cell);
+  // 站点 Rating 行数据来源是 TMDB 时（如新版 HD-Space），配了 OMDb Key 就直接改成 IMDB: 分数与人数（去掉 , TMDB）
+  if (/,\s*TMDB\s*\)/i.test(cell.textContent || '')) {
+    if (!hasOmdbApiKey()) {
+      return;
+    }
+    const rating = await getOmdbRating(imdbId);
+    const label = row && labelTableLabel(row);
+    if (rating?.score && cell.isConnected) {
+      if (label) {
+        (label.querySelector('b, strong') || label).textContent = 'IMDB:';
+      }
+      const votesText = rating.votes > 0 ? ` (${formatVotes(rating.votes)} votes)` : '';
+      cell.replaceChildren(document.createTextNode(`${rating.score.toFixed(1)}/10${votesText}`));
+    }
+    return;
+  }
   const votesRow = config.mergeVotesRow
     ? rows.find(item => /^Votes:$/i.test(labelTableLabel(item)?.textContent?.trim() || '')) as HTMLElement | undefined
     : undefined;

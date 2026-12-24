@@ -81,6 +81,24 @@ describe('labelTable（iTS、HDS）', () => {
     await supplementImdbRating(IMDB_ID);
     expect(document.querySelector('tr').textContent).toBe('IMDB Rating:暂无评分');
   });
+
+  it('站点 Rating 来源是 TMDB 时，用 OMDb 替换为 IMDB: 并去掉 , TMDB', async () => {
+    omdbReturns(FOUND);
+    setup(site, page('<span>★★★★★★★</span><span>★★★</span> 7/10 (4341 votes, TMDB)'));
+    await supplementImdbRating(IMDB_ID);
+    const row = document.querySelector('tr');
+    expect(row.querySelector('td').textContent).toBe('IMDB:');
+    expect(row.querySelectorAll('td')[1].textContent).toBe('7.9/10 (1,234 votes)');
+    expect(row.textContent).not.toContain('★');
+    expect(row.textContent).not.toContain('TMDB');
+  });
+
+  it('站点 Rating 来源是 TMDB 但没配 OMDb Key 时保留原内容', async () => {
+    GM_deleteValue('omdb_api_key');
+    setup(site, page('7/10 (4341 votes, TMDB)'));
+    await supplementImdbRating(IMDB_ID);
+    expect(document.querySelectorAll('td')[1].textContent).toBe('7/10 (4341 votes, TMDB)');
+  });
 });
 
 describe('badge（BHD）', () => {
