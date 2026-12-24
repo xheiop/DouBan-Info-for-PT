@@ -1,3 +1,12 @@
+## [1.12.2](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.12.1...1.12.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **hds,hdt:** 修复 HD-Space 嵌套表格与评分并适配 HDT 首页 Watchlist ([#31](https://github.com/techmovie/DouBan-Info-for-PT/issues/31)) ([10ba4f3](https://github.com/techmovie/DouBan-Info-for-PT/commit/10ba4f322ac7407b3916a2784ce1206d2adb89da))
+
+
+
 ## [1.12.1](https://github.com/techmovie/DouBan-Info-for-PT/compare/1.12.0...1.12.1) (2026-12-17)
 
 
