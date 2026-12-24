@@ -2,7 +2,7 @@ import { CURRENT_SITE_INFO } from '@/const';
 import { hasChineseText, fillPlaceholder } from '@/core/text';
 import { matchTrailingYear, isSameTitle, dedupeTitleHtml } from './title';
 import { renderDoubanCard } from './card';
-import { formatThousands } from './rating';
+import { formatThousands, isTmdbRatingText } from './rating';
 import { formatRating } from '@/media/model';
 import $ from 'jquery';
 import type { MediaInfo } from '@/media/model';
@@ -300,7 +300,7 @@ const rewriteSiteRating = ($rating: JQuery) => {
 const labelSiteRating = ($rating: JQuery) => {
   const { renameRatingLabel, ratingSourceLabel } = CURRENT_SITE_INFO!;
   // 站点评分标签改名（如 HDB 的 Rating → IMDB Rating），豆瓣评分单独占一行
-  if (renameRatingLabel) {
+  if (renameRatingLabel && !isTmdbRatingText($rating.text())) {
     const $label = $rating.find('th, td')
       .filter((index, element) => /^\s*Rating\b/i.test(element.textContent || ''))
       .first();

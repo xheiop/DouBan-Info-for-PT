@@ -3,6 +3,7 @@
 // 不配时按 IMDb 链接附近的结构推测，只在评分区里补，不从整页猜其他平台的分数
 import { CURRENT_SITE_INFO } from '@/const';
 import { getOmdbRating, hasOmdbApiKey } from '@/omdb';
+import { isTmdbRatingText } from './rating';
 import type { OmdbRating } from '@/omdb';
 import type { ImdbRatingConfig } from '@/types/site-config';
 import $ from 'jquery';
@@ -80,7 +81,9 @@ const labelTableLabel = (row: Element) => row.querySelector('td, th');
 const prepareLabelTable = ({ target }: ImdbRatingConfig) => {
   const rows = queryAll(target);
   const row = findRatingRow(rows, labelTableLabel);
-  renameLabel(row && labelTableLabel(row));
+  if (!isTmdbRatingText(row?.querySelectorAll('td')[1]?.textContent)) {
+    renameLabel(row && labelTableLabel(row));
+  }
   return { rows, row };
 };
 // 值格里写分数的那个文本节点（「7.5」「7.5/10」「7.5/10（123 votes）」）
@@ -103,7 +106,7 @@ const formatLabelTable = async (config: ImdbRatingConfig, imdbId: string) => {
   }
   markChecked(cell);
   // 站点 Rating 行数据来源是 TMDB 时（如新版 HD-Space），配了 OMDb Key 就直接改成 IMDB: 分数与人数（去掉 , TMDB）
-  if (/,\s*TMDB\s*\)/i.test(cell.textContent || '')) {
+  if (isTmdbRatingText(cell.textContent)) {
     if (!hasOmdbApiKey()) {
       return;
     }

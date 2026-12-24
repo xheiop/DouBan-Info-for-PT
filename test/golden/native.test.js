@@ -55,4 +55,13 @@ describe('就地融合（快照）', () => {
   it.each(Object.keys(PAGES))('%s：只有 TMDB 数据', async (host) => {
     expect(await render(host, TMDB_ONLY_INFO)).toMatchSnapshot();
   });
+
+  it('hd-space.org：站点评分来源是 TMDB 时，插豆瓣评分不把标签改成 IMDb', async () => {
+    currentSite = sites['hd-space.org'];
+    document.documentElement.removeAttribute('data-douban-inserted');
+    document.body.innerHTML = '<table id="imdb"><tr><td><b>Rating:</b></td><td>7/10 (4341 votes, TMDB)</td></tr></table>';
+    await renderGenericDetail(SAMPLE_INFO, SAMPLE_LINKS);
+    const labels = Array.from(document.querySelectorAll('#imdb tr'), row => row.querySelector('td').textContent);
+    expect(labels).toEqual(['Rating:', 'DouBan:']);
+  });
 });

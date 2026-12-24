@@ -96,7 +96,18 @@ describe('labelTable（iTS、HDS）', () => {
   it('站点 Rating 来源是 TMDB 但没配 OMDb Key 时保留原内容', async () => {
     GM_deleteValue('omdb_api_key');
     setup(site, page('7/10 (4341 votes, TMDB)'));
+    prepareImdbRating();
     await supplementImdbRating(IMDB_ID);
+    expect(document.querySelector('td').textContent).toBe('Rating:');
+    expect(document.querySelectorAll('td')[1].textContent).toBe('7/10 (4341 votes, TMDB)');
+  });
+
+  it('站点 Rating 来源是 TMDB、OMDb 没有分数时标签不改成 IMDb', async () => {
+    omdbReturns({ Response: 'False', Error: 'Error getting data.' });
+    setup(site, page('7/10 (4341 votes, TMDB)'));
+    prepareImdbRating();
+    await supplementImdbRating(IMDB_ID);
+    expect(document.querySelector('td').textContent).toBe('Rating:');
     expect(document.querySelectorAll('td')[1].textContent).toBe('7/10 (4341 votes, TMDB)');
   });
 });
