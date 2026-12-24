@@ -355,6 +355,7 @@ export {
   BATCH_CONCURRENCY,
   mergeListInfo,
   findSeasonSubject,
+  getSubjectByImdb,
   getSubjectDetail,
   resolveListEntry,
   getListRating,

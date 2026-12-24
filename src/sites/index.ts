@@ -12,6 +12,7 @@ import { addDoubanTitlesToAntList } from './ant/list';
 import { renderTlDetail } from './tl/detail';
 import { renderBluebirdDetail } from './bluebird/detail';
 import { renderHdtTmdbDetail, waitForHdtInfo } from './hdt/detail';
+import { addDoubanInfoToHdtHome } from './hdt/home';
 import { renderBluebirdPremiereDetail } from './bluebird/premiere-detail';
 import { addDoubanTitlesToBluebirdPremiereList } from './bluebird/premiere-list';
 import { addDoubanTitlesToBluebirdHome } from './bluebird/home';
@@ -102,6 +103,7 @@ const SITE_ADAPTERS: Record<NonNullable<SiteConfig['adapter']>, Partial<SiteAdap
   },
   // HD-Torrents 新版详情页是异步加载的 #tmdbinfo 卡片；旧版 .imdbnew2 继续走通用实现
   hdt: {
+    renderHome: addDoubanInfoToHdtHome,
     renderDetail: async (info, { imdbId, link, titleLink }) => {
       const season = await resolveSeasonDetail(info, { link, titleLink });
       await waitForHdtInfo();
